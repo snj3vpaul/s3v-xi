@@ -17,7 +17,8 @@ import {
   unavailableFor,
 } from "@/lib/league/ledger";
 import type { Selection } from "@/lib/league/types";
-import { currentStars, fitToFormation, isFormationValid, lastOwnership } from "@/lib/league/pick7";
+import { currentStars, fitToFormation, isFormationValid } from "@/lib/league/pick7";
+import { liveOwnership, liveSelection } from "@/lib/league/captaincy";
 import { buildPick7Table, selectorBreakdown } from "@/lib/league/pick7Table";
 import { managerHistory } from "@/lib/league/gameweeks";
 import { GwHistory } from "@/components/GwHistory";
@@ -61,7 +62,8 @@ export default async function TeamPage() {
   const squad = me ? (currentSquad(me) ?? []) : [];
   const legacy = squad.length > 0 && !isFormationValid(squad);
   const stars = currentStars(state.matchDays);
-  const ownership = lastOwnership(state.matchDays);
+  // Same live "selected by" as the home page: every manager's current seven for this gameweek.
+  const ownership = liveOwnership(liveSelection(state));
   const myRow = me ? pick7.find((r) => r.id === me.id && r.rank !== null) : undefined;
   const myBreakdown = me ? selectorBreakdown(state, rules, me.id) : null;
   const myHistory = me ? managerHistory(state, rules, me.id, now) : [];

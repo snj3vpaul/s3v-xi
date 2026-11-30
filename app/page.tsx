@@ -42,7 +42,8 @@ export default async function Home() {
   const top3 = standings.filter((r) => r.played > 0).slice(0, 3);
   const squad = PICKABLE.length;
   const news = captaincyNews(state);
-  const captain = news?.playerId ?? null;
+  // The 3D captain showcase follows the open gameweek's most-captained player.
+  const captain = news?.topCaptain?.playerId ?? news?.playerId ?? null;
   const nextLabel = next ? fmtKickoff(next.kickoffAt, SERIES.timeZone) : null;
   // Chapter 03's line-up: the season's top seven so far, or seven from the squad before a ball is kicked.
   const ranked = standings.filter((r) => r.played > 0).map((r) => r.playerId);

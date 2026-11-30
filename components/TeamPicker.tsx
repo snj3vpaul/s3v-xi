@@ -39,7 +39,7 @@ interface PickerProps {
   nextLabel?: string | null;
   /** Current star rating per player. */
   stars: StarMap;
-  /** Last locked round's ownership share per player (0..1). */
+  /** Live share (0..1) of current sevens that include each player this gameweek. */
   ownership: Record<string, number>;
   deadlineLabel: string | null;
 }
@@ -499,7 +499,7 @@ export function TeamPicker({
             </div>
           );
         })}
-        {Object.keys(ownership).length > 0 && <p className="small muted" style={{ margin: 0 }}>% = share of teams that picked them last round.</p>}
+        {Object.keys(ownership).length > 0 && <p className="small muted" style={{ margin: 0 }}>% = share of teams that have them this gameweek, right now.</p>}
         {Object.keys(unavailable).length > 0 && (
           <p className="small muted" style={{ margin: 0 }}>
             <span className="chip-out" aria-hidden="true">⚑</span> = flagged out{nextLabel ? ` for ${nextLabel}` : " this week"}. Hover or long-press for the note.

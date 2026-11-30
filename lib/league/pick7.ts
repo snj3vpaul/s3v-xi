@@ -60,12 +60,6 @@ export function currentStars(matchDays: readonly MatchDay[], beforeIso?: string)
   return stars;
 }
 
-/** Ownership in the most recent drawn match (for the "62% own" hint). */
-export function lastOwnership(matchDays: readonly MatchDay[]): Record<string, number> {
-  const last = ratingMatches(matchDays).filter((m) => m.selections.length).at(-1);
-  return last ? ownership(last) : {};
-}
-
 export const starsTotal = (picks: readonly string[], stars: StarMap) => picks.reduce((s, id) => s + (stars[id] ?? 0), 0);
 
 export function positionCounts(picks: readonly string[]): Record<Position, number> {
