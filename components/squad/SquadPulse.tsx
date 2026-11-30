@@ -11,6 +11,7 @@ import { shortDate } from "@/lib/format";
  */
 const POS_FILL: Record<Position, string> = { DEF: "#7fa68f", CM: "#d4b46a", CAM: "#b49ac0", ATT: "#cf8a78" };
 const POS_ORDER: Position[] = ["DEF", "CM", "CAM", "ATT"];
+const pts = (n: number) => `${n} ${Math.abs(n) === 1 ? "pt" : "pts"}`;
 
 export function SquadPulse({ pulse, squad }: { pulse: Pulse; squad: readonly FormRating[] }) {
   if (!pulse.latest) {
@@ -122,7 +123,7 @@ function BalloonRace({ movers }: { movers: Mover[] }) {
           const up = m.delta > 0;
           return (
             <a key={m.id} href={`#${m.id}`} className={`balloon ${up ? "is-up" : "is-down"}`}>
-              <title>{`${m.name}: ${m.delta > 0 ? "+" : ""}${m.delta} (${m.before} → ${m.after}) · ${m.points} pts, ${m.goals}G ${m.assists}A${m.result ? ` · ${m.result}` : ""}`}</title>
+              <title>{`${m.name}: ${m.delta > 0 ? "+" : ""}${m.delta} (${m.before} → ${m.after}) · ${pts(m.points)}, ${m.goals}G ${m.assists}A${m.result ? ` · ${m.result}` : ""}`}</title>
               <path d={`M${cx} ${up ? cy + r : cy - r} Q${cx + 6} ${(cy + base) / 2} ${cx} ${base}`} className="balloon-string" />
               <circle cx={cx} cy={cy} r={r} fill={POS_FILL[m.position]} className="balloon-body" />
               <ellipse cx={cx - r * 0.35} cy={cy - r * 0.35} rx={r * 0.28} ry={r * 0.18} fill="#fff" opacity="0.45" />
@@ -191,7 +192,7 @@ function ImpactBubbles({ impact }: { impact: Impact[] }) {
         const circ = 2 * Math.PI * ringR;
         return (
           <a key={x.id} href={`#${x.id}`} className="bubble">
-            <title>{`${x.name}: ${x.points} pts in ${x.games} ${x.games === 1 ? "game" : "games"} · carried ${Math.round(x.carry * 100)}% of their side's points per game · ${x.goals}G ${x.assists}A`}</title>
+            <title>{`${x.name}: ${pts(x.points)} in ${x.games} ${x.games === 1 ? "game" : "games"} · carried ${Math.round(x.carry * 100)}% of their side's points per game · ${x.goals}G ${x.assists}A`}</title>
             <circle cx={cx} cy={cy} r={r} fill={POS_FILL[x.position]} className="bubble-body" />
             <circle
               cx={cx}

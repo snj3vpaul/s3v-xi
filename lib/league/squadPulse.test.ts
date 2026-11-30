@@ -54,3 +54,19 @@ describe("squad pulse", () => {
     expect(pulse.facts).toEqual([]);
   });
 });
+
+describe("squad pulse awards", () => {
+  it("SP06 best duo needs 2+ assists; chief creator has the most assists; no broken plurals", () => {
+    for (const seed of ["sp06a", "sp06b", "sp06c"]) {
+      const { pulse } = season(seed, 6);
+      const duo = pulse.facts.find((f) => f.key === "duo");
+      if (duo) expect(Number(duo.value.slice(1))).toBeGreaterThanOrEqual(2);
+      const creator = pulse.facts.find((f) => f.key === "creator");
+      if (creator) {
+        const most = Math.max(...pulse.impact.map((x) => x.assists));
+        expect(Number(creator.value)).toBe(most);
+      }
+      for (const f of pulse.facts) expect(f.detail).not.toMatch(/\b1 (goals|assists|pts)\b|xs\b|boxs/);
+    }
+  });
+});

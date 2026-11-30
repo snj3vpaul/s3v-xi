@@ -189,7 +189,7 @@ function Card({ r, week }: { r: FormRating; week: CardWeek }) {
         </dl>
         {week.impact && (
           <p className="fut-season">
-            {week.impact.games} {week.impact.games === 1 ? "game" : "games"} · {week.impact.points} pts · {week.impact.goals}G {week.impact.assists}A ·{" "}
+            {week.impact.games} {week.impact.games === 1 ? "game" : "games"} · {week.impact.points} {Math.abs(week.impact.points) === 1 ? "pt" : "pts"} · {week.impact.goals}G {week.impact.assists}A ·{" "}
             {week.impact.wins}W {week.impact.draws}D {week.impact.losses}L
           </p>
         )}

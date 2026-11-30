@@ -231,7 +231,12 @@ function facts(movers: Mover[], impact: Impact[], duos: Duo[], timelines: Map<st
     const { best, who } = top(impact, (x) => x.goals);
     out.push({ key: "goals", title: "Goal machine", who: who.map((x) => x.id), value: String(best), detail: plural(best, "goal") + " this season", tone: "neutral" });
   }
-  if (duos.length) {
+  if (impact.some((x) => x.assists > 0)) {
+    const { best, who } = top(impact, (x) => x.assists);
+    out.push({ key: "creator", title: "Chief creator", who: who.map((x) => x.id), value: String(best), detail: plural(best, "assist") + " this season", tone: "neutral" });
+  }
+  // A duo only counts once it's happened more than once.
+  if (duos.length && duos[0].count >= 2) {
     const d = duos[0];
     out.push({ key: "duo", title: "Best duo", who: [d.from, d.to], value: `×${d.count}`, detail: `${playerName(d.from)} → ${playerName(d.to)}`, tone: "neutral" });
   }
@@ -245,7 +250,7 @@ function facts(movers: Mover[], impact: Impact[], duos: Duo[], timelines: Map<st
   if (typed.length) {
     const { best, who } = top(typed, (x) => x.n);
     const w = who[0];
-    out.push({ key: "dna", title: `${GOAL_STYLE_LABEL[w.t]} specialist`, who: [w.id], value: String(best), detail: plural(best, GOAL_STYLE_LABEL[w.t].toLowerCase()), tone: "neutral" });
+    out.push({ key: "dna", title: `${GOAL_STYLE_LABEL[w.t]} specialist`, who: [w.id], value: String(best), detail: `${plural(best, "goal")}: ${GOAL_STYLE_LABEL[w.t].toLowerCase()}`, tone: "neutral" });
   }
   const unbeaten = impact.filter((x) => x.games >= 2 && x.losses === 0);
   if (unbeaten.length && unbeaten.length <= 6) {
