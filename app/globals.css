@@ -965,69 +965,58 @@ details.round summary > span:first-child { flex: 1; text-align: left; }
   .news-dot { animation: none; }
 }
 
-/* ---------- Club loader: 1 → 100 ---------- */
+/* ---------- Club loader: crest with a heartbeat ---------- */
 .no-loader .club-loader { display: none; }
 html.loader-on, html.loader-on body { overflow: hidden; }
 .club-loader {
-  position: fixed; inset: 0; z-index: 1000; overflow: hidden;
-  background: radial-gradient(120% 90% at 50% 45%, #1d1914 0%, #0e0d0b 70%);
+  position: fixed; inset: 0; z-index: 1000; overflow: hidden; display: grid; place-items: center;
+  background: radial-gradient(110% 85% at 50% 42%, #1f221f 0%, #121412 62%, #0b0c0b 100%);
   color: var(--offwhite);
   transition: opacity 0.6s var(--ease), transform 0.6s var(--ease), visibility 0s 0.6s;
 }
 .club-loader.is-leaving { opacity: 0; transform: scale(1.04); visibility: hidden; pointer-events: none; }
-.club-loader-stage { position: absolute; inset: 0; contain: strict; }
-.club-loader-stage canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; opacity: 0; transition: opacity 0.7s var(--ease); }
-.club-loader-stage.is-live canvas { opacity: 1; }
-.club-loader-vignette {
-  position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(ellipse at 50% 45%, transparent 40%, rgba(10, 9, 8, 0.7) 100%);
+/* Warm light behind the crest, beating with it. */
+.club-loader-glow {
+  position: absolute; left: 50%; top: 42%; width: min(80vw, 560px); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(214, 173, 92, 0.32) 0%, rgba(214, 173, 92, 0.08) 38%, transparent 66%);
+  animation: loader-glow var(--beat) ease-out infinite; pointer-events: none;
 }
-
-/* Principles, pinned beside the ball. The scene sets each tag's transform to its docked marker. */
-.club-loader-tags { position: absolute; inset: 0; z-index: 1; margin: 0; padding: 0; list-style: none; pointer-events: none; }
-.club-loader-tag { position: absolute; left: 0; top: 0; will-change: transform; }
-.club-loader-tag[data-side="left"] { transform: translate3d(calc(50vw - 8.5rem), 46vh, 0); }
-.club-loader-tag[data-side="right"] { transform: translate3d(calc(50vw + 8.5rem), 46vh, 0); }
-.club-loader-tag[data-side="below"] { transform: translate3d(50vw, calc(46vh + 8rem), 0); }
-.club-loader-tag-in {
-  position: absolute; display: grid; gap: 0.15rem; width: max-content; max-width: 15rem;
-  opacity: 0; filter: blur(6px);
-  transition: opacity 0.7s var(--ease), filter 0.7s var(--ease), translate 0.7s var(--ease);
+.club-loader-center { position: relative; display: grid; justify-items: center; gap: clamp(0.6rem, 2vh, 1.2rem); padding: 1rem; }
+.club-loader-crest { width: clamp(170px, 34vmin, 290px); animation: loader-heart var(--beat) cubic-bezier(0.3, 0, 0.3, 1) infinite; transform-origin: 50% 55%; will-change: transform; }
+.club-loader-mark { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 0 18px rgba(214, 173, 92, 0.22)); }
+.crest-sweep { mix-blend-mode: screen; }
+/* lub-dub: a strong beat, a smaller one, then rest. */
+@keyframes loader-heart {
+  0% { transform: scale(1); }
+  9% { transform: scale(1.075); }
+  18% { transform: scale(0.995); }
+  27% { transform: scale(1.04); }
+  40%, 100% { transform: scale(1); }
 }
-.club-loader-tag[data-side="left"] .club-loader-tag-in { right: 1.1rem; top: 0; transform: translateY(-50%); text-align: right; translate: -10px 0; }
-.club-loader-tag[data-side="right"] .club-loader-tag-in { left: 1.1rem; top: 0; transform: translateY(-50%); translate: 10px 0; }
-.club-loader-tag[data-side="below"] .club-loader-tag-in { left: 0; top: 1rem; transform: translateX(-50%); text-align: center; translate: 0 8px; }
-.club-loader-tag.is-on .club-loader-tag-in,
-.club-loader:not(.has-scene)[data-stage="1"] [data-at="1"] .club-loader-tag-in,
-.club-loader:not(.has-scene)[data-stage="2"] :is([data-at="1"], [data-at="2"]) .club-loader-tag-in,
-.club-loader:not(.has-scene)[data-stage="3"] .club-loader-tag-in { opacity: 1; filter: none; translate: 0 0; }
-.club-loader-no { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.14em; color: var(--c); }
-.club-loader-name {
-  font-family: var(--display); font-variation-settings: var(--display-axes); font-weight: 380;
-  font-size: clamp(1.05rem, 1.9vw, 1.45rem); line-height: 1.05; letter-spacing: -0.01em; color: var(--offwhite);
-  text-shadow: 0 0 18px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.8);
+@keyframes loader-glow {
+  0% { opacity: 0.45; scale: 0.94; }
+  9% { opacity: 1; scale: 1.06; }
+  27% { opacity: 0.85; scale: 1.02; }
+  70%, 100% { opacity: 0.4; scale: 0.94; }
 }
-.club-loader-line { font-size: 0.78rem; color: #b9ad98; text-shadow: 0 0 10px rgba(0, 0, 0, 0.9); }
-
-.club-loader-ui {
-  position: absolute; inset: 0; z-index: 2; display: grid; grid-template-rows: auto 1fr auto;
-  padding: clamp(1.25rem, 4vw, 2.5rem); pointer-events: none;
+.club-loader-ecg { width: clamp(220px, 46vmin, 380px); height: 46px; overflow: visible; }
+.ecg-base { fill: none; stroke: rgba(214, 173, 92, 0.22); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.ecg-light {
+  fill: none; stroke: #ffe9b8; stroke-width: 2.4; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 18 100; stroke-dashoffset: 18; filter: drop-shadow(0 0 6px rgba(255, 220, 150, 0.9));
+  animation: loader-trace var(--beat) linear infinite;
 }
-.club-loader-eyebrow {
-  margin: 0; font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--champagne);
-}
-.club-loader-meter { grid-row: 3; display: grid; gap: 0.5rem; }
+@keyframes loader-trace { from { stroke-dashoffset: 18; } to { stroke-dashoffset: -100; } }
+.club-loader-meter { display: grid; justify-items: center; gap: 0.5rem; }
 .club-loader-count {
-  display: flex; align-items: baseline; gap: 0.3rem; line-height: 0.85;
-  font-family: var(--display); font-variation-settings: var(--display-axes); font-weight: 300;
-  font-size: clamp(4rem, 10vw, 8rem); letter-spacing: -0.04em; color: var(--offwhite);
+  font-family: var(--display); font-variation-settings: var(--display-axes); font-weight: 300; line-height: 1;
+  font-size: clamp(1.6rem, 4.5vmin, 2.4rem); letter-spacing: -0.02em; color: #f3dca4; font-variant-numeric: tabular-nums;
 }
-.club-loader-count .num { font-variant-numeric: tabular-nums; }
-.club-loader-of { font-family: var(--mono); font-size: 0.85rem; letter-spacing: 0.06em; color: var(--muted); }
-.club-loader-clock {
-  margin: 0; font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: #d8cfbf;
-}
-.club-loader-clock .num { color: var(--champagne); font-weight: 700; }
+.club-loader-principles { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem 1.1rem; margin: 0; padding: 0; list-style: none; font-size: 0.86rem; color: #8f8574; }
+.club-loader-principles li { opacity: 0.35; transition: opacity 0.6s var(--ease), color 0.6s var(--ease); }
+.club-loader[data-stage="1"] [data-at="1"],
+.club-loader[data-stage="2"] :is([data-at="1"], [data-at="2"]),
+.club-loader[data-stage="3"] li { opacity: 1; color: #efe6d4; }
 .club-loader-skip {
   position: absolute; z-index: 3; top: clamp(1rem, 3.5vw, 2rem); right: clamp(1rem, 3.5vw, 2rem);
   font: 600 0.8rem var(--body); letter-spacing: 0.06em; color: #d8cfbf; background: rgba(255, 255, 255, 0.04);
@@ -1035,23 +1024,11 @@ html.loader-on, html.loader-on body { overflow: hidden; }
 }
 .club-loader-skip:hover { color: var(--offwhite); border-color: var(--champagne); }
 .club-loader-skip:focus-visible { outline: 2px solid var(--champagne); outline-offset: 2px; }
-@media (max-width: 720px) {
-  .club-loader-line { display: none; }
-  .club-loader-name { font-size: 0.98rem; }
-  /* Narrow screens: every label sits centred just under its marker. */
-  .club-loader-tag .club-loader-tag-in,
-  .club-loader-tag[data-side] .club-loader-tag-in {
-    left: 0; right: auto; top: 0.75rem; transform: translateX(-50%); text-align: center; translate: 0 6px; max-width: 8rem;
-  }
-  .club-loader-tag.is-on .club-loader-tag-in { translate: 0 0; }
-  .club-loader-tag[data-side="left"] { transform: translate3d(calc(50vw - 4.5rem), 44vh, 0); }
-  .club-loader-tag[data-side="right"] { transform: translate3d(calc(50vw + 4.5rem), 44vh, 0); }
-  .club-loader-tag[data-side="below"] { transform: translate3d(50vw, calc(44vh + 4.5rem), 0); }
-  .club-loader-count { font-size: clamp(3.5rem, 18vw, 5rem); }
-}
 @media (prefers-reduced-motion: reduce) {
-  .club-loader, .club-loader-tag-in { transition: opacity 0.2s linear; }
+  .club-loader { transition: opacity 0.2s linear; }
   .club-loader.is-leaving { transform: none; }
+  .club-loader-crest, .club-loader-glow, .ecg-light { animation: none; }
+  .ecg-light, .crest-sweep { display: none; }
 }
 
 /* Pick 7 vice-captain, bench (sub) and availability flags */
