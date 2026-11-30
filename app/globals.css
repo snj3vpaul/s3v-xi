@@ -1464,3 +1464,87 @@ a.chip { text-decoration: none; }
   .fut-has-portrait::after { display: none; }
   .fut-sparks i { opacity: 0.5; }
 }
+
+/* =====================================================================
+   Squad pulse (/squad): weekly movers, impact, partnerships, awards
+   ===================================================================== */
+.pulse h2 { font-size: var(--step-3); }
+.pulse-facts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 0.7rem; }
+.pulse-fact { display: grid; gap: 0.1rem; padding: 0.85rem 1rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line-soft); position: relative; overflow: hidden; }
+.pulse-fact::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--champagne); }
+.pulse-fact.is-up::before { background: var(--forest-ui); }
+.pulse-fact.is-down::before { background: var(--brick); }
+.pulse-fact-v { font-family: var(--display); font-size: 2rem; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pulse-fact.is-up .pulse-fact-v { color: var(--forest-ui); }
+.pulse-fact.is-down .pulse-fact-v { color: var(--brick); }
+.pulse-fact-t { font-weight: 700; font-size: 0.9rem; margin-top: 0.25rem; }
+.pulse-fact-who a { color: var(--text); font-weight: 600; text-decoration: none; border-bottom: 1px solid var(--line); }
+.pulse-fact-d { font-size: 0.8rem; color: var(--muted); }
+
+.pulse-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.pulse-wide { grid-column: 1 / -1; }
+@media (max-width: 760px) { .pulse-grid { grid-template-columns: 1fr; } }
+.pulse-fig { margin: 0; padding: 1rem 1rem 0.8rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line-soft); display: grid; gap: 0.6rem; align-content: start; }
+.pulse-fig figcaption { display: grid; gap: 0.15rem; }
+.pulse-fig figcaption b { font-family: var(--display); font-size: var(--step-1); font-weight: 600; }
+.pulse-fig figcaption span { font-size: 0.82rem; color: var(--muted); }
+.pulse-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
+.pulse-scroll:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.pulse-svg { display: block; overflow: visible; font-family: var(--body); }
+.pulse-fit { width: 100%; height: auto; max-height: 360px; }
+.pulse-note, .pulse-empty { margin: 0; font-size: 0.82rem; color: var(--muted); }
+.pulse-empty { padding: 1.4rem 0.4rem; }
+.pulse-grid-line { stroke: var(--line-soft); stroke-dasharray: 2 4; }
+.pulse-base { stroke: var(--line); stroke-width: 1.5; }
+.pulse-axis { font-size: 10px; fill: var(--muted); }
+
+.balloon { cursor: pointer; }
+.balloon-body { stroke: rgba(30, 20, 15, 0.35); stroke-width: 1; transition: transform 0.3s var(--ease); transform-box: fill-box; transform-origin: center; }
+.balloon.is-still .balloon-body { opacity: 0.45; }
+.balloon:hover .balloon-body, .balloon:focus .balloon-body { transform: scale(1.12); }
+.balloon-string { fill: none; stroke: var(--muted); stroke-width: 1; opacity: 0.6; }
+.balloon-delta { font-size: 13px; font-weight: 800; }
+.balloon-delta.is-up { fill: var(--forest-ui); }
+.balloon-delta.is-down { fill: var(--brick); }
+.balloon-name { font-size: 11px; fill: var(--text-2); }
+.balloon.is-up .balloon-body { animation: balloon-bob 3.6s ease-in-out infinite; }
+@keyframes balloon-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+.bubble-body { stroke: rgba(30, 20, 15, 0.25); stroke-width: 1; transition: opacity 0.2s; }
+.bubble-ring { fill: none; stroke: var(--espresso); stroke-width: 2.2; stroke-linecap: round; opacity: 0.75; }
+.bubble-name { font-weight: 700; fill: #241a14; }
+.bubble-pts { fill: #3a2a20; font-variant-numeric: tabular-nums; }
+.bubble:hover .bubble-body { opacity: 0.8; }
+
+.arc { fill: none; opacity: 0.8; stroke-linecap: round; transition: opacity 0.2s; }
+.arc:hover { opacity: 1; }
+.arc-node { stroke-width: 2; }
+
+.pulse-legend { display: flex; flex-wrap: wrap; gap: 0.9rem; margin: 0; font-size: 0.8rem; color: var(--muted); }
+.pulse-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 0.35rem; vertical-align: -1px; }
+
+/* Cards: weekly change */
+.fut-form.is-down { color: #e8a090; }
+.fut-form.is-big { box-shadow: 0 0 0 3px color-mix(in oklab, currentColor 25%, transparent); }
+.fut-big-move { box-shadow: 0 0 0 2px color-mix(in oklab, var(--fut-key) 70%, transparent), 0 14px 34px -14px color-mix(in oklab, var(--fut-key) 70%, transparent); }
+.web-ghost { fill: none; stroke: var(--fut-soft); stroke-width: 0.9; stroke-dasharray: 2 1.6; opacity: 0.85; }
+.fut-ghost-key { color: var(--fut-soft); font-size: 0.74rem; }
+.fut-rating { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin: 0.3rem 0 0.6rem; }
+.fut-rating > div { display: flex; align-items: baseline; gap: 0.45rem; }
+.fut-rating-n { font-family: var(--display); font-size: 2.1rem; line-height: 1; font-weight: 600; color: var(--fut-key); font-variant-numeric: tabular-nums; }
+.fut-rating-l { font-size: 0.78rem; color: var(--fut-soft); }
+.fut-rating-l .is-up, .fut-face small.is-up { color: #9fd1b2; }
+.fut-rating-l .is-down, .fut-face small.is-down { color: #e8a090; }
+.fut-face small { font-size: 0.66rem; font-weight: 700; margin-left: 0.15rem; }
+.fut-spark { overflow: visible; }
+.fut-spark polyline { fill: none; stroke: var(--fut-key); stroke-width: 1.6; stroke-linejoin: round; opacity: 0.85; }
+.fut-spark circle { fill: var(--fut-bg); stroke: var(--fut-key); stroke-width: 1.2; }
+.fut-spark circle.is-up { fill: #9fd1b2; stroke: #9fd1b2; }
+.fut-spark circle.is-down { fill: #e8a090; stroke: #e8a090; }
+.fut-season { margin: 0 0 0.4rem; font-size: 0.8rem; color: var(--fut-ink); font-variant-numeric: tabular-nums; }
+.fut-dna { margin: 0 0 0.6rem; font-size: 0.78rem; color: var(--fut-soft); display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
+.fut-dna span { padding: 0.05rem 0.45rem; border-radius: 999px; border: 1px solid color-mix(in oklab, var(--fut-key) 50%, transparent); color: var(--fut-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .balloon.is-up .balloon-body { animation: none; }
+}

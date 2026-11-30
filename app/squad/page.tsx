@@ -7,7 +7,12 @@ import { Mascot } from "@/components/Mascot";
 import { AnimePortrait } from "@/components/AnimePortrait";
 import { HoloCard } from "@/components/HoloCard";
 import { portraitFor } from "@/config/portraits";
-import { FACE_LABEL, FACE_STATS, SKILLS, type FaceStat } from "@/lib/league/ratings";
+import { FACE_LABEL, FACE_STATS, RATINGS_SEED, SKILLS, rate, type FaceStat } from "@/lib/league/ratings";
+import { squadPulse, type Impact, type RatingPoint } from "@/lib/league/squadPulse";
+import { SquadPulse } from "@/components/squad/SquadPulse";
+import { GOAL_STYLE_LABEL } from "@/lib/scoring/rules";
+import type { GoalStyle } from "@/lib/league/types";
+import { getPlayer } from "@/config/club";
 import { formMoves, squadWithForm, type FormRating } from "@/lib/league/ratingForm";
 import { deriveSeason } from "@/lib/league/derive";
 import { getState } from "@/lib/server/store";
@@ -38,7 +43,7 @@ function strengths(face: Record<FaceStat, number>): FaceStat[] {
 }
 const strengthsText = (face: Record<FaceStat, number>) => strengths(face).map((g) => FACE_LABEL[g].toLowerCase()).join(" and ");
 
-function Web({ face, size = 168 }: { face: Record<FaceStat, number>; size?: number }) {
+function Web({ face, ghost, size = 168 }: { face: Record<FaceStat, number>; ghost?: Record<FaceStat, number> | null; size?: number }) {
   const c = 50;
   const R = 34;
   const pt = (i: number, f: number) => {
@@ -57,6 +62,7 @@ function Web({ face, size = 168 }: { face: Record<FaceStat, number>; size?: numb
         const [x, y] = pt(i, 1);
         return <line key={i} x1={c} y1={c} x2={x} y2={y} className="web-spoke" />;
       })}
+      {ghost && <polygon points={FACE_STATS.map((g, i) => pt(i, frac(ghost[g])).join(",")).join(" ")} className="web-ghost" />}
       <polygon points={shape} className="web-shape" />
       {FACE_STATS.map((g, i) => {
         const [x, y] = pt(i, 1.24);
@@ -70,20 +76,58 @@ function Web({ face, size = 168 }: { face: Record<FaceStat, number>; size?: numb
   );
 }
 
-function Card({ r }: { r: FormRating }) {
+interface CardWeek {
+  timeline: RatingPoint[];
+  /** Change from the latest played match (0 if they sat out or didn't move). */
+  delta: number;
+  prevFace: Record<FaceStat, number> | null;
+  impact: Impact | null;
+}
+
+function Sparkline({ tl }: { tl: RatingPoint[] }) {
+  if (tl.length < 2) return null;
+  const w = 132;
+  const h = 34;
+  const vals = tl.map((p) => p.ovr);
+  const lo = Math.min(...vals) - 1;
+  const hi = Math.max(...vals) + 1;
+  const x = (i: number) => 4 + (i * (w - 8)) / (tl.length - 1);
+  const y = (v: number) => h - 4 - ((v - lo) / (hi - lo)) * (h - 8);
+  return (
+    <svg className="fut-spark" viewBox={`0 0 ${w} ${h}`} width={w} height={h} aria-hidden="true">
+      <polyline points={tl.map((p, i) => `${x(i)},${y(p.ovr)}`).join(" ")} />
+      {tl.map((p, i) => (
+        <circle key={p.matchId} cx={x(i)} cy={y(p.ovr)} r={i === tl.length - 1 ? 3 : 1.8} className={p.change > 0 ? "is-up" : p.change < 0 ? "is-down" : undefined} />
+      ))}
+    </svg>
+  );
+}
+
+function Card({ r, week }: { r: FormRating; week: CardWeek }) {
   const inForm = !r.form.fixed && r.form.total > 0;
+  const d = week.delta;
   const tags = [r.style, ...r.traits.filter((t) => SIGNATURE.has(t))].slice(0, 3);
   const look = portraitFor(r.id);
   const phase = (r.id.length * 0.9) % 5;
-  const badge = inForm && (
-    <span className="fut-tag">
-      <span className="fut-form is-up" title="Playing well lately">In form ▲</span>
-    </span>
-  );
+  const badge =
+    d !== 0 ? (
+      <span className="fut-tag">
+        <span className={`fut-form ${d > 0 ? "is-up" : "is-down"}${Math.abs(d) >= 2 ? " is-big" : ""}`} title="Card rating change from the latest match">
+          {d > 0 ? `▲${d}` : `▼${-d}`} this week
+        </span>
+      </span>
+    ) : (
+      inForm && (
+        <span className="fut-tag">
+          <span className="fut-form is-up" title="Above their scouted level">In form ▲</span>
+        </span>
+      )
+    );
+  const goalDna = Object.entries(week.impact?.goalTypes ?? {}).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0));
   return (
     <HoloCard
       id={r.id}
-      className={`fut fut-${r.position.toLowerCase()}${look ? " fut-has-portrait" : ""}`}
+      className={`fut fut-${r.position.toLowerCase()}${look ? " fut-has-portrait" : ""}${Math.abs(d) >= 2 ? " fut-big-move" : ""}`}
       style={{ "--pt-phase": `${phase}s` } as React.CSSProperties}
       idle={!!look}
       phase={phase}
@@ -112,18 +156,54 @@ function Card({ r }: { r: FormRating }) {
         {isDropIn(r.id) && <span className="fut-dropin"> · drop-in</span>}
       </h2>
       <p className="fut-tags">{tags.join(" · ")}</p>
-      <Web face={r.face} />
-      <p className="fut-best">Best at {strengthsText(r.face)}</p>
+      <Web face={r.face} ghost={week.prevFace} />
+      <p className="fut-best">
+        Best at {strengthsText(r.face)}
+        {week.prevFace && <span className="fut-ghost-key"> · dashed = last week</span>}
+      </p>
       <details className="fut-more">
         <summary>The numbers</summary>
+        <div className="fut-rating">
+          <div>
+            <span className="fut-rating-n">{r.ovr}</span>
+            <span className="fut-rating-l">
+              card rating
+              {d !== 0 && <b className={d > 0 ? "is-up" : "is-down"}> {d > 0 ? `▲${d}` : `▼${-d}`}</b>}
+            </span>
+          </div>
+          <Sparkline tl={week.timeline} />
+        </div>
         <dl className="fut-face">
-          {FACE_STATS.map((g) => (
-            <div key={g} title={FACE_LABEL[g]}>
-              <dd>{r.face[g]}</dd>
-              <dt>{g}</dt>
-            </div>
-          ))}
+          {FACE_STATS.map((g) => {
+            const ch = week.prevFace ? r.face[g] - week.prevFace[g] : 0;
+            return (
+              <div key={g} title={FACE_LABEL[g]}>
+                <dd>
+                  {r.face[g]}
+                  {ch !== 0 && <small className={ch > 0 ? "is-up" : "is-down"}>{ch > 0 ? `▲${ch}` : `▼${-ch}`}</small>}
+                </dd>
+                <dt>{g}</dt>
+              </div>
+            );
+          })}
         </dl>
+        {week.impact && (
+          <p className="fut-season">
+            {week.impact.games} {week.impact.games === 1 ? "game" : "games"} · {week.impact.points} pts · {week.impact.goals}G {week.impact.assists}A ·{" "}
+            {week.impact.wins}W {week.impact.draws}D {week.impact.losses}L
+          </p>
+        )}
+        {goalDna.length > 0 && (
+          <p className="fut-dna">
+            Goal DNA:{" "}
+            {goalDna.map(([t, n]) => (
+              <span key={t}>
+                {GOAL_STYLE_LABEL[t as GoalStyle]}
+                {n && n > 1 ? ` ×${n}` : ""}
+              </span>
+            ))}
+          </p>
+        )}
         <div className="fut-meta">
           <span>Skill moves {r.skillMoves}/5 · weak foot {r.weakFoot}/5</span>
           <span>{r.foot} foot · work rate {r.workRate.att}/{r.workRate.def}</span>
@@ -158,8 +238,19 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
   const pos = POSITIONS.includes(q.pos as Position) ? (q.pos as Position) : null;
   const exampleSeed = q.example?.replace(/[^a-z0-9]/gi, "").slice(0, 12) || null;
   const state = exampleSeed ? simulateSeason(exampleSeed, 6).state : await getState();
-  const { played, standings } = deriveSeason(state);
+  const { played, standings, rules } = deriveSeason(state);
   const squad = squadWithForm(formMoves(played, standings));
+  const pulse = squadPulse(played, state.matchDays, rules, squad);
+  const lastId = pulse.latest?.matchId;
+  const weekOf = (r: FormRating): CardWeek => {
+    const timeline = pulse.timelines.get(r.id) ?? [];
+    const now = timeline.at(-1);
+    const delta = now && now.matchId === lastId ? now.change : 0;
+    const prevOvr = timeline.length > 1 ? timeline.at(-2)!.ovr : r.baseOvr;
+    const player = getPlayer(r.id);
+    const prevFace = prevOvr !== r.ovr && player ? rate(player, RATINGS_SEED, prevOvr).face : null;
+    return { timeline, delta, prevFace, impact: pulse.impact.find((x) => x.id === r.id) ?? null };
+  };
 
   // Grouped by position, alphabetical inside: no pecking order.
   const groups = POSITIONS.filter((p) => !pos || p === pos).map((p) => ({
@@ -179,11 +270,13 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
           Every player, <em>their shape.</em>
         </h1>
         <p className="lede">
-          No rankings here. Each web shows what a player brings: pace, shooting, passing, dribbling, defending and
-          physical. The further it reaches along a spoke, the stronger they are there. Tap &ldquo;The numbers&rdquo; for
-          the detail. Webs shift a little with form, and none of it affects points or Pick 7.
+          Each web shows what a player brings: pace, shooting, passing, dribbling, defending and physical. Cards move
+          every week once the scoresheet is in: the badge shows this week&apos;s change, and the dashed outline is last
+          week&apos;s web. Tap &ldquo;The numbers&rdquo; for the rating and its form line. None of it affects points or Pick 7.
         </p>
       </header>
+
+      <SquadPulse pulse={pulse} squad={squad} />
 
       <nav className="row squad-controls" aria-label="Position">
         <Link className="chip" aria-current={!pos ? "true" : undefined} href={href()}>
@@ -204,7 +297,7 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
             </h2>
             <div className="fut-grid">
               {g.players.map((r) => (
-                <Card key={r.id} r={r} />
+                <Card key={r.id} r={r} week={weekOf(r)} />
               ))}
             </div>
           </section>
