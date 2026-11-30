@@ -12,6 +12,8 @@ import { Mascot } from "@/components/Mascot";
 import { CaptainShowcase } from "@/components/home/captain/CaptainShowcase";
 import { captaincyNews } from "@/lib/league/captaincy";
 import { CaptaincyNews } from "@/components/home/CaptaincyNews";
+import { SquadNewsPanel } from "@/components/SquadNewsPanel";
+import { squadNews } from "@/lib/league/squadNews";
 import { OrbitStage, type OrbChapter } from "@/components/home/orbit/OrbitStage";
 
 export const dynamic = "force-dynamic";
@@ -42,6 +44,7 @@ export default async function Home() {
   const top3 = standings.filter((r) => r.played > 0).slice(0, 3);
   const squad = PICKABLE.length;
   const news = captaincyNews(state);
+  const squadNewsData = squadNews(state);
   // The 3D captain showcase follows the open gameweek's most-captained player.
   const captain = news?.topCaptain?.playerId ?? news?.playerId ?? null;
   const nextLabel = next ? fmtKickoff(next.kickoffAt, SERIES.timeZone) : null;
@@ -52,6 +55,9 @@ export default async function Home() {
   return (
     <main className="home">
       {news && <CaptaincyNews news={news} />}
+      <div className="wrap" style={{ paddingBlock: squadNewsData.away.length || squadNewsData.back.length || squadNewsData.later.length ? "1.2rem" : 0 }}>
+        <SquadNewsPanel news={squadNewsData} link />
+      </div>
       {captain && <CaptainShowcase playerId={captain} />}
 
       <section className="orbit theme-night" data-orbit aria-label="How RSFC League works">

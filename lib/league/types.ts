@@ -148,6 +148,25 @@ export interface Unavailability {
   note?: string;
 }
 
+export type AbsenceReason = "travel" | "injury" | "personal";
+
+/**
+ * A player away for a stretch of dates (travelling, injured…), set by an admin.
+ * Covers every match day whose date falls in [from, until]; until = null means
+ * "until further notice". Informational: it tells managers who to take out
+ * (and who's back to pick); it doesn't change scoring.
+ */
+export interface Absence {
+  id: string;
+  playerId: string;
+  reason: AbsenceReason;
+  /** Club-local dates, YYYY-MM-DD, inclusive. */
+  from: string;
+  until: string | null;
+  note?: string;
+  at: string;
+}
+
 /** One saved version of a user's standing seven. */
 export interface SquadEntry {
   picks: string[];
@@ -289,6 +308,8 @@ export type AuditAction =
   | "chip.play"
   | "chip.cancel"
   | "availability.set"
+  | "absence.set"
+  | "absence.delete"
   | "fixtures.create"
   | "user.signup"
   | "user.update"
@@ -325,4 +346,6 @@ export interface LeagueState {
   seriesCreated: string[];
   /** True when this state was produced by `npm run seed:demo`. */
   demo?: boolean;
+  /** Players away over a date range (travelling, injured…). */
+  absences?: Absence[];
 }

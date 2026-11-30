@@ -1525,3 +1525,24 @@ a.chip { text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   .balloon.is-up .balloon-body { animation: none; }
 }
+
+/* Squad news: who to take out, who's back, trips coming up */
+.squad-news { border: 1px solid var(--line-soft); border-left: 4px solid var(--bronze); border-radius: var(--radius); background: var(--surface); padding: 0.9rem 1.1rem; display: grid; gap: 0.7rem; color: var(--text); }
+.squad-news-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 0.9rem; }
+.squad-news-head h2 { font-size: var(--step-1); margin: 0; }
+.squad-news-head .text-link { margin-left: auto; }
+.squad-news-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 0.8rem 1.4rem; }
+.squad-news-col h3 { font-family: var(--body); font-size: 0.85rem; font-weight: 700; margin: 0 0 0.35rem; }
+.squad-news-col.is-out h3 { color: var(--brick); }
+.squad-news-col.is-back h3 { color: var(--forest-ui); }
+.squad-news-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
+.squad-news-col li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.45rem; font-size: 0.9rem; }
+.squad-news-col li .muted { font-size: 0.82rem; }
+.squad-news-icon { width: 1.1rem; text-align: center; }
+.squad-news-col li.is-mine b { color: var(--brick); }
+.squad-news-tag { font-size: 0.72rem; font-weight: 700; color: var(--brick); border: 1px solid currentColor; border-radius: 999px; padding: 0 0.4rem; }
+.absence-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.absence-list li { display: grid; grid-template-columns: auto 1fr auto; gap: 0.7rem; align-items: center; padding: 0.6rem 0.8rem; border: 1px solid var(--line-soft); border-radius: var(--radius); background: var(--bone); }
+.absence-icon { font-size: 1.1rem; }
+.absence-what { display: grid; gap: 0.1rem; }
+@media (max-width: 560px) { .absence-list li { grid-template-columns: auto 1fr; } .absence-list li > .row { grid-column: 1 / -1; } }

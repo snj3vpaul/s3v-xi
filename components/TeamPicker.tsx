@@ -1,5 +1,7 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+
+import type { OutFlag } from "@/lib/league/ledger";
+import { REASON_ICON, REASON_LABEL, untilText } from "@/lib/league/absenceText";import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CLUB, FORMATION, PICK7, PICKABLE, POSITIONS, POSITION_LABEL, getPlayer, playerName, type Position } from "@/config/club";
 import { checkTeam, isFormationValid, starsTotal, type StarMap } from "@/lib/league/pick7";
@@ -33,8 +35,8 @@ interface PickerProps {
   savedVice?: string | null;
   /** The saved bench player (outside `saved`), if any. */
   savedBench?: string | null;
-  /** Players flagged out for the next match day. */
-  unavailable?: Record<string, { by: "self" | "admin"; note?: string }>;
+  /** Players out for the next match day (week flags and admin-set absences). */
+  unavailable?: Record<string, OutFlag>;
   /** e.g. "Thu 26 Nov", for the "out" flag. */
   nextLabel?: string | null;
   /** Current star rating per player. */
@@ -70,7 +72,13 @@ export function TeamPicker({
   const [benchMode, setBenchMode] = useState(false);
   const outNote = (id: string) => {
     const u = unavailable[id];
-    return u ? `Flagged out${nextLabel ? ` for ${nextLabel}` : " this week"}${u.note ? `: ${u.note}` : ""}` : null;
+    if (!u) return null;
+    const what = u.reason ? `${REASON_LABEL[u.reason]}, ${untilText(u.until)}` : "Flagged out";
+    return `${what}${nextLabel ? ` (misses ${nextLabel})` : ""}${u.note ? `: ${u.note}` : ""}`;
+  };
+  const outIcon = (id: string) => {
+    const r = unavailable[id]?.reason;
+    return r ? REASON_ICON[r] : "⚑";
   };
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -356,7 +364,7 @@ export function TeamPicker({
               <Mascot id={id} size={92} />
               <span className="bench-name">{playerName(id)}</span>
               <span className="bench-pos">{pos} · {starStr(stars[id] ?? 0)}</span>
-              {outNote(id) && <span className="out-flag" title={outNote(id)!}>⚑ Out</span>}
+              {outNote(id) && <span className="out-flag" title={outNote(id)!}>{outIcon(id)} {unavailable[id]?.reason === "travel" ? "Away" : "Out"}</span>}
               <button type="button" className="bench-remove" aria-label={`Remove ${playerName(id)}`} onClick={() => remove(id)}>
                 <span aria-hidden="true">✕</span>
               </button>
@@ -387,7 +395,7 @@ export function TeamPicker({
             <Mascot id={bench} size={72} />
             <span className="bench-name">{playerName(bench)}</span>
             <span className="bench-pos">SUB · {posOf(bench)}</span>
-            {outNote(bench) && <span className="out-flag" title={outNote(bench)!}>⚑ Out</span>}
+            {outNote(bench) && <span className="out-flag" title={outNote(bench)!}>{outIcon(bench)} {unavailable[bench]?.reason === "travel" ? "Away" : "Out"}</span>}
             <button type="button" className="bench-remove" aria-label={`Take ${playerName(bench)} off the bench`} onClick={clearBench}>
               <span aria-hidden="true">✕</span>
             </button>
@@ -464,7 +472,7 @@ export function TeamPicker({
                       {onBench && <span className="chip-sub">SUB</span>}
                       {out && (
                         <span className="chip-out" aria-label={out}>
-                          ⚑
+                          {outIcon(p.id)}
                         </span>
                       )}
                       {p.kind === "dropin" && (
@@ -502,7 +510,8 @@ export function TeamPicker({
         {Object.keys(ownership).length > 0 && <p className="small muted" style={{ margin: 0 }}>% = share of teams that have them this gameweek, right now.</p>}
         {Object.keys(unavailable).length > 0 && (
           <p className="small muted" style={{ margin: 0 }}>
-            <span className="chip-out" aria-hidden="true">⚑</span> = flagged out{nextLabel ? ` for ${nextLabel}` : " this week"}. Hover or long-press for the note.
+            <span className="chip-out" aria-hidden="true">✈</span> travelling, <span className="chip-out" aria-hidden="true">✚</span> injured,{" "}
+            <span className="chip-out" aria-hidden="true">⚑</span> out{nextLabel ? ` for ${nextLabel}` : " this week"}. Hover or long-press for details.
           </p>
         )}
       </div>

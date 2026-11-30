@@ -15,10 +15,13 @@ import {
   nextDeadlineMatch,
   rulesFrom,
   unavailableFor,
+  outForMatch,
 } from "@/lib/league/ledger";
 import type { Selection } from "@/lib/league/types";
 import { currentStars, fitToFormation, isFormationValid } from "@/lib/league/pick7";
 import { liveOwnership, liveSelection } from "@/lib/league/captaincy";
+import { squadNews } from "@/lib/league/squadNews";
+import { SquadNewsPanel } from "@/components/SquadNewsPanel";
 import { buildPick7Table, selectorBreakdown } from "@/lib/league/pick7Table";
 import { managerHistory } from "@/lib/league/gameweeks";
 import { GwHistory } from "@/components/GwHistory";
@@ -71,7 +74,12 @@ export default async function TeamPage() {
   const prevGw = openGw ? myHistory.at(-2) : undefined;
   const deadlineLabel = next ? fmtKickoff(next.kickoffAt, SERIES.timeZone) : null;
   const nextLabel = next ? fmtDate(next.date) : null;
-  const unavailable = unavailableFor(next);
+  // Week flags plus admin-set absences (travelling, injured) covering the next match day.
+  const unavailable = outForMatch(state, next);
+  const weekFlags = unavailableFor(next);
+  const news = squadNews(state, now);
+  const mine = new Set([...squad, ...(me ? [currentBench(me)] : [])].filter(Boolean) as string[]);
+  const myAway = news.away.filter((a) => mine.has(a.playerId));
   const myCaptain = me ? currentCaptain(me) : null;
   const myBench = me ? currentBench(me) : null;
   const myChip = me && next ? (chipFor(me, next.id)?.chip ?? null) : null;
@@ -140,6 +148,17 @@ export default async function TeamPage() {
                 deadline, or your team won&apos;t be entered this week.
               </div>
             )}
+            {myAway.length > 0 && (
+              <div className="alert alert-warn">
+                <b>{myAway.map((a) => playerName(a.playerId)).join(" and ")}</b> {myAway.length === 1 ? "is" : "are"} away for{" "}
+                {news.match?.gw ? `GW${news.match.gw}` : "the next match"} and won&apos;t score. Swap them out before kick-off (your bench sub can
+                only cover one).
+                {myCaptain && myAway.some((a) => a.playerId === myCaptain) && (
+                  <> {playerName(myCaptain)} is your captain: pick a new one, or the armband passes to your vice-captain.</>
+                )}
+              </div>
+            )}
+            <SquadNewsPanel news={news} mine={mine} />
             <TeamPicker
               initial={legacy ? fitToFormation(squad) : squad}
               saved={squad}
@@ -178,8 +197,8 @@ export default async function TeamPage() {
               {me.playerId && next ? (
                 <AvailabilityToggle
                   playerName={playerName(me.playerId)}
-                  out={!!unavailable[me.playerId]}
-                  note={unavailable[me.playerId]?.note}
+                  out={!!weekFlags[me.playerId]}
+                  note={weekFlags[me.playerId]?.note}
                   nextLabel={nextLabel!}
                 />
               ) : (

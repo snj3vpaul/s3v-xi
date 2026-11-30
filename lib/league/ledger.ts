@@ -13,6 +13,8 @@ import { weeklyDates, zonedToUtc } from "./schedule";
 import { DEFAULT_RULES, cleanStyles, rulesVersionOf, validateAwards, validateScorecard, type ScoringRules } from "@/lib/scoring/rules";
 import { checkTeam, currentStars, isFormationValid } from "./pick7";
 import type {
+  Absence,
+  AbsenceReason,
   AuditEntry,
   Chip,
   ChipPlay,
@@ -486,6 +488,85 @@ export function setAvailability(
       after: input.out ? { playerId: input.playerId, out: true, note } : { playerId: input.playerId, out: false },
     }),
   );
+}
+
+// ---------------------------------------------------------------------------
+// Absences (travelling, injured…) over a date range, admin only
+// ---------------------------------------------------------------------------
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const REASONS: readonly AbsenceReason[] = ["travel", "injury", "personal"];
+
+/** Create or update (when `id` is given) an absence. */
+export function setAbsence(
+  state: LeagueState,
+  input: { id?: string; playerId: string; reason: AbsenceReason; from: string; until?: string | null; note?: string },
+  ctx: Ctx,
+): LeagueState {
+  checkRoster([input.playerId], "Absence");
+  if (!REASONS.includes(input.reason)) throw new LedgerError("Choose travelling, injured or personal.");
+  if (!ISO_DATE.test(input.from)) throw new LedgerError("Choose the first day they're away.");
+  const until = input.until || null;
+  if (until && !ISO_DATE.test(until)) throw new LedgerError("The return date isn't a valid date.");
+  if (until && until < input.from) throw new LedgerError("They can't be back before they leave.");
+  const list = state.absences ?? [];
+  const was = input.id ? list.find((a) => a.id === input.id) : undefined;
+  if (input.id && !was) throw new LedgerError("That absence no longer exists.");
+  const note = input.note?.trim().slice(0, 80) || undefined;
+  const next: Absence = {
+    id: was?.id ?? ctx.newId(),
+    playerId: input.playerId,
+    reason: input.reason,
+    from: input.from,
+    until,
+    ...(note ? { note } : {}),
+    at: ctx.now.toISOString(),
+  };
+  return {
+    ...state,
+    absences: was ? list.map((a) => (a.id === was.id ? next : a)) : [...list, next],
+    audit: [...state.audit, audit(ctx, { actor: "admin", action: "absence.set", before: was ?? null, after: next })],
+  };
+}
+
+export function deleteAbsence(state: LeagueState, id: string, ctx: Ctx): LeagueState {
+  const list = state.absences ?? [];
+  const was = list.find((a) => a.id === id);
+  if (!was) return state;
+  return {
+    ...state,
+    absences: list.filter((a) => a.id !== id),
+    audit: [...state.audit, audit(ctx, { actor: "admin", action: "absence.delete", before: was })],
+  };
+}
+
+/** Absences covering a club-local date (YYYY-MM-DD), by player id. */
+export function absencesOn(state: Pick<LeagueState, "absences">, date: string): Record<string, Absence> {
+  const out: Record<string, Absence> = {};
+  for (const a of state.absences ?? []) if (a.from <= date && (!a.until || date <= a.until)) out[a.playerId] = a;
+  return out;
+}
+
+export interface OutFlag {
+  by: "self" | "admin";
+  note?: string;
+  /** Set when the flag comes from a date-range absence. */
+  reason?: AbsenceReason;
+  until?: string | null;
+}
+
+/**
+ * Everyone out for a match day: the week's own flags plus any absence covering
+ * its date. Shown on the picker and the team page; never changes scoring.
+ */
+export function outForMatch(state: Pick<LeagueState, "absences">, m: Pick<MatchDay, "unavailable" | "date"> | null | undefined): Record<string, OutFlag> {
+  if (!m) return {};
+  const out: Record<string, OutFlag> = {};
+  for (const a of Object.values(absencesOn(state, m.date))) {
+    out[a.playerId] = { by: "admin", reason: a.reason, until: a.until, ...(a.note ? { note: a.note } : {}) };
+  }
+  for (const x of m.unavailable ?? []) out[x.playerId] ??= { by: x.by, ...(x.note ? { note: x.note } : {}) };
+  return out;
 }
 
 /** Players flagged out for a match day, by id (with the optional note). */

@@ -10,6 +10,8 @@ import { AdminLogin, AdminLogout } from "@/components/AdminLogin";
 import { DeleteMatchDay, NewMatchDay } from "@/components/NewMatchDay";
 import { SettingsForm } from "@/components/SettingsForm";
 import { UsersAdmin } from "@/components/UsersAdmin";
+import { AbsencesAdmin } from "@/components/AbsencesAdmin";
+import { gameweeks } from "@/lib/league/gameweeks";
 import { emailConfigured } from "@/lib/server/email";
 import { SERIES } from "@/config/schedule";
 import { fmtKickoff } from "@/lib/league/schedule";
@@ -31,6 +33,8 @@ const ACTION: Record<AuditEntry["action"], string> = {
   "chip.play": "Pick 7 chip played",
   "chip.cancel": "Pick 7 chip cancelled",
   "availability.set": "Availability changed",
+  "absence.set": "Away dates set",
+  "absence.delete": "Away dates removed",
   "fixtures.create": "Weekly fixtures created",
   "user.signup": "Account created",
   "user.update": "Account updated",
@@ -92,6 +96,19 @@ export default async function AdminPage() {
         <p className="small muted" style={{ margin: 0 }}>
           Bookmark <b>/admin/update-match</b> on your phone. It always opens the right match: tonight&apos;s after kick-off, otherwise the next one.
         </p>
+      </section>
+
+      <section className="panel stack" id="away">
+        <h2>Away &amp; travelling</h2>
+        <p className="muted small" style={{ margin: 0 }}>
+          Tell managers who&apos;s away and for how long. It shows as Squad news on the home page and My Team, flags the player on the
+          picker, and warns anyone who has them in their seven. It never changes points.
+        </p>
+        <AbsencesAdmin
+          absences={state.absences ?? []}
+          fixtures={gameweeks(state.matchDays).map((g) => ({ id: g.match.id, date: g.match.date, gw: g.n }))}
+          timeZone={SERIES.timeZone}
+        />
       </section>
 
       <section className="panel">
