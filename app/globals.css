@@ -879,32 +879,138 @@ details.round summary > span:first-child { flex: 1; text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) { .pp, .pitch-card { animation: none; transition: none; } }
 
-/* ---------- Home: most-captained 3D stage ---------- */
+/* ---------- Home: most-captained stage, staged like the sword in the stone ----------
+   Layers, back to front: two skies (frost, ember) that cross-fade on .is-lit,
+   a horizon hairline, stray glyphs, the glyph wheel, the fire halo, the 3D
+   canvas (figure + rock), the weather canvas, then the name. */
 .captain-stage {
+  --lit: 0;
   position: relative; overflow: hidden; isolation: isolate;
-  background: radial-gradient(120% 90% at 50% 0%, #2a241c 0%, var(--graphite) 55%, #12110e 100%);
-  padding: clamp(2rem, 5vw, 3.5rem) 0 clamp(2rem, 4vw, 3rem);
+  background: #0d141b;
+  padding: clamp(1.5rem, 4vw, 3rem) 0 clamp(2rem, 4vw, 3rem);
   display: flex; flex-direction: column; align-items: center;
 }
-.captain-glow {
-  position: absolute; z-index: -1; left: 50%; top: -10%; width: min(720px, 120vw); height: 120%; transform: translateX(-50%);
-  background: conic-gradient(from 180deg at 50% 0%, transparent 160deg, rgba(255, 241, 220, 0.12) 172deg, rgba(255, 241, 220, 0.18) 180deg, rgba(255, 241, 220, 0.12) 188deg, transparent 200deg);
-  filter: blur(6px); pointer-events: none;
+.cs-sky { position: absolute; inset: 0; z-index: -3; pointer-events: none; transition: opacity 1.8s var(--ease); }
+.cs-sky::after {
+  /* Drifting cloud banks: big soft blobs, no texture tiles (so no seams). */
+  content: ""; position: absolute; inset: -20% -40%;
+  background:
+    radial-gradient(22% 14% at 18% 30%, rgba(255, 255, 255, 0.22), transparent 70%),
+    radial-gradient(28% 16% at 62% 18%, rgba(255, 255, 255, 0.18), transparent 70%),
+    radial-gradient(24% 12% at 40% 62%, rgba(0, 0, 0, 0.25), transparent 70%),
+    radial-gradient(30% 18% at 85% 55%, rgba(255, 255, 255, 0.14), transparent 70%),
+    radial-gradient(26% 15% at 8% 75%, rgba(0, 0, 0, 0.22), transparent 70%);
+  filter: blur(18px); opacity: 0.9;
+  animation: cs-drift 60s ease-in-out infinite alternate;
 }
-.captain-canvas { position: relative; width: min(560px, 100%); height: clamp(380px, 56vw, 560px); }
+.cs-sky-frost {
+  background:
+    radial-gradient(60% 55% at 50% 42%, rgba(214, 228, 238, 0.95) 0%, rgba(150, 175, 196, 0.65) 32%, transparent 70%),
+    radial-gradient(70% 70% at 82% 10%, rgba(70, 96, 122, 0.8), transparent 70%),
+    linear-gradient(180deg, #3d5266 0%, #2a3a4b 45%, #16202a 100%);
+}
+.cs-sky-ember {
+  opacity: 0;
+  background:
+    radial-gradient(55% 55% at 50% 42%, rgba(255, 214, 140, 0.9) 0%, rgba(214, 150, 62, 0.6) 34%, transparent 72%),
+    radial-gradient(60% 70% at 12% 20%, rgba(150, 60, 22, 0.55), transparent 70%),
+    radial-gradient(60% 70% at 88% 30%, rgba(176, 96, 30, 0.5), transparent 70%),
+    linear-gradient(180deg, #6b4a22 0%, #4a3218 45%, #1d140c 100%);
+}
+.captain-stage.is-lit .cs-sky-ember { opacity: 1; }
+.captain-stage.is-lit .cs-sky-frost { opacity: 0; }
+@keyframes cs-drift { to { transform: translateX(-12%); } }
+
+.cs-horizon {
+  position: absolute; z-index: -2; left: 0; right: 0; top: calc(clamp(1.5rem, 4vw, 3rem) + clamp(380px, 56vw, 560px) * 0.46);
+  height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28) 20%, rgba(255, 255, 255, 0.28) 80%, transparent);
+  pointer-events: none;
+}
+
+.stray-runes { position: absolute; inset: 0; z-index: -2; pointer-events: none; }
+.stray-runes span {
+  position: absolute; width: calc(42px * var(--s)); height: calc(42px * var(--s)); color: #fff; opacity: 0.32;
+  animation: cs-float 14s ease-in-out infinite; animation-delay: calc(var(--k) * -2.7s);
+}
+.stray-runes svg { width: 100%; height: 100%; display: block; }
+@keyframes cs-float { 50% { transform: translateY(-14px) rotate(4deg); opacity: 0.18; } }
+
+.cs-set { position: relative; width: min(560px, 100%); display: grid; place-items: center; }
+
+.rune-wheel {
+  --rw: min(640px, 112vw, calc(clamp(380px, 56vw, 560px) * 1.16));
+  position: absolute; z-index: 0; left: 50%; top: 46%; width: var(--rw); height: var(--rw);
+  margin: calc(var(--rw) / -2) 0 0 calc(var(--rw) / -2);
+  color: #fff; pointer-events: none;
+  animation: cs-spin 160s linear infinite;
+}
+.rune-rings { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.rune-rings circle, .rune-rings line { fill: none; stroke: rgba(255, 255, 255, 0.55); stroke-width: 0.22; vector-effect: non-scaling-stroke; }
+.rune-rings circle { stroke-width: 1.4; }
+.rune-rings .spoke { stroke: rgba(255, 255, 255, 0.16); }
+.rune {
+  position: absolute; width: calc(var(--rw) * 0.095); height: calc(var(--rw) * 0.095);
+  margin: calc(var(--rw) * -0.0475) 0 0 calc(var(--rw) * -0.0475);
+  animation: cs-spin 160s linear infinite reverse;
+}
+.rune svg {
+  --rw-bg: #6f8191;
+  width: 100%; height: 100%; display: block; overflow: visible;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.35));
+  transition: color 1.2s var(--ease), filter 1.2s var(--ease);
+  transition-delay: var(--d);
+}
+.captain-stage.is-lit .rune svg { color: #fff6e2; --rw-bg: #a8722e; filter: drop-shadow(0 0 8px rgba(255, 196, 102, 0.75)); }
+.captain-stage.is-lit .rune-rings circle { stroke: rgba(255, 236, 200, 0.7); }
+@keyframes cs-spin { to { transform: rotate(360deg); } }
+
+.cs-halo {
+  position: absolute; z-index: 1; left: 50%; top: 44%; width: 62%; aspect-ratio: 0.8; transform: translate(-50%, -50%) scale(0.8);
+  border-radius: 50%; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+  background: radial-gradient(closest-side, rgba(255, 196, 92, 0.85), rgba(255, 150, 50, 0.35) 45%, transparent 75%);
+  filter: blur(10px);
+  transition: opacity 1.6s var(--ease), transform 1.6s var(--ease);
+}
+.captain-stage.is-lit .cs-halo { opacity: 1; transform: translate(-50%, -50%) scale(1); animation: cs-breathe 3.2s ease-in-out 1.6s infinite; }
+@keyframes cs-breathe { 50% { opacity: 0.78; transform: translate(-50%, -50%) scale(1.04); } }
+
+.captain-canvas { position: relative; z-index: 2; width: 100%; height: clamp(380px, 56vw, 560px); }
 .captain-canvas canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; opacity: 0; transition: opacity 0.8s var(--ease); }
 .captain-canvas.is-live canvas { opacity: 1; }
 .captain-fallback { position: absolute; inset: 0; display: grid; place-items: center; }
+
+.cs-weather { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; }
+.cs-ground {
+  position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 42%; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(10, 12, 14, 0.6) 45%, #0b0d0f 100%);
+}
+.captain-stage.is-lit .cs-ground { background: linear-gradient(180deg, transparent, rgba(20, 12, 6, 0.6) 45%, #120c07 100%); }
+
 .captain-name {
+  position: relative; z-index: 4;
   margin: -0.5rem 0 0; display: inline-flex; align-items: center; gap: 0.7rem;
   font-family: var(--display); font-variation-settings: var(--display-axes); font-weight: 340;
   font-size: clamp(2.2rem, 6vw, 4rem); letter-spacing: -0.02em; line-height: 1; color: var(--bone);
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55);
+}
+.captain-sub {
+  position: relative; z-index: 4; margin: 0.6rem 0 0;
+  font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(245, 240, 230, 0.7);
 }
 .captain-c {
   display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; border-radius: 50%;
   font-family: var(--body); font-weight: 800; font-size: 0.42em; line-height: 1; color: var(--ink);
   background: linear-gradient(135deg, #e8c77a, var(--champagne) 55%, var(--bronze));
   box-shadow: 0 0 0 3px rgba(201, 168, 92, 0.25);
+  transition: box-shadow 1.2s var(--ease);
+}
+.captain-stage.is-lit .captain-c { box-shadow: 0 0 0 3px rgba(255, 196, 102, 0.35), 0 0 22px rgba(255, 170, 70, 0.6); }
+@media (max-width: 600px) {
+  .stray-runes span:nth-child(n + 4) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rune-wheel, .rune, .stray-runes span, .cs-sky::after, .captain-stage.is-lit .cs-halo { animation: none; }
+  .cs-sky, .cs-halo, .rune svg, .captain-c { transition: none; }
 }
 
 /* ---------- Home: breaking-news strip (most-captained stat line) ---------- */

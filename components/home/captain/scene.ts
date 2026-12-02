@@ -1,6 +1,8 @@
 /**
  * The "most captained" stage: the player's own squad mascot (an original
- * cartoon footballer, see components/Mascot.tsx) rebuilt in 3D on a lit plinth.
+ * cartoon footballer, see components/Mascot.tsx) rebuilt in 3D, standing on a
+ * snow-dusted stone like the sword in the stone. Lighting shifts from storm to
+ * firelight with setMood().
  * Same look as everywhere else: skin, hair style/colour, eyes, beard, boots,
  * socks, club kit with their initial, plus a captain's armband.
  *
@@ -13,6 +15,8 @@ import type { MascotLook } from "@/config/mascots";
 type THREE = typeof THREENS;
 
 export interface CaptainScene {
+  /** 0 = frost (cold storm light), 1 = ignited (gold fire behind the figure). Eases there. */
+  setMood(target: number): void;
   dispose(): void;
 }
 
@@ -38,21 +42,47 @@ export function createCaptainScene(T: THREE, host: HTMLElement, look: MascotLook
   camera.position.set(0, 2.3, 10.2);
   camera.lookAt(0, 1.85, 0);
 
-  // ---- Light: a warm floodlight from above, a cool fill, a gold rim -------
-  scene.add(new T.HemisphereLight(0xfff4e0, 0x1c1a17, 0.55));
-  const spot = new T.SpotLight(0xfff1dc, 60, 20, Math.PI / 7, 0.55, 1.4);
+  // ---- Light: a floodlight from above, a fill and a rim, all of which shift
+  // from cold storm light (frost) to firelight (ignited) via setMood().
+  const hemi = new T.HemisphereLight(0xdfe9f2, 0x1a1d22, 0.6);
+  scene.add(hemi);
+  const spot = new T.SpotLight(0xe6eef6, 60, 20, Math.PI / 7, 0.55, 1.4);
   spot.position.set(0.6, 7.5, 3.2);
   spot.target.position.set(0, 0.8, 0);
   spot.castShadow = true;
   spot.shadow.mapSize.set(1024, 1024);
   spot.shadow.bias = -0.0004;
   scene.add(spot, spot.target);
-  const rim = new T.DirectionalLight(0xd9b877, 2.2);
+  const rim = new T.DirectionalLight(0x9cc0e0, 2.2);
   rim.position.set(-4, 3, -4);
   scene.add(rim);
   const fill = new T.DirectionalLight(0x9fb7c9, 0.5);
   fill.position.set(4, 2, 5);
   scene.add(fill);
+  // The fire behind the figure: off in frost, a warm backlight once ignited.
+  const fire = new T.PointLight(0xffa640, 0, 9, 1.6);
+  fire.position.set(0, 2.2, -1.6);
+  scene.add(fire);
+  const C = (hex: number) => new T.Color(hex);
+  const MOOD = {
+    hemi: [C(0xdfe9f2), C(0xffe7c2)],
+    spot: [C(0xe6eef6), C(0xffe4b8)],
+    rim: [C(0x9cc0e0), C(0xffb347)],
+    fill: [C(0xa9c3d8), C(0xd9b877)],
+  };
+  let mood = 0;
+  let moodTarget = 0;
+  const applyMood = () => {
+    const m = mood;
+    hemi.color.lerpColors(MOOD.hemi[0], MOOD.hemi[1], m);
+    spot.color.lerpColors(MOOD.spot[0], MOOD.spot[1], m);
+    rim.color.lerpColors(MOOD.rim[0], MOOD.rim[1], m);
+    fill.color.lerpColors(MOOD.fill[0], MOOD.fill[1], m);
+    rim.intensity = 2.2 + m * 1.6;
+    fire.intensity = m * 26;
+    renderer.toneMappingExposure = 1.05 + m * 0.12;
+  };
+  applyMood();
 
   const mat = (color: string, rough = 0.6, metal = 0) => new T.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
   const shadowy = <M extends THREENS.Object3D>(m: M) => {
@@ -60,21 +90,44 @@ export function createCaptainScene(T: THREE, host: HTMLElement, look: MascotLook
     return m;
   };
 
-  // ---- Plinth -------------------------------------------------------------
+  // ---- The stone: a faceted, rough-cut rock with a flat top to stand on, and
+  // snow settled on its upward faces (vertex colours) -------------------------
   const plinth = new T.Group();
-  const base = new T.Mesh(new T.CylinderGeometry(1.55, 1.7, 0.42, 72), mat("#2b2118", 0.45, 0.2));
-  base.position.y = -0.21;
-  base.receiveShadow = true;
-  const top = new T.Mesh(new T.CylinderGeometry(1.5, 1.5, 0.04, 72), mat("#26302a", 0.85));
-  top.position.y = 0.02;
-  top.receiveShadow = true;
-  const ring = new T.Mesh(new T.TorusGeometry(1.56, 0.025, 12, 120), mat(GOLD, 0.25, 1));
-  ring.rotation.x = Math.PI / 2;
-  ring.position.y = 0.0;
-  const ring2 = ring.clone();
-  ring2.position.y = -0.42;
-  ring2.scale.setScalar(1.09);
-  plinth.add(base, top, ring, ring2);
+  {
+    const geo = new T.IcosahedronGeometry(1, 5);
+    const pos = geo.attributes.position as THREENS.BufferAttribute;
+    const v = new T.Vector3();
+    // Deterministic lumpy noise from a few sines, so it's the same rock every visit.
+    const n3 = (x: number, y: number, z: number) =>
+      Math.sin(x * 3.1 + z * 1.7) * 0.5 + Math.sin(y * 5.3 + x * 2.2) * 0.3 + Math.sin(z * 7.9 - y * 3.7) * 0.2 + Math.sin((x + z) * 11.3) * 0.08;
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i);
+      const d = 1 + n3(v.x, v.y, v.z) * 0.16;
+      v.multiplyScalar(d);
+      v.set(v.x * 2.05, v.y * 0.62, v.z * 1.45);
+      // Shear off the top into a rough ledge for the figure.
+      if (v.y > 0.12) v.y = 0.12 + (v.y - 0.12) * 0.12 + n3(v.z, v.x, v.y) * 0.025;
+      pos.setXYZ(i, v.x, v.y - 0.12, v.z);
+    }
+    geo.computeVertexNormals();
+    const nrm = geo.attributes.normal as THREENS.BufferAttribute;
+    const cols = new Float32Array(pos.count * 3);
+    const stone = new T.Color("#55524f"), dark = new T.Color("#1f1e1d"), snow = new T.Color("#d9dfe4"), c = new T.Color();
+    for (let i = 0; i < pos.count; i++) {
+      const ny = nrm.getY(i), y = pos.getY(i);
+      c.lerpColors(dark, stone, Math.min(1, Math.max(0, (y + 0.7) / 0.8)));
+      // Snow only in patches on the flattest faces, so it still reads as stone.
+      const patch = 0.5 + 0.5 * Math.sin(pos.getX(i) * 4.7 + pos.getZ(i) * 6.1) * Math.sin(pos.getZ(i) * 3.3 - pos.getX(i) * 2.1);
+      const s = Math.min(1, Math.max(0, (ny - 0.8) / 0.18)) * patch;
+      c.lerp(snow, s * 0.7);
+      cols.set([c.r, c.g, c.b], i * 3);
+    }
+    geo.setAttribute("color", new T.BufferAttribute(cols, 3));
+    const rock = new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, flatShading: true }));
+    rock.receiveShadow = true;
+    rock.castShadow = true;
+    plinth.add(rock);
+  }
   scene.add(plinth);
 
   // ---- The mascot -----------------------------------------------------------
@@ -355,19 +408,6 @@ export function createCaptainScene(T: THREE, host: HTMLElement, look: MascotLook
   shadowy(bob);
   figure.position.y = 0.04;
 
-  // ---- Floating gold motes ---------------------------------------------------
-  const motes = new T.Group();
-  const moteMat = new T.MeshBasicMaterial({ color: 0xe8c77a, transparent: true, opacity: 0.85 });
-  const moteGeo = new T.OctahedronGeometry(0.035);
-  const moteData: { m: THREENS.Mesh; r: number; a: number; y: number; s: number }[] = [];
-  for (let i = 0; i < 36; i++) {
-    const m = new T.Mesh(moteGeo, moteMat);
-    const d = { m, r: 1.6 + Math.random() * 1.6, a: Math.random() * Math.PI * 2, y: Math.random() * 4, s: 0.15 + Math.random() * 0.35 };
-    moteData.push(d);
-    motes.add(m);
-  }
-  scene.add(motes);
-
   // ---- Interaction: drag to spin ------------------------------------------------
   let spin = reduce ? 0 : 0.35; // rad/s auto turn
   let vel = 0;
@@ -419,7 +459,7 @@ export function createCaptainScene(T: THREE, host: HTMLElement, look: MascotLook
       yaw += (spin + vel) * dt;
     }
     figure.rotation.y = yaw;
-    plinth.rotation.y = yaw * 0.5;
+    plinth.rotation.y = -0.4 + yaw * 0.12;
     if (!reduce) {
       bob.position.y = Math.abs(Math.sin(t * 2.2)) * 0.06;
       head.rotation.z = Math.sin(t * 1.1) * 0.05;
@@ -430,15 +470,13 @@ export function createCaptainScene(T: THREE, host: HTMLElement, look: MascotLook
       const w = t % 6.5;
       armR.pivot.rotation.z = w < 1.6 ? 2.5 + Math.sin(w * 11) * 0.35 : 0.2 + Math.sin(t * 2.2) * 0.04;
       armL.pivot.rotation.z = -0.2 - Math.sin(t * 2.2) * 0.04;
-      for (const d of moteData) {
-        d.a += d.s * dt;
-        d.y = (d.y + d.s * 0.25 * dt) % 4.2;
-        d.m.position.set(Math.cos(d.a) * d.r, d.y - 0.2, Math.sin(d.a) * d.r * 0.7 - 0.4);
-        d.m.rotation.y += dt * 2;
-      }
-    } else {
-      for (const d of moteData) d.m.position.set(Math.cos(d.a) * d.r, d.y - 0.2, Math.sin(d.a) * d.r * 0.7 - 0.4);
     }
+    if (mood !== moodTarget) {
+      mood = reduce ? moodTarget : mood + (moodTarget - mood) * Math.min(1, dt * 1.3);
+      if (Math.abs(moodTarget - mood) < 0.002) mood = moodTarget;
+      applyMood();
+    }
+    if (!reduce && mood > 0) fire.intensity = mood * (24 + Math.sin(t * 3.1) * 3 + Math.sin(t * 7.3) * 1.5);
     renderer.render(scene, camera);
     if (visible && !reduce) raf = requestAnimationFrame(frame);
   };
@@ -448,6 +486,10 @@ export function createCaptainScene(T: THREE, host: HTMLElement, look: MascotLook
   if (reduce) canvas.addEventListener("pointermove", kick);
 
   return {
+    setMood(target) {
+      moodTarget = Math.max(0, Math.min(1, target));
+      kick();
+    },
     dispose() {
       cancelAnimationFrame(raf);
       ro.disconnect();
