@@ -1,6 +1,5 @@
 import type { CSSProperties } from "react";
 import type { PortraitLook } from "@/config/portraits";
-import { BeardBraid, VikingBack, VikingBody, VikingHead, WarPaint, inkLook, vikingGear } from "@/components/portrait/viking";
 
 /**
  * A hand-built anime-style bust in four stacked SVG layers (2.5D):
@@ -17,22 +16,7 @@ const INK = "#1a1210";
 const CX = 100;
 const VB = "0 0 200 240";
 
-export function AnimePortrait({
-  id,
-  look: own,
-  phase = 0,
-  className,
-  viking = false,
-}: {
-  id: string;
-  look: PortraitLook;
-  phase?: number;
-  className?: string;
-  /** Viking dress in ink greys with blaze war paint (see components/portrait/viking.tsx). */
-  viking?: boolean;
-}) {
-  const gear = viking ? vikingGear(id, own) : null;
-  const look = gear ? inkLook(own) : own;
+export function AnimePortrait({ id, look, phase = 0, className }: { id: string; look: PortraitLook; phase?: number; className?: string }) {
   const cw = 41 + look.jaw * 4; // cheek half-width
   const jw = 29 + look.jaw * 9; // jaw half-width
   const chin = 170 + look.length * 12;
@@ -84,18 +68,11 @@ export function AnimePortrait({
           </defs>
           {/* soft contact shadow behind the head (no filters: stays crisp while moving) */}
           <ellipse cx={CX + 4} cy={150} rx={cw + 22} ry={70} fill={`url(#${g("ao")})`} />
-          {gear && <VikingBack gear={gear} g={g} />}
-          {look.hair === "curls" && gear?.head !== "helm" && <CurlsBack c={look.hairColor} />}
-          {gear ? (
-            <VikingBody g={g} torso={torso} tunic={look.kit} />
-          ) : (
-            <>
-              <path d={torso} fill={`url(#${g("kit")})`} />
-              <path d="M14 240 C20 206 52 192 78 188 L84 188 C62 198 40 214 34 240 Z" fill="#000" opacity="0.14" />
-              <path d="M186 240 C180 206 148 192 122 188 L116 188 C140 198 162 214 168 240 Z" fill="#fff" opacity="0.08" />
-              <Kit look={look} clip={g("torso")} />
-            </>
-          )}
+          {look.hair === "curls" && <CurlsBack c={look.hairColor} />}
+          <path d={torso} fill={`url(#${g("kit")})`} />
+          <path d="M14 240 C20 206 52 192 78 188 L84 188 C62 198 40 214 34 240 Z" fill="#000" opacity="0.14" />
+          <path d="M186 240 C180 206 148 192 122 188 L116 188 C140 198 162 214 168 240 Z" fill="#fff" opacity="0.08" />
+          <Kit look={look} clip={g("torso")} />
           <path d={`M${CX - 16} ${chin - 16} L${CX - 17} 196 Q${CX} 205 ${CX + 17} 196 L${CX + 16} ${chin - 16} Z`} fill={look.shade} />
           <path d={`M${CX - 3} ${chin - 10} L${CX + 16} ${chin - 16} L${CX + 17} 196 Q${CX + 8} 202 ${CX - 3} 201 Z`} fill={look.skin} opacity="0.7" />
           {look.extras?.includes("chain") && (
@@ -118,16 +95,14 @@ export function AnimePortrait({
             {/* cel shadow under the hairline, cheekbone and jaw shading */}
             <path d={`M${CX - cw} 70 Q${CX} 98 ${CX + cw} 70 L${CX + cw} 92 Q${CX} 108 ${CX - cw} 92 Z`} fill={look.shade} opacity="0.35" />
             <path d={`M${CX + cw - 10} 110 Q${CX + cw - 4} 140 ${CX + 12} ${chin}`} fill="none" stroke={look.shade} strokeWidth="8" opacity="0.35" />
-            {gear && <WarPaint paint={gear.paint} cw={cw} eyeY={eyeY} chin={chin} />}
             <Beard look={look} chin={chin} />
             {/* moving key light: slides toward the pointer */}
             <ellipse className="pt-light" cx={CX - 12} cy={eyeY - 8} rx={cw} ry={cw * 0.9} fill={`url(#${g("light")})`} />
           </g>
           {/* rim light on the shadow side */}
           <path className="pt-rim" d={face} fill="none" stroke={`url(#${g("rim")})`} strokeWidth="3" clipPath={`url(#${g("face")})`} />
-          {!gear && <ellipse cx={CX - 24} cy={eyeY + 17} rx="7" ry="3.5" fill="#e8807a" opacity="0.22" />}
-          {!gear && <ellipse cx={CX + 24} cy={eyeY + 17} rx="7" ry="3.5" fill="#e8807a" opacity="0.22" />}
-          {gear && <BeardBraid look={look} chin={chin} />}
+          <ellipse cx={CX - 24} cy={eyeY + 17} rx="7" ry="3.5" fill="#e8807a" opacity="0.22" />
+          <ellipse cx={CX + 24} cy={eyeY + 17} rx="7" ry="3.5" fill="#e8807a" opacity="0.22" />
         </svg>
 
         {/* 2: features */}
@@ -140,7 +115,7 @@ export function AnimePortrait({
           </g>
           <path d={`M${CX + 1} ${eyeY + 13} L${CX - 3} ${eyeY + 24} Q${CX} ${eyeY + 26} ${CX + 3} ${eyeY + 24}`} fill="none" stroke={look.shade} strokeWidth="1.8" strokeLinecap="round" />
           <circle cx={CX - 1} cy={eyeY + 15} r="1.4" fill="#fff" opacity="0.5" />
-          <Mouth look={look} y={eyeY + 36} ink={!!gear} />
+          <Mouth look={look} y={eyeY + 36} />
           {look.lines && (
             <g fill="none" stroke={look.shade} strokeWidth="1.6" strokeLinecap="round">
               <path d={`M${CX - 22} ${eyeY + 28} Q${CX - 25} ${eyeY + 38} ${CX - 20} ${eyeY + 45}`} />
@@ -155,8 +130,7 @@ export function AnimePortrait({
         {/* 3: front hair and cap */}
         <svg {...layer(2.1)}>
           <g className="pt-hair" style={{ transformOrigin: `${CX}px 70px` }}>
-            {gear?.head !== "helm" && <Hair look={look} cw={cw} />}
-            {gear && <VikingHead gear={gear} look={look} cw={cw} />}
+            <Hair look={look} cw={cw} />
           </g>
           {look.cap && <Cap cap={look.cap} cw={cw} />}
         </svg>
@@ -183,20 +157,18 @@ function Eye({ x, y, iris, flip = false }: { x: number; y: number; iris: string;
   );
 }
 
-function Mouth({ look, y, ink = false }: { look: PortraitLook; y: number; ink?: boolean }) {
-  const lip = ink ? "#1c1c1c" : "#7a2a2a";
-  const tongue = ink ? "#5a5a5a" : "#e8807a";
+function Mouth({ look, y }: { look: PortraitLook; y: number }) {
   if (look.mouth === "grin")
     return (
       <g>
-        <path d={`M${CX - 15} ${y} Q${CX} ${y + 17} ${CX + 15} ${y} Q${CX} ${y + 4} ${CX - 15} ${y} Z`} fill={lip} />
+        <path d={`M${CX - 15} ${y} Q${CX} ${y + 17} ${CX + 15} ${y} Q${CX} ${y + 4} ${CX - 15} ${y} Z`} fill="#7a2a2a" />
         <path d={`M${CX - 13} ${y + 0.8} Q${CX} ${y + 5} ${CX + 13} ${y + 0.8} L${CX + 11} ${y + 4.5} Q${CX} ${y + 8} ${CX - 11} ${y + 4.5} Z`} fill="#fff" />
-        <path d={`M${CX - 6} ${y + 11} Q${CX} ${y + 13.5} ${CX + 6} ${y + 11}`} fill="none" stroke={tongue} strokeWidth="2.5" strokeLinecap="round" opacity="0.7" />
+        <path d={`M${CX - 6} ${y + 11} Q${CX} ${y + 13.5} ${CX + 6} ${y + 11}`} fill="none" stroke="#e8807a" strokeWidth="2.5" strokeLinecap="round" opacity="0.7" />
       </g>
     );
   if (look.mouth === "smile")
-    return <path d={`M${CX - 11} ${y + 2} Q${CX} ${y + 10} ${CX + 11} ${y + 2}`} fill="none" stroke={lip} strokeWidth="2.6" strokeLinecap="round" />;
-  return <path d={`M${CX - 7} ${y + 3} Q${CX} ${y + 6} ${CX + 7} ${y + 3}`} fill="none" stroke={lip} strokeWidth="2.2" strokeLinecap="round" />;
+    return <path d={`M${CX - 11} ${y + 2} Q${CX} ${y + 10} ${CX + 11} ${y + 2}`} fill="none" stroke="#7a2a2a" strokeWidth="2.6" strokeLinecap="round" />;
+  return <path d={`M${CX - 7} ${y + 3} Q${CX} ${y + 6} ${CX + 7} ${y + 3}`} fill="none" stroke="#7a2a2a" strokeWidth="2.2" strokeLinecap="round" />;
 }
 
 function Beard({ look, chin }: { look: PortraitLook; chin: number }) {
