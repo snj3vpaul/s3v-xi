@@ -20,6 +20,7 @@ import { getState } from "@/lib/server/store";
 import type { TeamStatus } from "@/components/Nav";
 import { MotionRoot } from "@/components/motion/MotionRoot";
 import Link from "next/link";
+import { Analytics } from "@vercel/analytics/next";
 import { ClubLoader } from "@/components/loader/ClubLoader";
 import { LOADER_KEY } from "@/lib/client/loaderGate";
 
@@ -73,6 +74,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <DeadlineBanner user={user} />
         <div id="content" tabIndex={-1}>{children}</div>
         <MotionRoot />
+        <Analytics />
         <footer className="site">
           <div className="wrap row spread">
             <span>
