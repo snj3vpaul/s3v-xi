@@ -6,6 +6,7 @@ import { Kicker } from "@/components/ui";
 import { Mascot } from "@/components/Mascot";
 import { AnimePortrait } from "@/components/AnimePortrait";
 import { HoloCard } from "@/components/HoloCard";
+import "@fontsource/bebas-neue/latin-400.css";
 import { portraitFor } from "@/config/portraits";
 import { FACE_LABEL, FACE_STATS, RATINGS_SEED, SKILLS, rate, type FaceStat } from "@/lib/league/ratings";
 import { squadPulse, type Impact, type RatingPoint } from "@/lib/league/squadPulse";
@@ -134,13 +135,10 @@ function Card({ r, week }: { r: FormRating; week: CardWeek }) {
     >
       {look ? (
         <header className="fut-stage">
-          <span className="fut-rays" aria-hidden="true" />
-          <span className="fut-sparks" aria-hidden="true">
-            {Array.from({ length: 7 }, (_, i) => (
-              <i key={i} style={{ "--i": i } as React.CSSProperties} />
-            ))}
+          <span className="fut-vname" aria-hidden="true" style={{ "--n": Math.max(4, r.name.length) } as React.CSSProperties}>
+            {r.name}
           </span>
-          <AnimePortrait id={r.id} look={look} phase={phase} className="fut-portrait" />
+          <AnimePortrait id={r.id} look={look} phase={phase} className="fut-portrait" viking />
           <span className="fut-stage-pos">{r.position}</span>
           {badge}
         </header>
@@ -149,6 +147,9 @@ function Card({ r, week }: { r: FormRating; week: CardWeek }) {
           <span className="fut-pos">{r.position}</span>
           {badge}
           <Mascot id={r.id} size={64} className="fut-mascot" />
+          <span className="fut-vname" aria-hidden="true" style={{ "--n": Math.max(4, r.name.length) } as React.CSSProperties}>
+            {r.name}
+          </span>
         </header>
       )}
       <h2 className="fut-name">

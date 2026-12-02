@@ -1511,14 +1511,6 @@ a.chip { text-decoration: none; }
 
 .fut-stage { position: relative; height: 214px; margin: -1rem -1.1rem 0; border-radius: 22px 22px 0 0; overflow: hidden;
   background: radial-gradient(120% 80% at 50% 100%, color-mix(in oklab, var(--fut-key) 45%, var(--fut-bg)) 0%, var(--fut-bg) 70%); }
-.fut-rays { position: absolute; left: 50%; top: 58%; width: 520px; height: 520px; margin: -260px 0 0 -260px; opacity: 0.32;
-  background: repeating-conic-gradient(from 0deg, color-mix(in oklab, var(--fut-key) 70%, transparent) 0deg 5deg, transparent 5deg 18deg);
-  mask-image: radial-gradient(circle, #000 18%, transparent 62%); -webkit-mask-image: radial-gradient(circle, #000 18%, transparent 62%);
-  animation: fut-spin 40s linear infinite; }
-@keyframes fut-spin { to { transform: rotate(360deg); } }
-.fut-sparks i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #fffbe8; box-shadow: 0 0 8px 2px color-mix(in oklab, var(--fut-key) 80%, #fff);
-  left: calc(8% + var(--i) * 13%); top: calc(14% + (var(--i) * 37 % 60) * 1%); opacity: 0; animation: fut-twinkle 3.4s ease-in-out infinite; animation-delay: calc(var(--i) * 0.47s); }
-@keyframes fut-twinkle { 0%, 100% { opacity: 0; transform: scale(0.4) translateY(4px); } 45% { opacity: 0.9; transform: scale(1) translateY(-6px); } }
 .fut-portrait { position: absolute; left: 50%; bottom: -2px; width: 176px; transform: translateX(-50%); }
 
 /* 2.5D portrait: four stacked vector layers, each shifted by its depth. */
@@ -1543,9 +1535,8 @@ a.chip { text-decoration: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .fut, .fut:hover, .pt-layer, .pt-look, .pt-light { transform: none; }
-  .fut-has-portrait::after, .fut-rays, .fut-sparks i, .pt-eyes, .pt-bust, .pt-hair { animation: none; }
+  .fut-has-portrait::after, .pt-eyes, .pt-bust, .pt-hair { animation: none; }
   .fut-has-portrait::after { display: none; }
-  .fut-sparks i { opacity: 0.5; }
 }
 
 /* =====================================================================
@@ -1652,3 +1643,71 @@ a.chip { text-decoration: none; }
 .absence-icon { font-size: 1.1rem; }
 .absence-what { display: grid; gap: 0.1rem; }
 @media (max-width: 560px) { .absence-list li { grid-template-columns: auto 1fr; } .absence-list li > .row { grid-column: 1 / -1; } }
+
+/* ---------- Squad cards: Viking war-poster skin ----------
+   Blaze-orange card on a faint triangle grid, the player drawn in ink greys
+   with orange war paint (components/portrait/viking.tsx), their name set
+   huge and vertical down the right edge, and condensed, tracked-out type. */
+.fut {
+  --fut-bg: #f25c00; --fut-ink: #141110; --fut-soft: #3b1a05; --fut-key: #141110;
+  --fut-display: "Bebas Neue", "Oswald", "Arial Narrow", Impact, sans-serif;
+  border-radius: 6px; border: 2px solid #141110;
+  background:
+    linear-gradient(60deg, transparent calc(50% - 0.5px), rgba(255, 236, 214, 0.2) 50%, transparent calc(50% + 0.5px)) 0 0 / 64px 111px,
+    linear-gradient(-60deg, transparent calc(50% - 0.5px), rgba(255, 236, 214, 0.2) 50%, transparent calc(50% + 0.5px)) 0 0 / 64px 111px,
+    linear-gradient(0deg, transparent calc(50% - 0.5px), rgba(255, 236, 214, 0.2) 50%, transparent calc(50% + 0.5px)) 0 0 / 64px 55.5px,
+    var(--fut-bg);
+  box-shadow: 6px 6px 0 #141110;
+}
+.fut:hover { box-shadow: 9px 9px 0 #141110; }
+.fut[data-tilt] { box-shadow: 9px 9px 0 #141110; }
+.fut-def, .fut-cm, .fut-cam, .fut-att { --fut-key: #141110; }
+.fut-stage { background: none; border-radius: 4px 4px 0 0; height: 232px; }
+.fut-has-portrait::after {
+  background: linear-gradient(115deg, transparent 44%, rgba(255, 244, 228, 0.22) 50%, transparent 56%);
+}
+.fut-portrait { left: 42%; width: 190px; filter: drop-shadow(5px 5px 0 rgba(20, 17, 16, 0.28)); }
+.fut-vname {
+  position: absolute; z-index: 0; top: 0.35rem; right: -0.05em;
+  writing-mode: vertical-rl; white-space: nowrap;
+  font-family: var(--fut-display); font-weight: 400; text-transform: uppercase; line-height: 0.8;
+  font-size: min(5.2rem, calc(222px / (var(--n) * 0.44))); letter-spacing: -0.01em;
+  color: #fff7ee; pointer-events: none;
+}
+.fut-top { position: relative; min-height: 112px; }
+.fut-top .fut-vname { top: -0.3rem; right: -0.7rem; font-size: min(3.4rem, calc(118px / (var(--n) * 0.44))); }
+.fut-mascot { position: relative; z-index: 1; margin-right: 3.2rem; }
+.fut-stage-pos, .fut-pos {
+  font-family: var(--fut-display); font-size: 1.05rem; letter-spacing: 0.3em; color: #fff7ee;
+  background: #141110; padding: 0.1rem 0.35rem 0 0.5rem; z-index: 2;
+}
+.fut-pos { justify-self: start; }
+.fut-name {
+  font-family: var(--fut-display); font-weight: 400; text-transform: uppercase;
+  font-size: 2rem; letter-spacing: 0.42em; padding-left: 0.42em; color: #fff7ee; text-align: left;
+}
+.fut-has-portrait .fut-name { margin-top: 0.1rem; }
+.fut-dropin { font-family: var(--body); letter-spacing: 0; text-transform: none; color: var(--fut-soft); }
+.fut-tags { text-align: left; font-style: normal; font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.68rem; border-bottom-color: rgba(20, 17, 16, 0.5); }
+.fut-best { text-align: left; }
+.fut-form { background: #141110; border-color: #141110; }
+.fut-form.is-up { color: #9fe0b8; }
+.fut-form.is-down { color: #ffb4a0; }
+.web-ring { stroke: rgba(20, 17, 16, 0.28); }
+.web-spoke { stroke: rgba(20, 17, 16, 0.2); }
+.web-shape { fill: rgba(20, 17, 16, 0.78); stroke: #141110; }
+.web-ghost { stroke: #fff7ee; }
+.web-label { fill: #141110; }
+.fut-more summary {
+  font-family: var(--fut-display); font-size: 1.05rem; letter-spacing: 0.32em; color: #fff7ee;
+  background: #141110; border: 0; padding: 0.45rem 0 0.3rem; margin: 0.2rem -0.2rem 0;
+}
+.fut-more[open] summary { margin-bottom: 0.6rem; }
+.fut-bar { background: rgba(20, 17, 16, 0.18); }
+.fut-rating-n { font-family: var(--fut-display); font-weight: 400; font-size: 2.6rem; }
+.fut-rating-l .is-up, .fut-face small.is-up { color: #0d4a26; }
+.fut-rating-l .is-down, .fut-face small.is-down { color: #5c0f05; }
+.fut-spark circle.is-up { fill: #0d4a26; stroke: #0d4a26; }
+.fut-spark circle.is-down { fill: #5c0f05; stroke: #5c0f05; }
+.fut-dna span { border-color: rgba(20, 17, 16, 0.5); }
+.fut-big-move { box-shadow: 6px 6px 0 #141110, 0 0 0 3px #fff7ee; }
