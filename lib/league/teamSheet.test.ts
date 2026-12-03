@@ -90,6 +90,33 @@ Some random line`);
     expect(sides).toEqual({ vikram: "A", robin: "A", archit: "A", nakul: "B", tadas: "B", sanjeev: "B" });
     expect(unmatched).toEqual(["Some random line"]);
   });
+
+  it("TS06 matches nicknames (Nav = Navneet) and the new drop-ins Shakeel and Sahir", () => {
+    const { sides, unmatched } = parseTeamSheet(`White
+Archit
+Vineet
+Jedi
+Sanjeev
+Savi
+Ghous
+Harpreet
+Shakeel
+
+Red
+Nav
+Gurnaam
+Raunak
+Tadas
+Robin
+Vikram
+Sahir
+Danish`);
+    expect(unmatched).toEqual([]);
+    const white = Object.keys(sides).filter((k) => sides[k] === "A").sort();
+    const red = Object.keys(sides).filter((k) => sides[k] === "B").sort();
+    expect(white).toEqual(["archit", "ghous", "harpreet", "jedi", "sanjeev", "savi", "shakeel", "vineet"]);
+    expect(red).toEqual(["danish", "gurnaam", "navneet", "raunak", "robin", "sahir", "tadas", "vikram"]);
+  });
 });
 
 describe("captain", () => {

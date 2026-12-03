@@ -1,5 +1,5 @@
 /** Reading the captains' WhatsApp team lists into a team sheet. Pure. */
-import { ROSTER } from "@/config/club";
+import { NICKNAMES, ROSTER } from "@/config/club";
 import type { Side } from "./types";
 
 const norm = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9 ]/g, " ");
@@ -18,7 +18,9 @@ export function parseTeamSheet(text: string): { sides: Record<string, Side>; unm
     if (!line.trim()) continue;
     const words = ` ${line.replace(/\s+/g, " ")} `;
     const header = /\b(white|whites|team a)\b/.test(line) ? "A" : /\b(red|reds|team b)\b/.test(line) ? "B" : null;
-    const found = ROSTER.filter((p) => words.includes(` ${norm(p.name).trim()} `));
+    const found = ROSTER.filter((p) =>
+      [p.name, ...(NICKNAMES[p.id] ?? [])].some((n) => words.includes(` ${norm(n).trim()} `)),
+    );
     if (header) current = header;
     if (found.length && current) for (const p of found) sides[p.id] = current;
     else if (!header) unmatched.push(raw.trim());

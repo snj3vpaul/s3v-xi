@@ -96,6 +96,7 @@ const PICK7_META: Record<string, { position: Position; stars?: Stars }> = {
   savi: { position: "CM" },
   ganga: { position: "CM" },
   awais: { position: "CM" },
+  sahir: { position: "CM" },
   robin: { position: "CAM" },
   danish: { position: "CAM" },
   ghous: { position: "CAM" },
@@ -105,6 +106,7 @@ const PICK7_META: Record<string, { position: Position; stars?: Stars }> = {
   harpreet: { position: "ATT" },
   nakul: { position: "ATT" },
   inder: { position: "ATT" },
+  shakeel: { position: "ATT" },
 };
 
 const MEMBER_NAMES = [
@@ -128,7 +130,15 @@ const MEMBER_NAMES = [
   "Nakul",
 ] as const;
 
-const DROPIN_NAMES = ["Savi", "Abrar", "Harry", "Ganga", "Awais"] as const;
+const DROPIN_NAMES = ["Savi", "Abrar", "Harry", "Ganga", "Awais", "Shakeel", "Sahir"] as const;
+
+/**
+ * Short names the group uses on WhatsApp, so a pasted team list still matches.
+ * Keyed by player id; matched as whole words, like full names.
+ */
+export const NICKNAMES: Record<string, readonly string[]> = {
+  navneet: ["Nav"],
+};
 
 const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
