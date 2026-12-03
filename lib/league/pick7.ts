@@ -1,7 +1,7 @@
 /**
  * Pick 7 v2 — balanced picking. Pure: no I/O, no clock.
  *
- *   1. Formation: exactly FORMATION[pos] picks per position (2 DEF · 2 CM · 1 CAM · 2 ATT).
+ *   1. Formation: seven picks, each position within FORMATION_RANGE (DEF 1–3 · CM 1–3 · CAM 0–2 · ATT 1–3).
  *   2. Star budget: the seven's stars may total at most PICK7.starBudget.
  *      A team pushed over budget by a re-rating stays legal; changes to it may
  *      only bring the total down until it fits again.
@@ -9,7 +9,7 @@
  *      more than 60% of locked sevens gains a star and one in fewer than 10%
  *      loses one, within 1–3. Ratings are derived from history, never stored.
  */
-import { FORMATION, PICK7, POSITIONS, POSITION_LABEL, ROSTER, getPlayer, type Position, type Stars } from "@/config/club";
+import { CLUB, FORMATION_RANGE, PICK7, POSITIONS, POSITION_LABEL, ROSTER, getPlayer, type Position, type Stars } from "@/config/club";
 import { RULES_V2_FROM } from "@/lib/scoring/rules";
 import type { MatchDay } from "./types";
 
@@ -71,13 +71,56 @@ export function positionCounts(picks: readonly string[]): Record<Position, numbe
   return c;
 }
 
-/** True when the picks are seven different pickable players in the exact formation. */
+const SEVEN = CLUB.picksPerSelector;
+
+/** True when the picks are seven different pickable players with every position in its range. */
 export function isFormationValid(picks: readonly string[]): boolean {
   const unique = new Set(picks);
-  if (unique.size !== picks.length) return false;
+  if (unique.size !== picks.length || picks.length !== SEVEN) return false;
   if (picks.some((id) => !getPlayer(id)?.position)) return false;
   const c = positionCounts(picks);
-  return POSITIONS.every((p) => c[p] === FORMATION[p]);
+  return POSITIONS.every((p) => c[p] >= FORMATION_RANGE[p].min && c[p] <= FORMATION_RANGE[p].max);
+}
+
+/**
+ * Whether a part-built seven (no duplicates, up to seven) can still be
+ * finished: no position over its max, and enough seats left for every
+ * position still under its min.
+ */
+export function canComplete(counts: Record<Position, number>): boolean {
+  let used = 0;
+  let owed = 0;
+  for (const p of POSITIONS) {
+    if (counts[p] > FORMATION_RANGE[p].max) return false;
+    used += counts[p];
+    owed += Math.max(0, FORMATION_RANGE[p].min - counts[p]);
+  }
+  return used <= SEVEN && used + owed <= SEVEN;
+}
+
+/** Can a player in `pos` be added to `picks` straight away (no swap needed)? */
+export function canAdd(picks: readonly string[], pos: Position): boolean {
+  const c = positionCounts(picks);
+  c[pos] += 1;
+  return picks.length < SEVEN && canComplete(c);
+}
+
+/** Which of `picks` could make way for a player in `inPos`, keeping the seven finishable. */
+export function swapOptions(picks: readonly string[], inPos: Position): string[] {
+  return picks.filter((outId) => {
+    const outPos = getPlayer(outId)?.position;
+    if (!outPos) return true;
+    const c = positionCounts(picks);
+    c[outPos] -= 1;
+    c[inPos] += 1;
+    return canComplete(c);
+  });
+}
+
+/** Positions that still need someone before the seven is legal, with how many. */
+export function stillNeeded(picks: readonly string[]): { pos: Position; short: number }[] {
+  const c = positionCounts(picks);
+  return POSITIONS.map((pos) => ({ pos, short: Math.max(0, FORMATION_RANGE[pos].min - c[pos]) })).filter((x) => x.short > 0);
 }
 
 export interface TeamCheck {
@@ -102,8 +145,11 @@ export function checkTeam(picks: readonly string[], stars: StarMap, previous?: r
     if (!p) errors.push(`Unknown player "${id}".`);
     else if (!p.position) errors.push(`${p.name} isn't available in Pick 7.`);
   }
+  if (picks.length !== SEVEN) errors.push(`Pick ${SEVEN} players (${picks.length}/${SEVEN})`);
   for (const pos of POSITIONS) {
-    if (counts[pos] !== FORMATION[pos]) errors.push(`${POSITION_LABEL[pos].many}: ${counts[pos]}/${FORMATION[pos]}`);
+    const r = FORMATION_RANGE[pos];
+    if (counts[pos] > r.max) errors.push(`${POSITION_LABEL[pos].many}: ${counts[pos]}, at most ${r.max}`);
+    else if (counts[pos] < r.min) errors.push(`${POSITION_LABEL[pos].many}: ${counts[pos]}, at least ${r.min}`);
   }
   const total = starsTotal(picks, stars);
   let grandfathered = false;
@@ -115,16 +161,12 @@ export function checkTeam(picks: readonly string[], stars: StarMap, previous?: r
   return { valid: errors.length === 0, errors, starsTotal: total, counts, grandfathered };
 }
 
-/** Keep the players from an old (pre-formation) seven that still fit, in order. */
+/** Keep the players from an old seven that still fit (positioned, within each max, seven at most), in order. */
 export function fitToFormation(picks: readonly string[]): string[] {
-  const left: Record<Position, number> = { ...FORMATION };
   const out: string[] = [];
   for (const id of new Set(picks)) {
     const pos = getPlayer(id)?.position;
-    if (pos && left[pos] > 0) {
-      left[pos] -= 1;
-      out.push(id);
-    }
+    if (pos && canAdd(out, pos)) out.push(id);
   }
   return out;
 }

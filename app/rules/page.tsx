@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CHIPS, FORMATION, PICK7, POSITIONS, POSITION_LABEL, PICKABLE } from "@/config/club";
+import { CHIPS, PICK7, POSITIONS, POSITION_LABEL, PICKABLE, rangeLabel } from "@/config/club";
 import {
   CAPTAIN_MULTIPLIER,
   DEFENCE_BONUS,
@@ -219,7 +219,7 @@ export default async function RulesPage() {
           <h2 style={{ marginTop: "1.5rem" }}>Pick 7</h2>
           <ul className="muted" style={{ margin: 0, paddingLeft: "1.2rem" }}>
             <li>
-              <b>Formation:</b> exactly {POSITIONS.map((p) => `${FORMATION[p]} ${FORMATION[p] === 1 ? POSITION_LABEL[p].one : POSITION_LABEL[p].many}`).join(", ")}, from the {PICKABLE.length} in the squad.
+              <b>Formation:</b> any seven from the {PICKABLE.length} in the squad, with {POSITIONS.map((p) => `${rangeLabel(p)} ${POSITION_LABEL[p].many.toLowerCase()}`).join(", ")}. With rolling subs everyone plays everywhere, so the shape is up to you; the minimums keep at least one defender, CM and attacker in every team.
             </li>
             <li>
               <b>Star budget:</b> every player is rated 1–3★, and your seven can total at most {PICK7.starBudget}★. After each week locks, anyone in

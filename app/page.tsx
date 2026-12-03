@@ -138,8 +138,8 @@ export default async function Home() {
                 </h2>
                 <p className="chapter-tag">Pick {CLUB.picksPerSelector}, FPL-style</p>
                 <p className="chapter-body">
-                  Back {CLUB.picksPerSelector} of the {squad} before kick-off: 2 defenders, 2 CMs, a CAM and 2 attackers, within a
-                  star budget. Whichever side they land on, their points are yours, and your seven carries over until you change it.
+                  Back {CLUB.picksPerSelector} of the {squad} before kick-off, any shape you like with at least a defender, a CM and an
+                  attacker, within a star budget. Whichever side they land on, their points are yours, and your seven carries over until you change it.
                 </p>
                 <ul className="chapter-lineup" aria-label={ranked.length ? "Top seven so far" : "Seven from the squad"}>
                   {lineup.map((id) => (

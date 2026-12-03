@@ -49,8 +49,27 @@ export const POSITION_LABEL: Record<Position, { one: string; many: string }> = {
   ATT: { one: "Attacker", many: "Attackers" },
 };
 
-/** Exactly this many picks per position (must add up to picksPerSelector). */
+/**
+ * How many of each position a seven may have (and the seven must add up to
+ * picksPerSelector). Ranges rather than an exact shape, since everyone plays
+ * everywhere with rolling subs; the minimums stop sevens turning into seven
+ * attackers. Every old exact 2-2-1-2 seven fits.
+ */
+export const FORMATION_RANGE: Record<Position, { min: number; max: number }> = {
+  DEF: { min: 1, max: 3 },
+  CM: { min: 1, max: 3 },
+  CAM: { min: 0, max: 2 },
+  ATT: { min: 1, max: 3 },
+};
+
+/** A typical shape, used for random sevens in the simulation and demo data. Any shape within FORMATION_RANGE is allowed. */
 export const FORMATION: Record<Position, number> = { DEF: 2, CM: 2, CAM: 1, ATT: 2 };
+
+/** "1–3", "up to 2". */
+export function rangeLabel(pos: Position): string {
+  const r = FORMATION_RANGE[pos];
+  return r.min === 0 ? `up to ${r.max}` : `${r.min}–${r.max}`;
+}
 
 export const PICK7 = {
   /** Most stars a seven may total. With everyone at 2★ (14) there is no squeeze until ownership moves ratings. */

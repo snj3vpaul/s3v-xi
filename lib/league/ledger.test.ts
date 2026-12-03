@@ -50,7 +50,7 @@ describe("match-day lifecycle", () => {
     expect(() => setSquad(u.state, uid, [...SQUAD.slice(0, 6), SQUAD[0]], at("2026-04-30T11:00:00Z"))).toThrow(/different/);
     const A = ["archit", "danial", "navneet", "raunak", "ghous", "vikram", "karminder"];
     const B = ["archit", "vineet", "navneet", "raunak", "ghous", "vikram", "karminder"];
-    expect(() => setSquad(u.state, uid, SQUAD.slice(0, 7), at("2026-04-30T11:00:00Z"))).toThrow(/isn't valid/);
+    expect(() => setSquad(u.state, uid, ["navneet", "raunak", "vikram", "ghous", "karminder", "harpreet", "nakul"], at("2026-04-30T11:00:00Z"))).toThrow(/isn't valid/); // no defender, 4 attackers
     let s = setSquad(u.state, uid, A, at("2026-04-30T11:00:00Z"));
     s = setSquad(s, uid, B, at("2026-04-30T11:05:00Z"));
     expect(s.audit.filter((a) => a.action === "squad.update")).toHaveLength(2);

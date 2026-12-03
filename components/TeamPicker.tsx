@@ -3,8 +3,8 @@
 import type { OutFlag } from "@/lib/league/ledger";
 import { REASON_ICON, REASON_LABEL, untilText } from "@/lib/league/absenceText";import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CLUB, FORMATION, PICK7, PICKABLE, POSITIONS, POSITION_LABEL, getPlayer, playerName, type Position } from "@/config/club";
-import { checkTeam, isFormationValid, starsTotal, type StarMap } from "@/lib/league/pick7";
+import { CLUB, FORMATION_RANGE, PICK7, PICKABLE, POSITIONS, POSITION_LABEL, getPlayer, playerName, rangeLabel, type Position } from "@/config/club";
+import { canAdd, checkTeam, isFormationValid, starsTotal, stillNeeded, swapOptions, type StarMap } from "@/lib/league/pick7";
 import { api } from "./api";
 import { emitPick7 } from "./pick7Live";
 import { Mascot } from "./Mascot";
@@ -208,7 +208,7 @@ export function TeamPicker({
     if (picks.includes(id)) return remove(id);
     const pos = posOf(id);
     if (!pos) return;
-    if (picksIn(pos).length >= FORMATION[pos]) {
+    if (!canAdd(picks, pos)) {
       setSwapIn(swapIn === id ? null : id);
       return;
     }
@@ -275,11 +275,14 @@ export function TeamPicker({
   useEffect(() => () => document.querySelectorAll(".mascot-ghost").forEach((g) => g.remove()), []);
 
   /** What the save button says when the team isn't ready yet. */
-  const missing = POSITIONS.map((pos) => ({ pos, short: FORMATION[pos] - picksIn(pos).length })).find((x) => x.short > 0);
+  const needed = stillNeeded(picks);
+  const missing = picks.length < need ? (needed[0] ?? null) : null;
   const saveLabel = busy
     ? "Saving…"
     : missing
       ? `Pick ${missing.short} more ${missing.short === 1 ? POSITION_LABEL[missing.pos].one : POSITION_LABEL[missing.pos].many}`
+      : picks.length < need
+        ? `Pick ${need - picks.length} more`
       : !check.valid
         ? check.errors[0]
         : !captain
@@ -288,11 +291,13 @@ export function TeamPicker({
           ? "Save changes"
           : `Lock in my ${need}`;
 
-  // Bench in formation order: each position's picks, then its empty seats.
-  const seats = POSITIONS.flatMap((pos) => {
-    const mine = picksIn(pos);
-    return Array.from({ length: FORMATION[pos] }, (_, i) => ({ pos, id: mine[i] ?? null, n: i }));
-  });
+  // Seats: the picks in position order, then empty seats, first for positions
+  // still under their minimum, then open seats for any position.
+  const owed = needed.flatMap(({ pos, short }) => Array.from({ length: short }, () => pos));
+  const seats: { pos: Position | null; id: string | null; n: number }[] = [
+    ...POSITIONS.flatMap((pos) => picksIn(pos).map((id, n) => ({ pos, id, n }))),
+    ...Array.from({ length: Math.max(0, need - picks.length) }, (_, n) => ({ pos: owed[n] ?? null, id: null, n })),
+  ];
   const pct = Math.min(100, (total / PICK7.starBudget) * 100);
 
   return (
@@ -300,10 +305,10 @@ export function TeamPicker({
       <div className="pick7-status" aria-label="Team status">
         {POSITIONS.map((pos) => {
           const have = picksIn(pos).length;
-          const done = have === FORMATION[pos];
+          const done = have >= FORMATION_RANGE[pos].min && have <= FORMATION_RANGE[pos].max;
           return (
-            <span key={pos} className={`pos-pill${done ? " is-done" : ""}`}>
-              {pos} <b className="num">{have}/{FORMATION[pos]}</b>
+            <span key={pos} className={`pos-pill${done ? " is-done" : ""}`} title={`${POSITION_LABEL[pos].many}: ${rangeLabel(pos)}`}>
+              {pos} <b className="num">{have}</b> <small className="muted num">{rangeLabel(pos)}</small>
               {done && <span aria-hidden="true"> ✓</span>}
             </span>
           );
@@ -363,21 +368,21 @@ export function TeamPicker({
               </button>
               <Mascot id={id} size={92} />
               <span className="bench-name">{playerName(id)}</span>
-              <span className="bench-pos">{pos} · {starStr(stars[id] ?? 0)}</span>
+              <span className="bench-pos">{posOf(id)} · {starStr(stars[id] ?? 0)}</span>
               {outNote(id) && <span className="out-flag" title={outNote(id)!}>{outIcon(id)} {unavailable[id]?.reason === "travel" ? "Away" : "Out"}</span>}
               <button type="button" className="bench-remove" aria-label={`Remove ${playerName(id)}`} onClick={() => remove(id)}>
                 <span aria-hidden="true">✕</span>
               </button>
             </div>
           ) : (
-            <div key={`empty-${pos}-${n}`} className="bench-slot empty">
+            <div key={`empty-${pos ?? "any"}-${n}`} className="bench-slot empty">
               <svg className="bench-ghost" viewBox="0 0 100 124" aria-hidden="true">
                 <circle cx="50" cy="34" r="21" />
                 <path d="M31 63 q0 -9 9 -10 h20 q9 1 9 10 v30 h-38 z" />
                 <rect x="38" y="92" width="9" height="20" rx="3" />
                 <rect x="53" y="92" width="9" height="20" rx="3" />
               </svg>
-              <span className="bench-name muted">{POSITION_LABEL[pos].one}</span>
+              <span className="bench-name muted">{pos ? POSITION_LABEL[pos].one : "Any position"}</span>
             </div>
           ),
         )}
@@ -426,20 +431,21 @@ export function TeamPicker({
       <div className="stack">
         <h3>Choose from the squad</h3>
         <p className="small muted" style={{ margin: 0 }}>
-          {FORMATION.DEF} defenders · {FORMATION.CM} CMs · {FORMATION.CAM} CAM · {FORMATION.ATT} attackers, at most {PICK7.starBudget}★ in total.
-          Tap a player in a full position to swap them in.
+          Any {need}, with {POSITIONS.map((p) => `${rangeLabel(p)} ${POSITION_LABEL[p].many.toLowerCase()}`).join(", ")}, at most {PICK7.starBudget}★ in total.
+          When a player can&apos;t just be added, tap them to choose who they replace.
         </p>
         <p className="sr-only" aria-live="polite" aria-atomic="true">{said}</p>
         {POSITIONS.map((pos) => {
           const list = PICKABLE.filter((p) => p.position === pos);
           const have = picksIn(pos);
-          const full = have.length >= FORMATION[pos];
+          const full = !canAdd(picks, pos);
+          const atMax = have.length >= FORMATION_RANGE[pos].max;
           const pendingSwap = swapIn && posOf(swapIn) === pos ? swapIn : null;
           return (
             <div key={pos} className="pos-group">
               <div className="pos-head">
                 <span>{POSITION_LABEL[pos].many}</span>
-                <span className={`num${full ? " pos-full" : ""}`}>{have.length}/{FORMATION[pos]} selected</span>
+                <span className={`num${atMax ? " pos-full" : ""}`}>{have.length} selected · {rangeLabel(pos)}</span>
               </div>
               <div className="chips">
                 {list.map((p) => {
@@ -459,7 +465,7 @@ export function TeamPicker({
                       title={[
                         out,
                         onBench ? "On your bench: tap to take them off" : null,
-                        block ?? (full && !on && !onBench && !benchMode ? `${POSITION_LABEL[pos].many} full: tap to swap or bench` : null),
+                        block ?? (full && !on && !onBench && !benchMode ? `${atMax ? `${POSITION_LABEL[pos].many} full` : `Your ${need} is full`}: tap to swap or bench` : null),
                       ]
                         .filter(Boolean)
                         .join(" · ") || undefined}
@@ -488,13 +494,14 @@ export function TeamPicker({
               {pendingSwap && (
                 <div className="swap-sheet" role="group" aria-label={`Swap ${playerName(pendingSwap)} in`}>
                   <span className="small">
-                    {POSITION_LABEL[pos].many} full. Swap <b>{playerName(pendingSwap)}</b> in for:
+                    {atMax ? `${POSITION_LABEL[pos].many} full (at most ${FORMATION_RANGE[pos].max}).` : picks.length >= need ? `Your ${need} is full.` : "That would leave no room for a position you still need."}{" "}
+                    Swap <b>{playerName(pendingSwap)}</b> in for:
                   </span>
-                  {have.map((outId) => {
+                  {swapOptions(picks, pos).map((outId) => {
                     const why = swapBlock(outId, pendingSwap);
                     return (
                       <button key={outId} type="button" className="btn btn-sm" disabled={!!why} title={why ?? undefined} onClick={() => swap(outId, pendingSwap)}>
-                        {playerName(outId)}{why ? ` (${why})` : ""}
+                        {playerName(outId)}{posOf(outId) !== pos ? ` (${posOf(outId)})` : ""}{why ? ` (${why})` : ""}
                       </button>
                     );
                   })}

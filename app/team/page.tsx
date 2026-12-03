@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CHIPS, CLUB, FORMATION, PICK7, PICKABLE, playerName } from "@/config/club";
+import { CHIPS, CLUB, PICK7, PICKABLE, POSITIONS, POSITION_LABEL, playerName, rangeLabel } from "@/config/club";
 import { SERIES, TEAM_NAMES } from "@/config/schedule";
 import { selectorName, upcoming } from "@/lib/league/derive";
 import { fmtDate } from "@/lib/format";
@@ -94,8 +94,8 @@ export default async function TeamPage() {
         </h1>
         <p className="lede">
           Every Thursday at 10 pm it&apos;s {TEAM_NAMES.A} vs {TEAM_NAMES.B}. Pick {CLUB.picksPerSelector} of the {PICKABLE.length} before kick-off and
-          bank every point they score — whichever side the hat puts them on. Your seven needs {FORMATION.DEF} defenders, {FORMATION.CM} CMs,{" "}
-          {FORMATION.CAM} CAM and {FORMATION.ATT} attackers, worth at most {PICK7.starBudget}★ in total. It carries over each week; change it
+          bank every point they score — whichever side the hat puts them on. Any seven works as long as it has{" "}
+          {POSITIONS.map((p) => `${rangeLabel(p)} ${POSITION_LABEL[p].many.toLowerCase()}`).join(", ")} (rolling subs mean everyone plays everywhere), worth at most {PICK7.starBudget}★ in total. It carries over each week; change it
           whenever you like before the deadline.
         </p>
       </header>

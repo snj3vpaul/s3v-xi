@@ -113,7 +113,7 @@ describe("Pick 7 table", () => {
     let { s, ids } = league(["Ana"]);
     s = {
       ...s,
-      users: s.users.map((u): User => ({ ...u, squadHistory: [{ picks: ["navneet", "archit", "vikram", "ghous", "danish", "danial", "karminder"], at: "2026-11-01T00:00:00.000Z" }] })),
+      users: s.users.map((u): User => ({ ...u, squadHistory: [{ picks: ["navneet", "raunak", "vikram", "ghous", "karminder", "harpreet", "nakul"], at: "2026-11-01T00:00:00.000Z" }] })),
     };
     expect(row(s, ids.Ana)).toMatchObject({ status: "needs_fix", rank: 1, points: 0 });
   });

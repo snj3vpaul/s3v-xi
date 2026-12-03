@@ -13,7 +13,7 @@ import {
   setTeamSheet,
   snapshotSelections,
 } from "./ledger";
-import { baseStars, checkTeam, currentStars, fitToFormation, isFormationValid, ownership } from "./pick7";
+import { baseStars, canAdd, checkTeam, currentStars, fitToFormation, isFormationValid, ownership, stillNeeded, swapOptions } from "./pick7";
 import { planReminders } from "./reminders";
 import type { LeagueState, User } from "./types";
 
@@ -54,20 +54,40 @@ describe("formation", () => {
     expect([per("DEF"), per("CM"), per("CAM"), per("ATT")]).toEqual([6, 9, 4, 6]);
   });
 
-  it("P02 exactly 2 DEF · 2 CM · 1 CAM · 2 ATT, no duplicates, no unpositioned players", () => {
+  it("P02 any seven within the ranges (DEF 1–3 · CM 1–3 · CAM 0–2 · ATT 1–3), no duplicates, no unpositioned players", () => {
     expect(isFormationValid(SEVEN)).toBe(true);
-    expect(isFormationValid(["vikram", "karminder", "harpreet", "nakul", "inder", "ghous", "robin"])).toBe(false); // 5 attackers
+    // Other shapes are fine now: 3 DEF · 1 CM · 0 CAM · 3 ATT, and 1 DEF · 3 CM · 2 CAM · 1 ATT.
+    expect(isFormationValid(["archit", "danial", "vineet", "raunak", "vikram", "karminder", "nakul"])).toBe(true);
+    expect(isFormationValid(["archit", "raunak", "tadas", "jedi", "ghous", "robin", "vikram"])).toBe(true);
+    expect(isFormationValid(["vikram", "karminder", "harpreet", "nakul", "inder", "ghous", "robin"])).toBe(false); // 5 attackers, no defender
     expect(isFormationValid([...SEVEN.slice(0, 6), "gurinder"])).toBe(false);
     expect(isFormationValid([...SEVEN.slice(0, 6), "archit"])).toBe(false);
-    const c = checkTeam(["archit", "danial", "vineet", "raunak", "ghous", "vikram", "karminder"], baseStars());
+    expect(isFormationValid(SEVEN.slice(0, 6))).toBe(false);
+    const c = checkTeam(["archit", "danial", "vineet", "jaskaran", "ghous", "vikram", "karminder"], baseStars());
     expect(c.valid).toBe(false);
-    expect(c.errors).toContain("Defenders: 3/2");
-    expect(c.errors).toContain("CMs: 1/2");
+    expect(c.errors).toContain("Defenders: 4, at most 3");
+    expect(c.errors).toContain("CMs: 0, at least 1");
+  });
+
+  it("P02b the picker helpers: add while it can still be finished, otherwise offer swaps that keep it finishable", () => {
+    // 3 DEF, 3 ATT: one seat left and a CM is still owed, so only a CM can be added.
+    const six = ["archit", "danial", "vineet", "vikram", "karminder", "nakul"];
+    expect(stillNeeded(six)).toEqual([{ pos: "CM", short: 1 }]);
+    expect(canAdd(six, "CM")).toBe(true);
+    expect(canAdd(six, "CAM")).toBe(false);
+    expect(canAdd(six, "DEF")).toBe(false);
+    // A CAM can come in for any of them (each position stays ≥ its min with a CM still to add).
+    expect(swapOptions(six, "CAM").sort()).toEqual([...six].sort());
+    // In SEVEN (2 DEF · 2 CM · 1 CAM · 2 ATT) a 3rd attacker can replace anyone: every position stays within range.
+    expect(swapOptions(SEVEN, "ATT")).toEqual(SEVEN);
+    // With one defender, that defender can't make way for an attacker.
+    const oneDef = ["archit", "raunak", "tadas", "ghous", "vikram", "karminder", "nakul"];
+    expect(swapOptions(oneDef, "ATT")).not.toContain("archit");
+    expect(swapOptions(oneDef, "DEF")).toContain("archit");
   });
 
   it("P03 an old seven is trimmed to the players who still fit", () => {
-    const old = ["navneet", "archit", "vikram", "ghous", "danish", "danial", "karminder"];
-    expect(fitToFormation(old)).toEqual(["navneet", "archit", "vikram", "ghous", "danial", "karminder"]);
+    expect(fitToFormation(["vikram", "karminder", "harpreet", "nakul", "inder", "ghous", "robin"])).toEqual(["vikram", "karminder", "harpreet", "ghous", "robin"]);
   });
 });
 
@@ -128,7 +148,7 @@ describe("star budget and ownership re-rating", () => {
 
   it("P08 an old pre-formation seven isn't entered at kick-off, and gets a fix-your-team reminder", () => {
     let { s, ids } = withUsers(2);
-    const legacy = ["navneet", "archit", "vikram", "ghous", "danish", "danial", "karminder"];
+    const legacy = ["navneet", "raunak", "vikram", "ghous", "karminder", "harpreet", "nakul"]; // no defender, 4 attackers
     // Saved before the formation rule existed: written straight into history.
     s = {
       ...s,

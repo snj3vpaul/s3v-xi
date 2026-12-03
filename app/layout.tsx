@@ -5,14 +5,13 @@ import "@fontsource-variable/manrope/index.css";
 import "@fontsource-variable/jetbrains-mono/index.css";
 import "./globals.css";
 import { Nav } from "@/components/Nav";
-import { CHIPS, CLUB } from "@/config/club";
+import { CLUB } from "@/config/club";
 import { storageMode } from "@/lib/server/store";
 import { currentUser } from "@/lib/server/session";
 import { DeadlineBanner } from "@/components/DeadlineBanner";
 import { Announcement } from "@/components/Announcement";
 import { ANNOUNCEMENT } from "@/config/announcement";
 import { SERIES } from "@/config/schedule";
-import { DEFENCE_BONUS, GOAL_LABEL } from "@/lib/scoring/rules";
 import { fmtKickoff, zonedToUtc } from "@/lib/league/schedule";
 import { currentCaptain, currentSquad, nextDeadlineMatch } from "@/lib/league/ledger";
 import { isFormationValid } from "@/lib/league/pick7";
@@ -66,7 +65,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Announcement
             id={ANNOUNCEMENT.id}
             title={ANNOUNCEMENT.title}
-            body={`goals now score by position (${GOAL_LABEL}), defenders and CMs get a defensive bonus (up to +${DEFENCE_BONUS.DEF![0][1]}, never a minus), and Pick 7 adds a vice-captain, a bench sub, ${CHIPS.triple_captain.label} and ${CHIPS.bench_boost.label}.`}
+            body={ANNOUNCEMENT.body}
             href={ANNOUNCEMENT.href}
             linkText={ANNOUNCEMENT.linkText}
           />
