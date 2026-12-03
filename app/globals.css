@@ -1706,3 +1706,8 @@ a.chip { text-decoration: none; }
 .shot-btn-goal { grid-column: 1 / -1; background: var(--forest-ui); border-color: var(--forest-ui); color: var(--bone); font-size: 1.05rem; }
 .shot-goals { color: var(--text); font-size: 1rem; }
 .shot-log li.is-goal { font-weight: 600; }
+.formation-name { display: inline-flex; align-items: baseline; gap: 0.35rem; padding: 0.3rem 0.75rem; border-radius: 999px; background: var(--espresso, #2b2118); color: var(--bone); font-family: var(--mono); font-size: 0.85rem; }
+.formation-name small { color: var(--taupe); text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.68rem; }
+.formation-name.is-done b { color: var(--champagne, #c9a85c); }
+.formation-list { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.3rem; }
+.formation-list span { padding: 0.1rem 0.5rem; border: 1px solid var(--line); border-radius: 999px; font-family: var(--mono); font-size: 0.8rem; }

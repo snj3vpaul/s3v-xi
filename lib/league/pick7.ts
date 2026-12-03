@@ -170,3 +170,28 @@ export function fitToFormation(picks: readonly string[]): string[] {
   }
   return out;
 }
+
+/**
+ * The seven's shape as a football formation, back to front, FPL-style:
+ * DEF-CM-CAM-ATT, leaving out an empty CAM line (so 3-1-3, 2-2-1-2, 1-3-2-1).
+ */
+export function formationName(counts: Record<Position, number>): string {
+  return POSITIONS.filter((p) => p !== "CAM" || counts.CAM > 0)
+    .map((p) => counts[p])
+    .join("-");
+}
+
+/** Every legal shape for a seven within FORMATION_RANGE, grouped by back line (most defenders first), like FPL's list. */
+export function allFormations(): { counts: Record<Position, number>; name: string }[] {
+  const out: { counts: Record<Position, number>; name: string }[] = [];
+  const r = FORMATION_RANGE;
+  for (let d = r.DEF.min; d <= r.DEF.max; d++)
+    for (let c = r.CM.min; c <= r.CM.max; c++)
+      for (let m = r.CAM.min; m <= r.CAM.max; m++) {
+        const a = SEVEN - d - c - m;
+        if (a < r.ATT.min || a > r.ATT.max) continue;
+        const counts = { DEF: d, CM: c, CAM: m, ATT: a };
+        out.push({ counts, name: formationName(counts) });
+      }
+  return out.sort((x, y) => y.counts.DEF - x.counts.DEF || y.counts.CM - x.counts.CM || y.counts.CAM - x.counts.CAM);
+}

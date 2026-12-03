@@ -13,7 +13,7 @@ import {
   setTeamSheet,
   snapshotSelections,
 } from "./ledger";
-import { baseStars, canAdd, checkTeam, currentStars, fitToFormation, isFormationValid, ownership, stillNeeded, swapOptions } from "./pick7";
+import { allFormations, baseStars, canAdd, checkTeam, formationName, currentStars, fitToFormation, isFormationValid, ownership, stillNeeded, swapOptions } from "./pick7";
 import { planReminders } from "./reminders";
 import type { LeagueState, User } from "./types";
 
@@ -84,6 +84,17 @@ describe("formation", () => {
     const oneDef = ["archit", "raunak", "tadas", "ghous", "vikram", "karminder", "nakul"];
     expect(swapOptions(oneDef, "ATT")).not.toContain("archit");
     expect(swapOptions(oneDef, "DEF")).toContain("archit");
+  });
+
+  it("P02c FPL-style formation names: every legal shape is listed once, and names are unique", () => {
+    expect(formationName({ DEF: 2, CM: 2, CAM: 1, ATT: 2 })).toBe("2-2-1-2");
+    expect(formationName({ DEF: 3, CM: 1, CAM: 0, ATT: 3 })).toBe("3-1-3");
+    const all = allFormations();
+    expect(all).toHaveLength(19);
+    expect(new Set(all.map((f) => f.name)).size).toBe(19);
+    expect(all[0].counts.DEF).toBe(3);
+    for (const f of all) expect(Object.values(f.counts).reduce((a, b) => a + b, 0)).toBe(7);
+    expect(all.map((f) => f.name)).toEqual(expect.arrayContaining(["2-2-1-2", "3-2-2", "3-3-1", "1-3-3", "2-2-3"]));
   });
 
   it("P03 an old seven is trimmed to the players who still fit", () => {

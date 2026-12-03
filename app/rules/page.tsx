@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CHIPS, PICK7, POSITIONS, POSITION_LABEL, PICKABLE, rangeLabel } from "@/config/club";
+import { CHIPS, PICK7, PICKABLE, rangeSummary } from "@/config/club";
+import { allFormations } from "@/lib/league/pick7";
 import {
   CAPTAIN_MULTIPLIER,
   DEFENCE_BONUS,
@@ -219,7 +220,9 @@ export default async function RulesPage() {
           <h2 style={{ marginTop: "1.5rem" }}>Pick 7</h2>
           <ul className="muted" style={{ margin: 0, paddingLeft: "1.2rem" }}>
             <li>
-              <b>Formation:</b> any seven from the {PICKABLE.length} in the squad, with {POSITIONS.map((p) => `${rangeLabel(p)} ${POSITION_LABEL[p].many.toLowerCase()}`).join(", ")}. With rolling subs everyone plays everywhere, so the shape is up to you; the minimums keep at least one defender, CM and attacker in every team.
+              <b>Formation:</b> any seven from the {PICKABLE.length} in the squad, with {rangeSummary()}. With rolling subs everyone plays everywhere, so the shape is up to you; the minimums keep at least one defender, CM and attacker in every team.{" "}
+              That gives {allFormations().length} formations, FPL-style (defenders-CMs-CAMs-attackers, no CAM line when there&apos;s none):{" "}
+              <span className="formation-list">{allFormations().map((f) => <span key={f.name} className="num">{f.name}</span>)}</span>
             </li>
             <li>
               <b>Star budget:</b> every player is rated 1–3★, and your seven can total at most {PICK7.starBudget}★. After each week locks, anyone in

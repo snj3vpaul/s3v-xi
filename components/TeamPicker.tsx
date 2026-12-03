@@ -3,8 +3,8 @@
 import type { OutFlag } from "@/lib/league/ledger";
 import { REASON_ICON, REASON_LABEL, untilText } from "@/lib/league/absenceText";import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CLUB, FORMATION_RANGE, PICK7, PICKABLE, POSITIONS, POSITION_LABEL, getPlayer, playerName, rangeLabel, type Position } from "@/config/club";
-import { canAdd, checkTeam, isFormationValid, starsTotal, stillNeeded, swapOptions, type StarMap } from "@/lib/league/pick7";
+import { CLUB, FORMATION_RANGE, PICK7, PICKABLE, POSITIONS, POSITION_LABEL, getPlayer, playerName, rangeLabel, rangeSummary, type Position } from "@/config/club";
+import { canAdd, checkTeam, formationName, isFormationValid, starsTotal, stillNeeded, swapOptions, type StarMap } from "@/lib/league/pick7";
 import { api } from "./api";
 import { emitPick7 } from "./pick7Live";
 import { Mascot } from "./Mascot";
@@ -303,6 +303,9 @@ export function TeamPicker({
   return (
     <div className="stack">
       <div className="pick7-status" aria-label="Team status">
+        <span className={`formation-name${complete && check.valid ? " is-done" : ""}`} title="Defenders-CMs-CAMs-attackers">
+          <small>Formation</small> <b className="num">{complete ? formationName(check.counts) : `${formationName(check.counts)}…`}</b>
+        </span>
         {POSITIONS.map((pos) => {
           const have = picksIn(pos).length;
           const done = have >= FORMATION_RANGE[pos].min && have <= FORMATION_RANGE[pos].max;
@@ -431,7 +434,7 @@ export function TeamPicker({
       <div className="stack">
         <h3>Choose from the squad</h3>
         <p className="small muted" style={{ margin: 0 }}>
-          Any {need}, with {POSITIONS.map((p) => `${rangeLabel(p)} ${POSITION_LABEL[p].many.toLowerCase()}`).join(", ")}, at most {PICK7.starBudget}★ in total.
+          Any {need}, with {rangeSummary()}, at most {PICK7.starBudget}★ in total.
           When a player can&apos;t just be added, tap them to choose who they replace.
         </p>
         <p className="sr-only" aria-live="polite" aria-atomic="true">{said}</p>

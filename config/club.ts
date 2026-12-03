@@ -65,6 +65,15 @@ export const FORMATION_RANGE: Record<Position, { min: number; max: number }> = {
 /** A typical shape, used for random sevens in the simulation and demo data. Any shape within FORMATION_RANGE is allowed. */
 export const FORMATION: Record<Position, number> = { DEF: 2, CM: 2, CAM: 1, ATT: 2 };
 
+/** "1–3 defenders, 1–3 CMs, up to 2 CAMs and 1–3 attackers". */
+export function rangeSummary(): string {
+  const parts = POSITIONS.map((p) => {
+    const many = POSITION_LABEL[p].many;
+    return `${rangeLabel(p)} ${/^[A-Z]+s$/.test(many) ? many : many.toLowerCase()}`;
+  });
+  return `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
+}
+
 /** "1–3", "up to 2". */
 export function rangeLabel(pos: Position): string {
   const r = FORMATION_RANGE[pos];

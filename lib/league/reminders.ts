@@ -2,7 +2,7 @@
  * Weekly "any team changes?" reminders — like FPL's deadline emails.
  * Pure planning: who should get which message for the next deadline.
  */
-import { CLUB, POSITIONS, POSITION_LABEL, playerName, rangeLabel } from "@/config/club";
+import { CLUB, playerName, rangeSummary } from "@/config/club";
 import { SERIES, TEAM_NAMES } from "@/config/schedule";
 import { currentSquad, nextDeadlineMatch } from "./ledger";
 import { isFormationValid } from "./pick7";
@@ -52,7 +52,7 @@ export function reminderEmail(r: PlannedReminder, baseUrl: string): { subject: s
     r.kind === "no_team"
       ? `You haven't picked your ${CLUB.picksPerSelector} yet. Pick them before kick-off and you'll bank every point they score.`
       : r.kind === "fix_team"
-        ? `Pick 7 needs ${CLUB.picksPerSelector} players with ${POSITIONS.map((p) => `${rangeLabel(p)} ${POSITION_LABEL[p].many.toLowerCase()}`).join(", ")}, within a star budget. Your current ${CLUB.picksPerSelector} doesn't fit, so it won't be entered until you update it.`
+        ? `Pick 7 needs ${CLUB.picksPerSelector} players with ${rangeSummary()}, within a star budget. Your current ${CLUB.picksPerSelector} doesn't fit, so it won't be entered until you update it.`
         : `Your ${CLUB.picksPerSelector} carries over unless you change it: ${list}.`;
   const link = `${baseUrl}/team`;
   const text = `Hi ${first},\n\n${fixture} kicks off ${when}. ${body}\n\nMake changes: ${link}\n\nTurn these emails off any time at ${baseUrl}/account`;
