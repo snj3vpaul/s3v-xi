@@ -8,7 +8,8 @@ import { fmtKickoff } from "@/lib/league/schedule";
 import { CalendarLinks } from "@/components/CalendarLinks";
 import { getState } from "@/lib/server/store";
 import { Name } from "@/components/ui";
-import { Mascot } from "@/components/Mascot";
+import { Jersey } from "@/components/Jersey";
+import type { Side } from "@/lib/league/types";
 import { CaptainShowcase } from "@/components/home/captain/CaptainShowcase";
 import { captaincyNews } from "@/lib/league/captaincy";
 import { CaptaincyNews } from "@/components/home/CaptaincyNews";
@@ -17,6 +18,8 @@ import { squadNews } from "@/lib/league/squadNews";
 import { OrbitStage, type OrbChapter } from "@/components/home/orbit/OrbitStage";
 
 export const dynamic = "force-dynamic";
+
+const initial = (id: string) => (ROSTER.find((p) => p.id === id)?.name ?? id).charAt(0).toUpperCase();
 
 /** Headline words, each in its own mask so the line can rise in word by word (pure CSS, no JS needed). */
 function Words({ text, from = 0 }: { text: string; from?: number }) {
@@ -47,6 +50,15 @@ export default async function Home() {
   const squadNewsData = squadNews(state);
   // The 3D captain showcase follows the open gameweek's most-captained player.
   const captain = news?.topCaptain?.playerId ?? news?.playerId ?? null;
+  // Shirt colours: the side each player is on for the next match once the team
+  // sheet is up, otherwise the side they played last time (White if never).
+  const sides: Record<string, Side> = {};
+  const lastPlayed = [...played].sort((a, b) => b.kickoffAt.localeCompare(a.kickoffAt))[0];
+  for (const m of [lastPlayed, next]) {
+    if (!m?.draw) continue;
+    for (const id of m.draw.teamA) sides[id] = "A";
+    for (const id of m.draw.teamB) sides[id] = "B";
+  }
   const nextLabel = next ? fmtKickoff(next.kickoffAt, SERIES.timeZone) : null;
   // Chapter 03's line-up: the season's top seven so far, or seven from the squad before a ball is kicked.
   const ranked = standings.filter((r) => r.played > 0).map((r) => r.playerId);
@@ -54,11 +66,11 @@ export default async function Home() {
 
   return (
     <main className="home">
-      {news && <CaptaincyNews news={news} />}
+      {news && <CaptaincyNews news={news} sides={sides} />}
       <div className="wrap" style={{ paddingBlock: squadNewsData.away.length || squadNewsData.back.length || squadNewsData.later.length ? "1.2rem" : 0 }}>
         <SquadNewsPanel news={squadNewsData} link />
       </div>
-      {captain && <CaptainShowcase playerId={captain} />}
+      {captain && <CaptainShowcase playerId={captain} side={next?.draw ? (sides[captain] ?? null) : null} />}
 
       <section className="orbit theme-night" data-orbit aria-label="How RSFC League works">
         <OrbitStage chapters={CHAPTERS} label={`The Thursday series · ${CLUB.name}`} />
@@ -132,7 +144,7 @@ export default async function Home() {
                 <ul className="chapter-lineup" aria-label={ranked.length ? "Top seven so far" : "Seven from the squad"}>
                   {lineup.map((id) => (
                     <li key={id}>
-                      <Mascot id={id} size={74} />
+                      <Jersey side={sides[id] ?? "A"} size={64} mark={initial(id)} />
                       <Name id={id} />
                     </li>
                   ))}
@@ -191,7 +203,7 @@ export default async function Home() {
               {top3.map((r) => (
                 <li key={r.playerId}>
                   <span className="rank">{r.rank}</span>
-                  <Mascot id={r.playerId} variant="head" size={44} />
+                  <Jersey side={sides[r.playerId] ?? "A"} size={40} mark={initial(r.playerId)} />
                   <span className="who"><Name id={r.playerId} /></span>
                   <span className="pts num">{r.points}<small> pts</small></span>
                 </li>

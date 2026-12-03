@@ -709,7 +709,7 @@ html.lenis, html.lenis body { height: auto; }
   .orbit-side { display: none; }
   .chapter-lineup { flex-wrap: nowrap; gap: 0; }
   .chapter-lineup li { width: 14.28%; font-size: 0.66rem; }
-  .chapter-lineup .mascot { height: 58px !important; width: auto !important; }
+  .chapter-lineup .mascot, .chapter-lineup .jersey { height: 50px !important; width: auto !important; }
 }
 
 /* Pick 7 v2: formation + star budget */
@@ -1652,3 +1652,40 @@ a.chip { text-decoration: none; }
 .absence-icon { font-size: 1.1rem; }
 .absence-what { display: grid; gap: 0.1rem; }
 @media (max-width: 560px) { .absence-list li { grid-template-columns: auto 1fr; } .absence-list li > .row { grid-column: 1 / -1; } }
+
+/* ---------- Live shots & saves (admin match page) ---------- */
+.shot-sides { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.shot-side { border: 1px solid var(--line); border-radius: 14px; padding: 0.85rem; display: grid; gap: 0.55rem; background: var(--surface); }
+.shot-A { border-top: 4px solid var(--taupe); }
+.shot-B { border-top: 4px solid var(--brick); }
+.shot-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 0.75rem; align-items: baseline; }
+.shot-label { margin: 0; font-size: 0.78rem; font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.06em; cursor: default; }
+.shot-keeper summary { cursor: pointer; }
+.shot-keeper[open] summary { margin-bottom: 0.45rem; }
+.shot-names { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.shot-name { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 0.35rem 0.7rem; font: inherit; font-size: 0.82rem; color: var(--text); cursor: pointer; min-height: 34px; }
+.shot-name.is-on { background: var(--espresso, #2b2118); color: var(--bone); border-color: var(--espresso, #2b2118); }
+.shot-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; margin-top: 0.2rem; }
+.shot-btn { min-height: 56px; padding: 0.5rem; font-weight: 600; line-height: 1.15; white-space: normal; }
+.shot-btn-on { border-color: var(--forest-ui); color: var(--forest-ui); }
+.shot-btn-saved { border-color: var(--bronze, #9c7a46); color: var(--bronze, #9c7a46); }
+.shot-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
+.shot-log li { display: grid; grid-template-columns: auto 1fr auto auto; gap: 0.6rem; align-items: center; font-size: 0.88rem; }
+.shot-bars { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
+.shot-bar { display: grid; grid-template-columns: 2.2rem 1fr 2.2rem; gap: 0.6rem; align-items: center; }
+.shot-bar .lbl { grid-column: 1 / -1; font-size: 0.78rem; color: var(--muted); text-align: center; margin-bottom: -0.3rem; }
+.shot-bar .track { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--surface-sunk); }
+.shot-bar .a { background: var(--taupe); }
+.shot-bar .b { background: var(--brick); }
+.shot-bar .r { text-align: right; }
+
+/* ---------- RSFC shirts (home page; replace the mascots there) ---------- */
+.jersey { display: block; flex: none; overflow: visible; }
+.captain-shirt { position: absolute; inset: 0; display: grid; place-items: center; }
+.captain-shirt .jersey { width: min(300px, 62vw); height: auto; transform-origin: 50% 0; animation: shirt-sway 6s ease-in-out infinite; }
+.captain-shirt::after { content: ""; position: absolute; left: 50%; bottom: 9%; width: 46%; height: 18px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.45), transparent); }
+.captain-stage.is-lit .captain-shirt .jersey { animation-duration: 4.5s; }
+@keyframes shirt-sway { 0%, 100% { transform: translateY(0) rotate(-1.6deg); } 50% { transform: translateY(-10px) rotate(1.6deg); } }
+.chapter-lineup .jersey { margin-inline: auto; }
+.news-jersey { border-radius: 10px; }
+@media (prefers-reduced-motion: reduce) { .captain-shirt .jersey { animation: none; } }

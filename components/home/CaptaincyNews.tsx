@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getPlayer, playerName, POSITION_LABEL } from "@/config/club";
-import { Mascot } from "@/components/Mascot";
+import { Jersey } from "@/components/Jersey";
+import type { Side } from "@/lib/league/types";
 import type { CaptaincyNews as News } from "@/lib/league/captaincy";
 
 const pct = (n: number, of: number) => (of ? Math.round((n / of) * 100) : 0);
@@ -18,7 +19,7 @@ const POLL_MS = 20_000;
  * while visible and on focus, so a saved change shows without a reload.
  * Pure CSS motion; static under reduced motion.
  */
-export function CaptaincyNews({ news: initial }: { news: News }) {
+export function CaptaincyNews({ news: initial, sides = {} }: { news: News; sides?: Record<string, Side> }) {
   const [news, setNews] = useState(initial);
   useEffect(() => {
     let alive = true;
@@ -68,7 +69,7 @@ export function CaptaincyNews({ news: initial }: { news: News }) {
         </div>
 
         <div className="news-story">
-          <Mascot id={playerId} variant="head" size={56} />
+          <Jersey side={sides[playerId] ?? "A"} size={56} mark={name.charAt(0).toUpperCase()} className="news-jersey" />
           <div className="news-copy">
             <h2 id="news-headline" className="news-headline">
               <b className="num">{selectedBy}</b> of <b className="num">{teams}</b> {teamWord(teams)} have selected <em>{name}</em> for {gwLabel}, the

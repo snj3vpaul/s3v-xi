@@ -1,66 +1,31 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { getPlayer, playerName } from "@/config/club";
-import { mascotLook } from "@/lib/league/mascot";
-import { Mascot } from "@/components/Mascot";
-import type { CaptainScene } from "./scene";
+import { playerName } from "@/config/club";
+import { Jersey } from "@/components/Jersey";
+import type { Side } from "@/lib/league/types";
 import type { Storm } from "./storm";
 import { RuneWheel, StrayRunes } from "./RuneWheel";
-import { afterLoader, hasWebGL2 } from "@/lib/client/loaderGate";
+import { afterLoader } from "@/lib/client/loaderGate";
 import { reducedMotion } from "@/lib/client/motion";
 
 /**
- * Home-page stage for the most-captained player, staged like the sword in the
- * stone: their squad mascot in 3D on a snow-dusted rock, a slowly turning
- * wheel of club glyphs behind them, and a storm sky. When the stage scrolls
- * into view the storm "ignites": snow turns to rising embers, the sky and the
- * glyphs go gold and a fire lights the figure from behind. Scroll away and it
- * cools back to frost. Without WebGL it shows the 2D mascot in the same set.
+ * Home-page stage for the most-captained player: their shirt (White or Red,
+ * whichever side they're on this week; White until the team sheet is up) with
+ * the club crest and the captain's armband, in front of a slowly turning wheel
+ * of club glyphs and a storm sky. When the stage scrolls into view the storm
+ * "ignites": snow turns to rising embers, the sky and the glyphs go gold and a
+ * fire lights the shirt from behind. Scroll away and it cools back to frost.
+ *
+ * It used to be a 3D mascot in its own WebGL scene; the flat SVG shirt is far
+ * lighter on phones (no second WebGL context, no extra three.js scene code).
  */
-export function CaptainShowcase({ playerId }: { playerId: string }) {
+export function CaptainShowcase({ playerId, side }: { playerId: string; side: Side | null }) {
   const stage = useRef<HTMLElement>(null);
-  const host = useRef<HTMLDivElement>(null);
   const sky = useRef<HTMLCanvasElement>(null);
-  const [live, setLive] = useState(false);
   const [lit, setLit] = useState(false);
-  const sceneRef = useRef<CaptainScene | null>(null);
   const stormRef = useRef<Storm | null>(null);
   const litRef = useRef(false);
-
-  // The 3D figure, built only when it's about to be seen.
-  useEffect(() => {
-    const el = host.current;
-    if (!el) return;
-    if (!hasWebGL2()) return;
-    const reduce = reducedMotion();
-    let disposed = false;
-
-    const start = async () => {
-      // Don't compete with the opening loader for the GPU.
-      await afterLoader();
-      if (disposed) return;
-      const [T, { createCaptainScene }] = await Promise.all([import("three"), import("./scene")]);
-      if (disposed) return;
-      const initial = (getPlayer(playerId)?.name ?? playerId).charAt(0).toUpperCase();
-      const scene = createCaptainScene(T, el, mascotLook(playerId), initial, reduce);
-      scene.setMood(litRef.current ? 1 : 0);
-      sceneRef.current = scene;
-      setLive(true);
-    };
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { io.disconnect(); void start(); }
-    }, { rootMargin: "300px" });
-    io.observe(el);
-
-    return () => {
-      disposed = true;
-      io.disconnect();
-      sceneRef.current?.dispose();
-      sceneRef.current = null;
-      setLive(false);
-    };
-  }, [playerId]);
 
   // The weather layer and the frost → fire ignition.
   useEffect(() => {
@@ -75,7 +40,6 @@ export function CaptainShowcase({ playerId }: { playerId: string }) {
       litRef.current = on;
       setLit(on);
       stormRef.current?.setMood(on ? 1 : 0);
-      sceneRef.current?.setMood(on ? 1 : 0);
     };
 
     void (async () => {
@@ -117,12 +81,10 @@ export function CaptainShowcase({ playerId }: { playerId: string }) {
       <div className="cs-set">
         <RuneWheel />
         <div className="cs-halo" aria-hidden="true" />
-        <div ref={host} className={`captain-canvas${live ? " is-live" : ""}`}>
-          {!live && (
-            <div className="captain-fallback" aria-hidden="true">
-              <Mascot id={playerId} size={260} />
-            </div>
-          )}
+        <div className="captain-canvas">
+          <div className="captain-shirt">
+            <Jersey side={side ?? "A"} size={300} captain title={`${name}'s ${side === "B" ? "Red" : "White"} shirt with the RSFC crest`} />
+          </div>
         </div>
       </div>
       <canvas ref={sky} className="cs-weather" aria-hidden="true" />
@@ -131,7 +93,7 @@ export function CaptainShowcase({ playerId }: { playerId: string }) {
         <span className="captain-c" aria-hidden="true">C</span>
         {name}
       </p>
-      <p className="captain-sub">Most captained this gameweek</p>
+      <p className="captain-sub">Most captained this gameweek{side ? ` · playing for ${side === "B" ? "Red" : "White"}` : ""}</p>
     </section>
   );
 }
