@@ -9,6 +9,7 @@ import { FAIR_PLAY_LABEL, ROTATION_LABEL, rulesVersionOf, scoreSelection, winner
 import { isAdmin } from "@/lib/server/auth";
 import { getState } from "@/lib/server/store";
 import { EventLine } from "@/components/EventLine";
+import { hasShotLog, matchShots, SHOT_LABEL } from "@/lib/league/shotStats";
 import { TeamsView } from "@/components/TeamsView";
 import { TeamShape } from "@/components/TeamShape";
 import { Kicker, Name, Points } from "@/components/ui";
@@ -130,6 +131,46 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
           </section>
         </div>
       )}
+
+      {m.draw && hasShotLog(m) && (() => {
+        const t = matchShots(m);
+        const rows: { label: string; a: number; b: number }[] = [
+          { label: "Shots", a: t.A.shots, b: t.B.shots },
+          { label: "On target", a: t.A.onTarget, b: t.B.onTarget },
+          { label: "Saves made", a: t.B.saved, b: t.A.saved },
+        ];
+        const savers = new Map<string, number>();
+        for (const s of m.shots ?? []) if (s.outcome === "saved" && s.keeperId) savers.set(s.keeperId, (savers.get(s.keeperId) ?? 0) + 1);
+        return (
+          <section className="panel">
+            <h3>Shots &amp; saves</h3>
+            <p className="small muted" style={{ margin: "0.25rem 0 0" }}>
+              White on the left, Red on the right. Goals count as shots on target. {m.status !== "played" && "Live tally, still going."}
+            </p>
+            <div className="shot-bars">
+              {rows.map((r) => (
+                <div key={r.label} className="shot-bar">
+                  <span className="lbl">{r.label}</span>
+                  <b className="num">{r.a}</b>
+                  <span className="track" role="img" aria-label={`${r.label}: White ${r.a}, Red ${r.b}`}>
+                    <span className="a" style={{ flex: r.a || (r.b ? 0 : 1) }} />
+                    <span className="b" style={{ flex: r.b || (r.a ? 0 : 1) }} />
+                  </span>
+                  <b className="num r">{r.b}</b>
+                </div>
+              ))}
+            </div>
+            {savers.size > 0 && (
+              <p className="small" style={{ marginBottom: 0 }}>
+                <b>Saves:</b> {[...savers].sort((x, y) => y[1] - x[1]).map(([id, n]) => `${playerName(id)} ${n}`).join(" · ")}
+              </p>
+            )}
+            <p className="small muted" style={{ marginBottom: 0 }}>
+              {(["off", "on", "saved"] as const).map((o) => `${SHOT_LABEL[o].button}: ${SHOT_LABEL[o].hint.toLowerCase()}`).join(". ")}.
+            </p>
+          </section>
+        );
+      })()}
 
       {sels.length > 0 && (
         <section className="panel">

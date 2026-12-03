@@ -14,6 +14,7 @@ import { Sparkline } from "@/components/charts/Sparkline";
 import { Empty, Kicker, Name } from "@/components/ui";
 import { SeasonLine } from "@/components/SeasonLine";
 import { seasonMoments } from "@/lib/league/moments";
+import { hasShotLog, seasonShots } from "@/lib/league/shotStats";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Season charts" };
@@ -140,6 +141,44 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
       <ChartFrame title="Contribution matrix" units="Points earned per player per match day · rows ordered by table position" legend={<MatrixLegend />}>
         <ContributionMatrix players={active.map((r) => ({ id: r.playerId, perMatch: r.perMatch }))} matches={played.map((m, i) => ({ id: m.id, label: labels[i] }))} />
       </ChartFrame>
+
+      {(() => {
+        const logged = played.filter(hasShotLog);
+        if (!logged.length) return null;
+        const rows = seasonShots(logged).sort((a, b) => b.shots - a.shots || b.goals - a.goals || b.saves - a.saves || playerName(a.playerId).localeCompare(playerName(b.playerId)));
+        const pct = (n: number, d: number) => (d ? `${Math.round((n / d) * 100)}%` : "–");
+        return (
+          <ChartFrame
+            title="Shooting & saves"
+            units={`From the live shot tally · ${logged.length} match day${logged.length === 1 ? "" : "s"} counted · goals count as shots on target`}
+            source="Shots, attempts on goal and saves tapped in by the scorekeeper. Names are optional, so team totals can be higher than the players' sum."
+          >
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Player</th><th className="r">Shots</th><th className="r" title="Shots on target, including goals">On tgt</th><th className="r">Goals</th>
+                    <th className="r" title="Share of shots on target">Acc</th><th className="r" title="Share of shots scored">Conv</th><th className="r">Saves</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r) => (
+                    <tr key={r.playerId}>
+                      <td><Name id={r.playerId} /></td>
+                      <td className="r num">{r.shots}</td>
+                      <td className="r num">{r.onTarget}</td>
+                      <td className="r num">{r.goals}</td>
+                      <td className="r num">{pct(r.onTarget, r.shots)}</td>
+                      <td className="r num">{pct(r.goals, r.shots)}</td>
+                      <td className="r num">{r.saves || ""}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </ChartFrame>
+        );
+      })()}
 
       <ChartFrame
         title="Selector accuracy"

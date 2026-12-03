@@ -77,6 +77,29 @@ export interface GoalEvent {
   note?: string;
 }
 
+/**
+ * What happened to a shot that wasn't a goal. Logged live by the scorekeeper.
+ * - "off": a shot that missed the target (wide, over, blocked).
+ * - "on": an attempt on goal: on target, but not a goal and not a keeper save
+ *   (off the post or bar, cleared off the line).
+ * - "saved": stopped by the goalkeeper.
+ * Goals are on the scorecard and count as shots on target in the stats.
+ */
+export type ShotOutcome = "off" | "on" | "saved";
+
+/** One shot or save, tapped in during the match. No points effect; feeds the stats. */
+export interface ShotEvent {
+  id: string;
+  /** The side that took the shot. */
+  side: Side;
+  outcome: ShotOutcome;
+  /** Who took it, if the scorekeeper remembers. */
+  shooterId?: string | null;
+  /** "saved" only: who made the save (from the other side), if known. */
+  keeperId?: string | null;
+  at: string;
+}
+
 export interface DrawConstraints {
   /** Deal drop-ins alternately so they split as evenly as possible. */
   splitDropIns: boolean;
@@ -282,6 +305,8 @@ export interface MatchDay {
   noResult?: boolean;
   /** Players flagged as not available this week (shown on the picker; doesn't change scoring). */
   unavailable?: Unavailability[];
+  /** Shots, attempts on goal and saves, tapped in live. No points effect. */
+  shots?: ShotEvent[];
 }
 
 export interface LeagueSettings {
@@ -319,6 +344,7 @@ export type AuditAction =
   | "scorecard.create"
   | "scorecard.correct"
   | "scorecard.tags"
+  | "shots.remove"
   | "settings.update";
 
 export interface AuditEntry {

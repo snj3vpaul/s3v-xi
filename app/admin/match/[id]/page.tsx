@@ -10,6 +10,7 @@ import { AdminLogin } from "@/components/AdminLogin";
 import { ScorecardEditor } from "@/components/ScorecardEditor";
 import { TeamSheetEditor } from "@/components/TeamSheetEditor";
 import { AvailabilityAdmin } from "@/components/AvailabilityAdmin";
+import { ShotTracker } from "@/components/ShotTracker";
 import { Kicker } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
@@ -71,6 +72,14 @@ export default async function ScorecardPage({ params }: { params: Promise<{ id: 
         <div className="panel muted">2 · Scorecard: save the team sheet first.</div>
       ) : (
         <>
+          <details className="panel" open={!m.scorecardAt}>
+            <summary className="display" style={{ cursor: "pointer", fontSize: "1.2rem" }}>
+              Live: shots &amp; saves{m.shots?.length ? ` (${m.shots.length})` : ""}
+            </summary>
+            <div style={{ marginTop: "0.75rem" }}>
+              <ShotTracker matchId={m.id} teams={{ A: m.draw.teamA, B: m.draw.teamB }} floater={m.draw.floater} initial={m.shots ?? []} />
+            </div>
+          </details>
           <h2 className="display" style={{ margin: 0, fontSize: "1.2rem" }}>2 · Scorecard</h2>
           <ScorecardEditor
             matchId={m.id}

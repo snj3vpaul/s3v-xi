@@ -44,6 +44,7 @@ const ACTION: Record<AuditEntry["action"], string> = {
   "scorecard.create": "Scorecard published",
   "scorecard.correct": "Scorecard corrected",
   "scorecard.tags": "Goal types tagged",
+  "shots.remove": "Shot removed",
   "settings.update": "Settings changed",
 };
 

@@ -209,6 +209,12 @@ export default async function RulesPage() {
             <li>An admin posts the team sheet on the site, usually before kick-off. It can be changed until the scorecard is in.</li>
             <li>Everyone on the team sheet counts as playing, subs included. Anyone not on it scores 0 that week.</li>
             <li>At full time the admin enters the score, scorers, assists, Man of the Match and conduct, and every table updates.</li>
+            <li>No offside. Goal hanging is allowed.</li>
+            <li>
+              During the game the scorekeeper can tap in <b>shots</b> (missed the target), <b>attempts on goal</b> (on target but no goal
+              and no save: post, bar, off the line) and <b>saves</b>. Who took it is optional. These feed the match report and season
+              stats and never change points.
+            </li>
           </ul>
           <h2 style={{ marginTop: "1.5rem" }}>Pick 7</h2>
           <ul className="muted" style={{ margin: 0, paddingLeft: "1.2rem" }}>

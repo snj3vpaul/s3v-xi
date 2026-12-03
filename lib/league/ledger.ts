@@ -28,6 +28,8 @@ import type {
   LeagueState,
   MatchDay,
   Selection,
+  ShotEvent,
+  ShotOutcome,
   Side,
   User,
 } from "./types";
@@ -853,6 +855,52 @@ export function setGoalStyles(
     state,
     { ...m, events },
     audit(ctx, { actor: "admin", action: "scorecard.tags", matchId, before: m.events.map(pick), after: events.map(pick) }),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Shots, attempts on goal and saves (live tally, no points effect)
+// ---------------------------------------------------------------------------
+
+const SHOT_OUTCOMES: readonly ShotOutcome[] = ["off", "on", "saved"];
+/** Plenty for a 60-minute game; stops a stuck button filling the document. */
+export const MAX_SHOTS_PER_MATCH = 300;
+
+/**
+ * Log one shot as the scorekeeper taps it in. Needs the team sheet (so we know
+ * who's playing) and works on played matches too, so a tally can be finished
+ * after the final whistle. Not audited one by one: shots carry no points, and a
+ * match can have dozens. Removing one is audited.
+ */
+export function addShot(
+  state: LeagueState,
+  input: { matchId: string; side: Side; outcome: ShotOutcome; shooterId?: string | null; keeperId?: string | null },
+  ctx: Ctx,
+): LeagueState {
+  const m = findMatch(state, input.matchId);
+  if (!m.draw) throw new LedgerError("Save the team sheet first.");
+  if (input.side !== "A" && input.side !== "B") throw new LedgerError("Choose White or Red.");
+  if (!SHOT_OUTCOMES.includes(input.outcome)) throw new LedgerError("Unknown kind of shot.");
+  if ((m.shots?.length ?? 0) >= MAX_SHOTS_PER_MATCH) throw new LedgerError(`That's ${MAX_SHOTS_PER_MATCH} shots already. Remove some first.`);
+  const playing = new Set([...m.draw.teamA, ...m.draw.teamB]);
+  const shooterId = input.shooterId || null;
+  const keeperId = input.outcome === "saved" ? input.keeperId || null : null;
+  if (shooterId && !playing.has(shooterId)) throw new LedgerError(`${playerName(shooterId)} isn't on this week's team sheet.`);
+  if (keeperId && !playing.has(keeperId)) throw new LedgerError(`${playerName(keeperId)} isn't on this week's team sheet.`);
+  if (shooterId && keeperId && shooterId === keeperId) throw new LedgerError("The shooter can't save their own shot.");
+  const shot: ShotEvent = { id: ctx.newId(), side: input.side, outcome: input.outcome, shooterId, keeperId, at: ctx.now.toISOString() };
+  return { ...state, matchDays: state.matchDays.map((x) => (x.id === m.id ? { ...m, shots: [...(m.shots ?? []), shot] } : x)) };
+}
+
+/** Remove a shot logged by mistake (the undo button). */
+export function removeShot(state: LeagueState, matchId: string, shotId: string, ctx: Ctx): LeagueState {
+  const m = findMatch(state, matchId);
+  const shot = m.shots?.find((x) => x.id === shotId);
+  if (!shot) throw new LedgerError("That shot was already removed.");
+  return replaceMatch(
+    state,
+    { ...m, shots: m.shots!.filter((x) => x.id !== shotId) },
+    audit(ctx, { actor: "admin", action: "shots.remove", matchId, before: shot }),
   );
 }
 
