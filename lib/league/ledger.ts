@@ -863,7 +863,7 @@ export function setGoalStyles(
 // Shots, attempts on goal and saves (live tally, no points effect)
 // ---------------------------------------------------------------------------
 
-const SHOT_OUTCOMES: readonly ShotOutcome[] = ["off", "on", "saved"];
+const SHOT_OUTCOMES: readonly ShotOutcome[] = ["goal", "off", "on", "saved"];
 /** Plenty for a 60-minute game; stops a stuck button filling the document. */
 export const MAX_SHOTS_PER_MATCH = 300;
 
@@ -875,7 +875,7 @@ export const MAX_SHOTS_PER_MATCH = 300;
  */
 export function addShot(
   state: LeagueState,
-  input: { matchId: string; side: Side; outcome: ShotOutcome; shooterId?: string | null; keeperId?: string | null },
+  input: { matchId: string; side: Side; outcome: ShotOutcome; shooterId?: string | null; keeperId?: string | null; assistId?: string | null },
   ctx: Ctx,
 ): LeagueState {
   const m = findMatch(state, input.matchId);
@@ -886,11 +886,27 @@ export function addShot(
   const playing = new Set([...m.draw.teamA, ...m.draw.teamB]);
   const shooterId = input.shooterId || null;
   const keeperId = input.outcome === "saved" ? input.keeperId || null : null;
+  const assistId = input.outcome === "goal" ? input.assistId || null : null;
+  if (m.scorecardAt && input.outcome === "goal") throw new LedgerError("The scorecard is in. Add or change goals on the scorecard.");
   if (shooterId && !playing.has(shooterId)) throw new LedgerError(`${playerName(shooterId)} isn't on this week's team sheet.`);
+  if (assistId && !playing.has(assistId)) throw new LedgerError(`${playerName(assistId)} isn't on this week's team sheet.`);
+  if (assistId && assistId === shooterId) throw new LedgerError("A player can't assist their own goal.");
   if (keeperId && !playing.has(keeperId)) throw new LedgerError(`${playerName(keeperId)} isn't on this week's team sheet.`);
   if (shooterId && keeperId && shooterId === keeperId) throw new LedgerError("The shooter can't save their own shot.");
   const shot: ShotEvent = { id: ctx.newId(), side: input.side, outcome: input.outcome, shooterId, keeperId, minute: matchMinute(m, ctx.now), at: ctx.now.toISOString() };
+  if (input.outcome === "goal") shot.assistId = assistId;
   return { ...state, matchDays: state.matchDays.map((x) => (x.id === m.id ? { ...m, shots: [...(m.shots ?? []), shot] } : x)) };
+}
+
+/**
+ * The live goals as scorecard entries, in minute order, to pre-fill the
+ * full-time scorecard. Missing scorers stay blank for the admin to fill in.
+ */
+export function liveGoalsAsEvents(m: MatchDay): GoalEvent[] {
+  return (m.shots ?? [])
+    .filter((s) => s.outcome === "goal")
+    .sort((a, b) => (a.minute ?? 999) - (b.minute ?? 999) || a.at.localeCompare(b.at))
+    .map((s) => ({ id: s.id, side: s.side, kind: "open_play" as const, scorerId: s.shooterId ?? "", assistId: s.assistId ?? null, minute: s.minute ?? null }));
 }
 
 /** Remove a shot logged by mistake (the undo button). */
@@ -898,6 +914,7 @@ export function removeShot(state: LeagueState, matchId: string, shotId: string, 
   const m = findMatch(state, matchId);
   const shot = m.shots?.find((x) => x.id === shotId);
   if (!shot) throw new LedgerError("That shot was already removed.");
+  if (shot.outcome === "goal" && m.scorecardAt) throw new LedgerError("The scorecard is in. Change goals on the scorecard.");
   return replaceMatch(
     state,
     { ...m, shots: m.shots!.filter((x) => x.id !== shotId) },

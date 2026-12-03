@@ -1703,3 +1703,6 @@ a.chip { text-decoration: none; }
 .match-clock.is-before .mc-big { color: var(--champagne, #c9a85c); }
 @media (prefers-reduced-motion: reduce) { .mc-dot { animation: none; } .mc-track span { transition: none; } }
 .shot-timeline { display: block; width: 100%; height: 56px; margin-top: 0.6rem; }
+.shot-btn-goal { grid-column: 1 / -1; background: var(--forest-ui); border-color: var(--forest-ui); color: var(--bone); font-size: 1.05rem; }
+.shot-goals { color: var(--text); font-size: 1rem; }
+.shot-log li.is-goal { font-weight: 600; }

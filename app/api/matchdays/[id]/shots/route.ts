@@ -8,9 +8,9 @@ type P = { id: string };
 /** Admin: log a shot, attempt on goal or save. Returns the match's shots so the tally stays in step. */
 export const POST = handle<P>(async (req, { id }) => {
   await requireAdmin();
-  const b = await body<{ side?: Side; outcome?: ShotOutcome; shooterId?: string | null; keeperId?: string | null }>(req);
+  const b = await body<{ side?: Side; outcome?: ShotOutcome; shooterId?: string | null; keeperId?: string | null; assistId?: string | null }>(req);
   if (!b.side || !b.outcome) throw new HttpError(400, "Choose a side and what happened.");
-  const s = await mutate((st) => addShot(st, { matchId: id, side: b.side!, outcome: b.outcome!, shooterId: b.shooterId, keeperId: b.keeperId }, ctx()));
+  const s = await mutate((st) => addShot(st, { matchId: id, side: b.side!, outcome: b.outcome!, shooterId: b.shooterId, keeperId: b.keeperId, assistId: b.assistId }, ctx()));
   return { shots: s.matchDays.find((m) => m.id === id)?.shots ?? [] };
 });
 

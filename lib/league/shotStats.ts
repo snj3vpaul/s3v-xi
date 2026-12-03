@@ -6,6 +6,7 @@
 import type { MatchDay, ShotOutcome, Side } from "./types";
 
 export const SHOT_LABEL: Record<ShotOutcome, { button: string; line: string; hint: string }> = {
+  goal: { button: "Goal", line: "goal", hint: "It went in. Pre-fills the scorecard with the minute" },
   off: { button: "Shot", line: "shot off target", hint: "Missed the target: wide, over or blocked" },
   on: { button: "Attempt on goal", line: "attempt on goal", hint: "On target but no goal and no save: post, bar, cleared off the line" },
   saved: { button: "Save", line: "saved", hint: "The keeper stopped it" },
@@ -39,13 +40,17 @@ export function hasShotLog(m: MatchDay): boolean {
 /** Shots per side for one match. */
 export function matchShots(m: MatchDay): Record<Side, SideShots> {
   const out: Record<Side, SideShots> = { A: blank(), B: blank() };
+  const played = m.status === "played";
   for (const s of m.shots ?? []) {
+    // Once the scorecard is in, goals come from it (it may have been corrected).
+    if (s.outcome === "goal" && played) continue;
     const t = out[s.side];
     t.shots++;
+    if (s.outcome === "goal") t.goals++;
     if (s.outcome !== "off") t.onTarget++;
     if (s.outcome === "saved") t.saved++;
   }
-  if (m.status === "played") {
+  if (played) {
     for (const e of m.events) {
       if (e.kind === "own_goal") continue;
       const t = out[e.side];
@@ -71,10 +76,12 @@ export function seasonShots(matches: readonly MatchDay[]): PlayerShots[] {
   for (const m of matches) {
     if (!hasShotLog(m)) continue;
     for (const s of m.shots ?? []) {
+      if (s.outcome === "goal" && m.status === "played") continue;
       if (s.shooterId) {
         const p = get(s.shooterId);
         p.shots++;
         if (s.outcome !== "off") p.onTarget++;
+        if (s.outcome === "goal") p.goals++;
       }
       if (s.outcome === "saved" && s.keeperId) get(s.keeperId).saves++;
     }

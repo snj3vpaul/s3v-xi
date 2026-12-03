@@ -78,14 +78,15 @@ export interface GoalEvent {
 }
 
 /**
- * What happened to a shot that wasn't a goal. Logged live by the scorekeeper.
+ * What happened to a shot. Logged live by the scorekeeper.
+ * - "goal": a goal, with the minute. It pre-fills the full-time scorecard;
+ *   points come only from the published scorecard.
  * - "off": a shot that missed the target (wide, over, blocked).
  * - "on": an attempt on goal: on target, but not a goal and not a keeper save
  *   (off the post or bar, cleared off the line).
  * - "saved": stopped by the goalkeeper.
- * Goals are on the scorecard and count as shots on target in the stats.
  */
-export type ShotOutcome = "off" | "on" | "saved";
+export type ShotOutcome = "goal" | "off" | "on" | "saved";
 
 /** One shot or save, tapped in during the match. No points effect; feeds the stats. */
 export interface ShotEvent {
@@ -97,6 +98,8 @@ export interface ShotEvent {
   shooterId?: string | null;
   /** "saved" only: who made the save (from the other side), if known. */
   keeperId?: string | null;
+  /** "goal" only: who set it up, if known. */
+  assistId?: string | null;
   /** Match minute from the clock when it was logged (null if logged outside the game). */
   minute?: number | null;
   at: string;

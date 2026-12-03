@@ -1,6 +1,6 @@
 /** Live shots, attempts on goal and saves: ledger + stats. No points effect. */
 import { describe, expect, it } from "vitest";
-import { addShot, createMatchDay, initialState, removeShot, saveScorecard, setTeamSheet, type Ctx } from "./ledger";
+import { addShot, createMatchDay, initialState, liveGoalsAsEvents, removeShot, saveScorecard, setTeamSheet, type Ctx } from "./ledger";
 import { matchShots, seasonShots } from "./shotStats";
 import { scoreMatch } from "@/lib/scoring/rules";
 import type { LeagueState } from "./types";
@@ -104,5 +104,34 @@ describe("match clock", () => {
     expect(s.matchDays[0].shots!.at(-1)!.minute).toBe(11);
     s = setClockStart(s, id, null, at("2026-12-04T03:18:00Z"));
     expect(s.matchDays[0].clockStartedAt).toBeNull();
+  });
+});
+
+describe("live goals", () => {
+  it("LG01 a Goal tap stamps the minute, pre-fills the scorecard, and isn't counted twice once it's published", () => {
+    let { s, id } = setup();
+    s = setTeamSheet(s, id, { teamA: WHITE, teamB: RED }, at("2026-12-03T20:00:00Z"));
+    // 10 pm Toronto = 03:00Z. Goal in the 31st minute, then one in the 12th with no names.
+    s = addShot(s, { matchId: id, side: "A", outcome: "goal", shooterId: "vikram", assistId: "robin" }, at("2026-12-04T03:30:10Z"));
+    s = addShot(s, { matchId: id, side: "B", outcome: "goal" }, at("2026-12-04T03:11:00Z"));
+    expect(() => addShot(s, { matchId: id, side: "A", outcome: "goal", shooterId: "robin", assistId: "robin" }, at("2026-12-04T03:40:00Z"))).toThrow(/own goal/);
+    // An assist on a non-goal is dropped.
+    s = addShot(s, { matchId: id, side: "A", outcome: "off", shooterId: "archit", assistId: "robin" }, at("2026-12-04T03:41:00Z"));
+    expect(s.matchDays[0].shots!.at(-1)!.assistId).toBeUndefined();
+    const pre = liveGoalsAsEvents(s.matchDays[0]);
+    expect(pre.map((e) => [e.side, e.scorerId, e.assistId, e.minute])).toEqual([["B", "", null, 12], ["A", "vikram", "robin", 31]]);
+    // Before full time the live goals count in the tally.
+    expect(matchShots(s.matchDays[0])).toMatchObject({ A: { goals: 1, shots: 2, onTarget: 1 }, B: { goals: 1, shots: 1, onTarget: 1 } });
+    // At full time the admin fills in the scorer nobody caught and publishes.
+    const events = pre.map((e) => (e.scorerId ? e : { ...e, scorerId: "nakul" }));
+    s = saveScorecard(s, id, events, { motm: { A: "vikram", B: "nakul" }, rotationChecked: true }, at("2026-12-04T04:05:00Z"));
+    const m = s.matchDays[0];
+    expect(m.events.map((e) => e.minute)).toEqual([12, 31]);
+    expect(matchShots(m)).toMatchObject({ A: { goals: 1, shots: 2 }, B: { goals: 1, shots: 1 } });
+    expect(seasonShots([m]).find((p) => p.playerId === "vikram")).toMatchObject({ shots: 1, goals: 1 });
+    // Goals are now changed on the scorecard only.
+    expect(() => addShot(s, { matchId: id, side: "A", outcome: "goal" }, at("2026-12-04T04:10:00Z"))).toThrow(/scorecard/);
+    const goalShot = m.shots!.find((x) => x.outcome === "goal")!;
+    expect(() => removeShot(s, id, goalShot.id, at("2026-12-04T04:10:00Z"))).toThrow(/scorecard/);
   });
 });

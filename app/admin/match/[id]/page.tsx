@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { fmtDate } from "@/lib/format";
-import { canCorrect, correctionDeadline } from "@/lib/league/ledger";
+import { canCorrect, correctionDeadline, liveGoalsAsEvents } from "@/lib/league/ledger";
 import { rulesVersionOf } from "@/lib/scoring/rules";
 import { isAdmin } from "@/lib/server/auth";
 import { getState } from "@/lib/server/store";
@@ -31,6 +31,8 @@ export default async function ScorecardPage({ params }: { params: Promise<{ id: 
   if (!m) notFound();
   const deadline = correctionDeadline(m, state.settings);
   const version = rulesVersionOf(m);
+  // Before full time the scorecard starts from the goals tapped in live.
+  const liveGoals = m.scorecardAt ? [] : liveGoalsAsEvents(m);
   // The clock shows from 12 hours before kick-off until the scorecard is in (or 3 hours after).
   const serverNow = Date.now();
   const sinceKickoff = serverNow - new Date(m.clockStartedAt ?? m.kickoffAt).getTime();
@@ -86,15 +88,22 @@ export default async function ScorecardPage({ params }: { params: Promise<{ id: 
               Live: shots &amp; saves{m.shots?.length ? ` (${m.shots.length})` : ""}
             </summary>
             <div style={{ marginTop: "0.75rem" }}>
-              <ShotTracker matchId={m.id} teams={{ A: m.draw.teamA, B: m.draw.teamB }} floater={m.draw.floater} initial={m.shots ?? []} />
+              <ShotTracker matchId={m.id} teams={{ A: m.draw.teamA, B: m.draw.teamB }} floater={m.draw.floater} initial={m.shots ?? []} scorecardIn={!!m.scorecardAt} />
             </div>
           </details>
           <h2 className="display" style={{ margin: 0, fontSize: "1.2rem" }}>2 · Scorecard</h2>
+          {liveGoals.length > 0 && (
+            <p className="small muted" style={{ margin: 0 }}>
+              Pre-filled from {liveGoals.length} live {liveGoals.length === 1 ? "goal" : "goals"}. Fill in any missing scorers, add goals
+              nobody tapped in, then publish.
+            </p>
+          )}
           <ScorecardEditor
+            key={m.scorecardAt ? "published" : `live-${liveGoals.map((g) => g.id).join(".")}`}
             matchId={m.id}
             attendees={m.attendees}
             draw={m.draw}
-            initial={m.events}
+            initial={m.scorecardAt ? m.events : liveGoals}
             initialMotm={m.motm ?? null}
             initialFairPlayLost={m.fairPlayLost ?? []}
             initialRotation={{ missed: m.rotationMissed ?? [], checked: !!m.rotationChecked, noResult: !!m.noResult }}

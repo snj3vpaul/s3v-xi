@@ -162,13 +162,20 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
               ))}
             </div>
             {(() => {
-              const timed = (m.shots ?? []).filter((x) => x.minute);
-              if (!timed.length) return null;
-              const end = Math.max(MATCH_MINUTES, ...timed.map((x) => x.minute!));
+              // Goals: from the scorecard once it's in (minutes are optional there), else the live taps.
+              const played = m.status === "played";
+              const timed = (m.shots ?? []).filter((x) => x.minute && !(played && x.outcome === "goal"));
+              const goalMarks = played
+                ? m.events.filter((e) => e.minute && e.kind !== "own_goal").map((e) => ({ id: e.id, side: e.side, minute: e.minute!, who: playerName(e.scorerId) }))
+                : [];
+              for (const x of timed) if (x.outcome === "goal") goalMarks.push({ id: x.id, side: x.side, minute: x.minute!, who: x.shooterId ? playerName(x.shooterId) : "" });
+              const marks = timed.filter((x) => x.outcome !== "goal");
+              if (!marks.length && !goalMarks.length) return null;
+              const end = Math.max(MATCH_MINUTES, ...marks.map((x) => x.minute!), ...goalMarks.map((g) => g.minute));
               const X = (min: number) => 8 + ((min - 0.5) / end) * 584;
               return (
                 <>
-                <svg className="shot-timeline" viewBox="0 0 600 56" role="img" aria-label={`Shots by minute: ${timed.map((x) => `${x.side === "A" ? "White" : "Red"} ${fmtMinute(x.minute!)}`).join(", ")}`}>
+                <svg className="shot-timeline" viewBox="0 0 600 56" role="img" aria-label={`By minute: ${[...goalMarks.map((g) => `${g.side === "A" ? "White" : "Red"} goal ${fmtMinute(g.minute)}`), ...marks.map((x) => `${x.side === "A" ? "White" : "Red"} ${SHOT_LABEL[x.outcome].line} ${fmtMinute(x.minute!)}`)].join(", ")}`}>
                   <line x1="8" x2="592" y1="28" y2="28" stroke="var(--line)" strokeWidth="1.5" />
                   {[15, 30, 45, 60].filter((t) => t <= end).map((t) => (
                     <g key={t}>
@@ -176,7 +183,17 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
                       <text x={X(t + 0.5)} y="54" textAnchor="middle" fontSize="10" fill="var(--muted)">{t}′</text>
                     </g>
                   ))}
-                  {timed.map((x) => {
+                  {goalMarks.map((g) => {
+                    const cy = g.side === "A" ? 14 : 42;
+                    return (
+                      <g key={g.id}>
+                        <circle cx={X(g.minute)} cy={cy} r="7.5" fill="var(--forest-ui)" stroke="var(--bg)" strokeWidth="1.5" />
+                        <circle cx={X(g.minute)} cy={cy} r="2.5" fill="var(--bg)" />
+                        <title>{`${fmtMinute(g.minute)} goal${g.who ? `, ${g.who}` : ""}`}</title>
+                      </g>
+                    );
+                  })}
+                  {marks.map((x) => {
                     const cy = x.side === "A" ? 14 : 42;
                     const fill = x.side === "A" ? "var(--taupe)" : "var(--brick)";
                     return x.outcome === "saved" ? (
@@ -188,7 +205,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
                     );
                   })}
                 </svg>
-                <p className="small muted" style={{ margin: "0.2rem 0 0" }}>Timeline: White above the line, Red below · ○ shot · ● attempt on goal · ■ save.</p>
+                <p className="small muted" style={{ margin: "0.2rem 0 0" }}>Timeline: White above the line, Red below · ◉ goal · ○ shot · ● attempt on goal · ■ save.</p>
                 </>
               );
             })()}
