@@ -1689,3 +1689,17 @@ a.chip { text-decoration: none; }
 .chapter-lineup .jersey { margin-inline: auto; }
 .news-jersey { border-radius: 10px; }
 @media (prefers-reduced-motion: reduce) { .captain-shirt .jersey { animation: none; } }
+
+/* ---------- Match clock (admin match page) ---------- */
+.match-clock { position: sticky; top: 72px; z-index: 25; display: grid; gap: 0.4rem; padding: 0.55rem 0.9rem; border-radius: 14px; background: var(--espresso, #2b2118); color: var(--bone); box-shadow: 0 8px 24px rgba(23, 20, 18, 0.18); }
+.mc-main { display: flex; align-items: baseline; gap: 0.7rem; flex-wrap: wrap; }
+.mc-big { font-family: var(--display); font-size: 1.9rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.mc-sub { color: var(--taupe); }
+.mc-dot { width: 10px; height: 10px; border-radius: 50%; background: #d9534a; align-self: center; animation: mc-pulse 1.4s ease-in-out infinite; }
+@keyframes mc-pulse { 50% { opacity: 0.35; } }
+.mc-track { height: 4px; border-radius: 2px; background: rgba(245, 240, 230, 0.15); overflow: hidden; }
+.mc-track span { display: block; height: 100%; background: var(--champagne, #c9a85c); transition: width 1s linear; }
+.match-clock .btn { color: var(--bone); border-color: rgba(245, 240, 230, 0.35); background: transparent; }
+.match-clock.is-before .mc-big { color: var(--champagne, #c9a85c); }
+@media (prefers-reduced-motion: reduce) { .mc-dot { animation: none; } .mc-track span { transition: none; } }
+.shot-timeline { display: block; width: 100%; height: 56px; margin-top: 0.6rem; }

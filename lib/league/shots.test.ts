@@ -77,3 +77,32 @@ describe("shots", () => {
     expect([...scoreMatch(m).values()]).toEqual([...scoreMatch(plain).values()]);
   });
 });
+
+describe("match clock", () => {
+  it("CL01 starts by itself at kick-off; minute stamps on shots; restart moves the clock, not the Pick 7 deadline", async () => {
+    const { matchMinute, fmtMinute } = await import("./matchClock");
+    const { setClockStart } = await import("./ledger");
+    let { s, id } = setup();
+    s = setTeamSheet(s, id, { teamA: WHITE, teamB: RED }, at("2026-12-03T20:00:00Z"));
+    const m0 = s.matchDays[0];
+    // 2026-12-03 22:00 Toronto = 2026-12-04T03:00Z
+    expect(m0.kickoffAt).toBe("2026-12-04T03:00:00.000Z");
+    expect(matchMinute(m0, new Date("2026-12-04T02:59:59Z"))).toBeNull();
+    expect(matchMinute(m0, new Date("2026-12-04T03:00:00Z"))).toBe(1);
+    expect(matchMinute(m0, new Date("2026-12-04T03:22:30Z"))).toBe(23);
+    expect(fmtMinute(63)).toBe("60+3′");
+    expect(matchMinute(m0, new Date("2026-12-04T05:01:00Z"))).toBeNull();
+    s = addShot(s, { matchId: id, side: "A", outcome: "off" }, at("2026-12-04T03:22:30Z"));
+    s = addShot(s, { matchId: id, side: "A", outcome: "off" }, at("2026-12-04T02:50:00Z"));
+    expect(s.matchDays[0].shots!.map((x) => x.minute)).toEqual([23, null]);
+    // Kicked off 7 minutes late.
+    expect(() => setClockStart(s, id, "2026-12-04T03:30:00Z", at("2026-12-04T03:07:00Z"))).toThrow(/future/);
+    s = setClockStart(s, id, "2026-12-04T03:07:00Z", at("2026-12-04T03:07:00Z"));
+    expect(s.matchDays[0]).toMatchObject({ clockStartedAt: "2026-12-04T03:07:00.000Z", kickoffAt: "2026-12-04T03:00:00.000Z" });
+    expect(s.audit.at(-1)).toMatchObject({ action: "clock.set", after: "2026-12-04T03:07:00.000Z" });
+    s = addShot(s, { matchId: id, side: "B", outcome: "saved" }, at("2026-12-04T03:17:10Z"));
+    expect(s.matchDays[0].shots!.at(-1)!.minute).toBe(11);
+    s = setClockStart(s, id, null, at("2026-12-04T03:18:00Z"));
+    expect(s.matchDays[0].clockStartedAt).toBeNull();
+  });
+});

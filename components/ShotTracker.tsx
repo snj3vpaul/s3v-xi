@@ -3,6 +3,7 @@ import { useState } from "react";
 import { playerName } from "@/config/club";
 import type { ShotEvent, ShotOutcome, Side } from "@/lib/league/types";
 import { SHOT_LABEL } from "@/lib/league/shotStats";
+import { fmtMinute } from "@/lib/league/matchClock";
 import { api } from "./api";
 
 const TEAM: Record<Side, string> = { A: "White", B: "Red" };
@@ -48,7 +49,8 @@ export function ShotTracker({
       setShots(r.shots);
       setShooter((x) => ({ ...x, [side]: null }));
       setKeeper((x) => ({ ...x, [side]: null }));
-      setFlash(`${TEAM[side]}: ${SHOT_LABEL[outcome].button.toLowerCase()} logged`);
+      const min = r.shots.at(-1)?.minute;
+      setFlash(`${TEAM[side]}: ${SHOT_LABEL[outcome].button.toLowerCase()} logged${min ? ` at ${fmtMinute(min)}` : ""}`);
       window.setTimeout(() => setFlash(null), 1600);
     } catch (e) {
       setErr((e as Error).message);
@@ -134,7 +136,7 @@ export function ShotTracker({
                 {s.outcome === "saved" && s.keeperId ? ` by ${playerName(s.keeperId)}` : ""}
               </span>
               <span className="muted small num">
-                {new Date(s.at).toLocaleTimeString("en-CA", { timeZone: "America/Toronto", hour: "numeric", minute: "2-digit" })}
+                {s.minute ? fmtMinute(s.minute) : new Date(s.at).toLocaleTimeString("en-CA", { timeZone: "America/Toronto", hour: "numeric", minute: "2-digit" })}
               </span>
               <button type="button" className="btn btn-sm" disabled={busy} onClick={() => undo(s.id)} aria-label="Remove this shot">
                 Undo

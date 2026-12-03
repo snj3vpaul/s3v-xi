@@ -10,6 +10,7 @@
 import { CHIPS, CLUB, ROSTER, getPlayer, playerName } from "@/config/club";
 import { SERIES } from "@/config/schedule";
 import { weeklyDates, zonedToUtc } from "./schedule";
+import { CLOCK_LIMIT_MINUTES, matchMinute } from "./matchClock";
 import { DEFAULT_RULES, cleanStyles, rulesVersionOf, validateAwards, validateScorecard, type ScoringRules } from "@/lib/scoring/rules";
 import { checkTeam, currentStars, isFormationValid } from "./pick7";
 import type {
@@ -888,7 +889,7 @@ export function addShot(
   if (shooterId && !playing.has(shooterId)) throw new LedgerError(`${playerName(shooterId)} isn't on this week's team sheet.`);
   if (keeperId && !playing.has(keeperId)) throw new LedgerError(`${playerName(keeperId)} isn't on this week's team sheet.`);
   if (shooterId && keeperId && shooterId === keeperId) throw new LedgerError("The shooter can't save their own shot.");
-  const shot: ShotEvent = { id: ctx.newId(), side: input.side, outcome: input.outcome, shooterId, keeperId, at: ctx.now.toISOString() };
+  const shot: ShotEvent = { id: ctx.newId(), side: input.side, outcome: input.outcome, shooterId, keeperId, minute: matchMinute(m, ctx.now), at: ctx.now.toISOString() };
   return { ...state, matchDays: state.matchDays.map((x) => (x.id === m.id ? { ...m, shots: [...(m.shots ?? []), shot] } : x)) };
 }
 
@@ -901,6 +902,29 @@ export function removeShot(state: LeagueState, matchId: string, shotId: string, 
     state,
     { ...m, shots: m.shots!.filter((x) => x.id !== shotId) },
     audit(ctx, { actor: "admin", action: "shots.remove", matchId, before: shot }),
+  );
+}
+
+/**
+ * Restart the match clock from the real kick-off (`startedAt`), or put it back
+ * on the fixture's kick-off (`null`). Doesn't move the Pick 7 deadline and
+ * doesn't re-time shots already logged.
+ */
+export function setClockStart(state: LeagueState, matchId: string, startedAt: string | null, ctx: Ctx): LeagueState {
+  const m = findMatch(state, matchId);
+  if (m.scorecardAt) throw new LedgerError("The scorecard is in; the game is over.");
+  if (startedAt !== null) {
+    const t = new Date(startedAt).getTime();
+    if (Number.isNaN(t)) throw new LedgerError("That isn't a time.");
+    if (t > ctx.now.getTime() + 60_000) throw new LedgerError("The clock can't start in the future.");
+    if (Math.abs(t - new Date(m.kickoffAt).getTime()) > CLOCK_LIMIT_MINUTES * 60_000)
+      throw new LedgerError("That's more than two hours from this fixture's kick-off.");
+  }
+  const next = startedAt === null ? null : new Date(startedAt).toISOString();
+  return replaceMatch(
+    state,
+    { ...m, clockStartedAt: next },
+    audit(ctx, { actor: "admin", action: "clock.set", matchId, before: m.clockStartedAt ?? null, after: next }),
   );
 }
 

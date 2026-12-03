@@ -97,6 +97,8 @@ export interface ShotEvent {
   shooterId?: string | null;
   /** "saved" only: who made the save (from the other side), if known. */
   keeperId?: string | null;
+  /** Match minute from the clock when it was logged (null if logged outside the game). */
+  minute?: number | null;
   at: string;
 }
 
@@ -307,6 +309,8 @@ export interface MatchDay {
   unavailable?: Unavailability[];
   /** Shots, attempts on goal and saves, tapped in live. No points effect. */
   shots?: ShotEvent[];
+  /** The real kick-off, when an admin restarted the clock. Unset: the clock runs from `kickoffAt`. */
+  clockStartedAt?: string | null;
 }
 
 export interface LeagueSettings {
@@ -345,6 +349,7 @@ export type AuditAction =
   | "scorecard.correct"
   | "scorecard.tags"
   | "shots.remove"
+  | "clock.set"
   | "settings.update";
 
 export interface AuditEntry {

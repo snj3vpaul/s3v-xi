@@ -11,6 +11,7 @@ import { ScorecardEditor } from "@/components/ScorecardEditor";
 import { TeamSheetEditor } from "@/components/TeamSheetEditor";
 import { AvailabilityAdmin } from "@/components/AvailabilityAdmin";
 import { ShotTracker } from "@/components/ShotTracker";
+import { MatchClock } from "@/components/MatchClock";
 import { Kicker } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
@@ -30,6 +31,10 @@ export default async function ScorecardPage({ params }: { params: Promise<{ id: 
   if (!m) notFound();
   const deadline = correctionDeadline(m, state.settings);
   const version = rulesVersionOf(m);
+  // The clock shows from 12 hours before kick-off until the scorecard is in (or 3 hours after).
+  const serverNow = Date.now();
+  const sinceKickoff = serverNow - new Date(m.clockStartedAt ?? m.kickoffAt).getTime();
+  const showClock = !m.scorecardAt && sinceKickoff > -12 * 3_600_000 && sinceKickoff < 3 * 3_600_000;
 
   return (
     <main className="wrap stack-lg">
@@ -47,6 +52,10 @@ export default async function ScorecardPage({ params }: { params: Promise<{ id: 
           <Link href={`/matches/${m.id}`}>Match report →</Link>
         </p>
       </header>
+
+      {showClock && (
+        <MatchClock matchId={m.id} kickoffAt={m.kickoffAt} clockStartedAt={m.clockStartedAt ?? null} serverNow={serverNow} canRestart={sinceKickoff > -30 * 60_000} />
+      )}
 
       <details className="panel" open={!m.draw}>
         <summary className="display" style={{ cursor: "pointer", fontSize: "1.2rem" }}>

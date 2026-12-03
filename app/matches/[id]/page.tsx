@@ -10,6 +10,7 @@ import { isAdmin } from "@/lib/server/auth";
 import { getState } from "@/lib/server/store";
 import { EventLine } from "@/components/EventLine";
 import { hasShotLog, matchShots, SHOT_LABEL } from "@/lib/league/shotStats";
+import { MATCH_MINUTES, fmtMinute } from "@/lib/league/matchClock";
 import { TeamsView } from "@/components/TeamsView";
 import { TeamShape } from "@/components/TeamShape";
 import { Kicker, Name, Points } from "@/components/ui";
@@ -160,6 +161,37 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
                 </div>
               ))}
             </div>
+            {(() => {
+              const timed = (m.shots ?? []).filter((x) => x.minute);
+              if (!timed.length) return null;
+              const end = Math.max(MATCH_MINUTES, ...timed.map((x) => x.minute!));
+              const X = (min: number) => 8 + ((min - 0.5) / end) * 584;
+              return (
+                <>
+                <svg className="shot-timeline" viewBox="0 0 600 56" role="img" aria-label={`Shots by minute: ${timed.map((x) => `${x.side === "A" ? "White" : "Red"} ${fmtMinute(x.minute!)}`).join(", ")}`}>
+                  <line x1="8" x2="592" y1="28" y2="28" stroke="var(--line)" strokeWidth="1.5" />
+                  {[15, 30, 45, 60].filter((t) => t <= end).map((t) => (
+                    <g key={t}>
+                      <line x1={X(t + 0.5)} x2={X(t + 0.5)} y1="22" y2="34" stroke="var(--line)" />
+                      <text x={X(t + 0.5)} y="54" textAnchor="middle" fontSize="10" fill="var(--muted)">{t}′</text>
+                    </g>
+                  ))}
+                  {timed.map((x) => {
+                    const cy = x.side === "A" ? 14 : 42;
+                    const fill = x.side === "A" ? "var(--taupe)" : "var(--brick)";
+                    return x.outcome === "saved" ? (
+                      <rect key={x.id} x={X(x.minute!) - 4.5} y={cy - 4.5} width="9" height="9" fill={fill}><title>{`${fmtMinute(x.minute!)} save`}</title></rect>
+                    ) : (
+                      <circle key={x.id} cx={X(x.minute!)} cy={cy} r="4.5" fill={x.outcome === "on" ? fill : "none"} stroke={fill} strokeWidth="2">
+                        <title>{`${fmtMinute(x.minute!)} ${SHOT_LABEL[x.outcome].line}`}</title>
+                      </circle>
+                    );
+                  })}
+                </svg>
+                <p className="small muted" style={{ margin: "0.2rem 0 0" }}>Timeline: White above the line, Red below · ○ shot · ● attempt on goal · ■ save.</p>
+                </>
+              );
+            })()}
             {savers.size > 0 && (
               <p className="small" style={{ marginBottom: 0 }}>
                 <b>Saves:</b> {[...savers].sort((x, y) => y[1] - x[1]).map(([id, n]) => `${playerName(id)} ${n}`).join(" · ")}
