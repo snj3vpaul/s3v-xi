@@ -555,7 +555,7 @@ html.lenis, html.lenis body { height: auto; }
 .mascot-full .bob { transform-origin: 50% 100%; animation: mascot-bob 2.8s ease-in-out infinite; animation-delay: calc(var(--phase, 0) * -2.8s); }
 .mascot .eyes { transform-origin: 50% 50%; animation: mascot-blink 5s infinite; animation-delay: calc(var(--phase, 0) * -5s); }
 .mascot .arm-r { transform-origin: 20% 10%; }
-.mascot.is-landing { transform-origin: 50% 100%; animation: mascot-land 0.55s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.mascot.is-landing { transform-origin: 50% 100%; animation: mascot-land 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
 .mascot.is-landing .arm-r { animation: mascot-wave 0.5s ease-in-out 0.35s 2; }
 .chip-face:hover .mascot .eyes, .bench-slot:hover .mascot .eyes { animation-duration: 0.9s; }
 @keyframes mascot-bob { 50% { transform: translateY(-2.5px) scaleY(1.015); } }
@@ -856,7 +856,7 @@ details.round summary > span:first-child { flex: 1; text-align: left; }
 .pp {
   position: absolute; display: flex; flex-direction: column; align-items: center; gap: 2px; transform: translate(-50%, -50%);
   transition: left 1.1s cubic-bezier(0.45, 0, 0.25, 1), top 1.1s cubic-bezier(0.45, 0, 0.25, 1), opacity 0.4s;
-  animation: pp-in 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both; animation-delay: calc(var(--i) * 50ms + 0.15s);
+  animation: pp-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i) * 50ms + 0.15s);
 }
 .pp-name { font-size: 0.64rem; line-height: 1; color: var(--bone); background: rgba(23, 20, 18, 0.62); padding: 2px 5px; border-radius: 99px; white-space: nowrap; }
 .pp-gk .mascot { border-radius: 50%; box-shadow: 0 0 0 2px var(--ochre); }
@@ -1554,9 +1554,8 @@ a.chip { text-decoration: none; }
 .pulse h2 { font-size: var(--step-3); }
 .pulse-facts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 0.7rem; }
 .pulse-fact { display: grid; gap: 0.1rem; padding: 0.85rem 1rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line-soft); position: relative; overflow: hidden; }
-.pulse-fact::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--champagne); }
-.pulse-fact.is-up::before { background: var(--forest-ui); }
-.pulse-fact.is-down::before { background: var(--brick); }
+.pulse-fact.is-up { background: color-mix(in oklab, var(--forest-ui) 9%, var(--surface)); border-color: color-mix(in oklab, var(--forest-ui) 30%, var(--line-soft)); }
+.pulse-fact.is-down { background: color-mix(in oklab, var(--brick) 9%, var(--surface)); border-color: color-mix(in oklab, var(--brick) 30%, var(--line-soft)); }
 .pulse-fact-v { font-family: var(--display); font-size: 2rem; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
 .pulse-fact.is-up .pulse-fact-v { color: var(--forest-ui); }
 .pulse-fact.is-down .pulse-fact-v { color: var(--brick); }
@@ -1633,7 +1632,7 @@ a.chip { text-decoration: none; }
 }
 
 /* Squad news: who to take out, who's back, trips coming up */
-.squad-news { border: 1px solid var(--line-soft); border-left: 4px solid var(--bronze); border-radius: var(--radius); background: var(--surface); padding: 0.9rem 1.1rem; display: grid; gap: 0.7rem; color: var(--text); }
+.squad-news { border: 1px solid color-mix(in oklab, var(--bronze) 45%, var(--line-soft)); border-radius: var(--radius); background: color-mix(in oklab, var(--bronze) 7%, var(--surface)); padding: 0.9rem 1.1rem; display: grid; gap: 0.7rem; color: var(--text); }
 .squad-news-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 0.9rem; }
 .squad-news-head h2 { font-size: var(--step-1); margin: 0; }
 .squad-news-head .text-link { margin-left: auto; }
