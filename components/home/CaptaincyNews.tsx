@@ -13,7 +13,7 @@ const teamWord = (n: number) => (n === 1 ? "team" : "teams");
 const POLL_MS = 20_000;
 
 /**
- * FPL Draft-style "breaking news" strip, live for the open gameweek: the
+ * "This week in Pick 7" strip, live for the open gameweek: the
  * most-selected player, how many sevens have them and how many give them the
  * armband, plus the gameweek's most-captained player. Refreshes every 20 s
  * while visible and on focus, so a saved change shows without a reload.
@@ -64,8 +64,8 @@ export function CaptaincyNews({ news: initial, sides = {} }: { news: News; sides
     <section className="news theme-night" aria-labelledby="news-headline">
       <div className="wrap news-inner">
         <div className="news-flag">
-          <span className="news-pill"><span className="news-dot" aria-hidden="true" />Breaking</span>
-          <span className="news-desk">RSFC Draft News · {gwLabel} · live</span>
+          <span className="news-pill"><span className="news-dot" aria-hidden="true" />This week in Pick 7</span>
+          <span className="news-desk">{gwLabel} · updates as sevens are saved</span>
         </div>
 
         <div className="news-story">
