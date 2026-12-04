@@ -1078,7 +1078,7 @@ html.loader-on, html.loader-on body { overflow: hidden; }
   position: fixed; inset: 0; z-index: 1000; overflow: hidden; display: grid; place-items: center;
   background: radial-gradient(110% 85% at 50% 42%, #1f221f 0%, #121412 62%, #0b0c0b 100%);
   color: var(--offwhite);
-  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease), visibility 0s 0.6s;
+  transition: opacity 0.35s var(--ease), transform 0.35s var(--ease), visibility 0s 0.35s;
 }
 .club-loader.is-leaving { opacity: 0; transform: scale(1.04); visibility: hidden; pointer-events: none; }
 /* Warm light behind the crest, beating with it. */
@@ -1421,7 +1421,34 @@ body:has(.orbit) .topbar.menu-open { background: #16140f; }
    ===================================================================== */
 a.chip { text-decoration: none; }
 .chip[aria-current="true"] { background: var(--espresso); color: var(--bone); border-color: var(--espresso); font-weight: 500; }
-.squad-controls { gap: 0.5rem; }
+/* Position chips + name search: stays in reach while scrolling the cards. */
+.squad-controls {
+  position: sticky; top: 0.5rem; z-index: 20;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem;
+  padding: 0.55rem; margin-inline: -0.55rem; border-radius: calc(var(--radius) + 6px);
+  background: rgba(245, 240, 230, 0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+.squad-chips { gap: 0.5rem; }
+.squad-search { display: flex; align-items: center; gap: 0.7rem; margin-left: auto; }
+.squad-search input { width: 15rem; min-height: 40px; border-radius: 999px; padding: 0.4rem 1rem; font: inherit; font-size: 0.9rem; color: var(--text);
+  background: var(--surface); border: 1px solid var(--line); }
+.squad-search input:focus-visible { border-color: var(--bronze); outline: 2px solid var(--focus); outline-offset: 1px; }
+.squad-search-count { font-size: 0.82rem; color: var(--muted); white-space: nowrap; }
+.squad-search-count:empty { display: none; }
+[data-squad-group][hidden], .fut-cell[hidden] { display: none; }
+.squad-week { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1.1rem; margin: 0.2rem 0 0; font-size: 0.92rem; color: var(--text-2); }
+.squad-week b { font-weight: 700; color: var(--text); }
+.squad-week a { color: inherit; font-weight: 600; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.squad-week > a:last-child { color: var(--accent); margin-left: auto; }
+.squad-week .is-up { color: var(--forest-ui); font-weight: 700; }
+.squad-week .is-down { color: var(--brick); font-weight: 700; }
+@media (max-width: 640px) {
+  .squad-search { margin-left: 0; width: 100%; }
+  .squad-search input { width: 100%; flex: 1; }
+  .squad-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: 100%; }
+  .squad-chips .chip { flex: none; }
+  .squad-week > a:last-child { margin-left: 0; }
+}
 .squad-group { font-size: var(--step-3); display: flex; align-items: baseline; gap: 0.6rem; }
 .squad-group .muted { font-family: var(--body); font-size: var(--step-0); }
 
@@ -1435,21 +1462,17 @@ a.chip { text-decoration: none; }
   box-shadow: inset 0 1px 0 rgba(255, 253, 248, 0.25), inset 0 0 0 4px color-mix(in oklab, var(--fut-key) 22%, transparent);
   scroll-margin-top: 6rem; transition: transform 0.35s var(--ease);
 }
-.fut:hover { transform: translateY(-3px); }
 .fut-def { --fut-key: #7fa68f; }
 .fut-cm { --fut-key: var(--champagne); }
 .fut-cam { --fut-key: #b49ac0; }
 .fut-att { --fut-key: #cf8a78; }
 .fut:target { outline: 2px solid var(--focus); outline-offset: 3px; }
-.fut-top { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto 1fr; min-height: 70px; }
-.fut-pos { grid-column: 1; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.04em; color: var(--fut-key); }
-.fut-tag { grid-column: 1; }
-.fut-mascot { grid-column: 2; grid-row: 1 / span 3; justify-self: end; align-self: end; }
 .fut-form { display: inline-block; margin-top: 0.35rem; font-size: 0.72rem; font-weight: 700; padding: 0.05rem 0.45rem; border-radius: 999px; border: 1px solid currentColor; }
 .fut-form.is-up { color: #9fd1b2; }
 .fut-name { font-size: var(--step-2); line-height: 1.05; text-align: center; margin: 0; }
 .fut-dropin { font-family: var(--body); font-size: 0.72rem; font-weight: 500; color: var(--fut-soft); }
-.fut-tags { text-align: center; font-size: 0.8rem; font-style: italic; color: var(--fut-soft); margin: 0 auto; padding-bottom: 0.3rem; border-bottom: 1px solid color-mix(in oklab, var(--fut-key) 45%, transparent); width: 100%; max-width: none; }
+.fut-dropin::before { content: " · "; }
+.fut-tags { text-align: center; font-size: 0.8rem; font-style: italic; color: var(--fut-soft); margin: 0 auto; padding-bottom: 0.3rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 1px solid color-mix(in oklab, var(--fut-key) 45%, transparent); width: 100%; max-width: none; }
 .web { display: block; margin: 0.1rem auto 0; overflow: visible; width: 100%; max-width: 190px; height: auto; }
 .web-ring { fill: none; stroke: rgba(245, 240, 230, 0.16); stroke-width: 0.5; }
 .web-spoke { stroke: rgba(245, 240, 230, 0.12); stroke-width: 0.5; }
@@ -1495,8 +1518,9 @@ a.chip { text-decoration: none; }
    shine, pointer tilt). Everything stops with prefers-reduced-motion.
    --------------------------------------------------------------------- */
 /* --px/--py (-1…1) are set per card by HoloCard (GSAP): pointer on desktop, a slow idle turn otherwise. */
-.fut { transform: perspective(900px) rotateX(calc(var(--py, 0) * -7deg)) rotateY(calc(var(--px, 0) * 9deg)); overflow: hidden; isolation: isolate; transition: box-shadow 0.4s var(--ease); }
-.fut:hover { transform: perspective(900px) rotateX(calc(var(--py, 0) * -7deg)) rotateY(calc(var(--px, 0) * 9deg)); }
+/* Cards sit square at rest; the tilt only follows a hovering pointer (the idle sway still turns the portrait's head). */
+.fut { overflow: hidden; isolation: isolate; transition: box-shadow 0.4s var(--ease); }
+.fut[data-tilt] { transform: perspective(900px) rotateX(calc(var(--py, 0) * -7deg)) rotateY(calc(var(--px, 0) * 9deg)); }
 .fut[data-tilt] { box-shadow: 0 18px 40px -18px color-mix(in oklab, var(--fut-key) 55%, transparent), inset 0 0 0 4px color-mix(in oklab, var(--fut-key) 22%, transparent); }
 .fut-glare { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; opacity: 0; transition: opacity 0.3s; background: radial-gradient(circle at calc(50% + var(--px, 0) * 40%) calc(30% + var(--py, 0) * 35%), rgba(255, 250, 235, 0.22), transparent 45%); mix-blend-mode: soft-light; z-index: 3; }
 .fut[data-tilt] .fut-glare { opacity: 1; }
@@ -1529,9 +1553,39 @@ a.chip { text-decoration: none; }
 .pt-look { transform: translate(calc(var(--px, 0) * 1.7px * var(--s, 1)), calc(var(--py, 0) * 1.3px)); }
 .pt-light { transform: translate(calc(var(--px, 0) * 20px), calc(var(--py, 0) * 14px)); }
 .pt-rim { opacity: calc(0.35 + max(0, -1 * var(--px, 0)) * 0.55); }
-.fut-stage-pos { position: absolute; top: 0.8rem; left: 1rem; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.04em; color: var(--fut-key); z-index: 1; }
-.fut-stage .fut-tag { position: absolute; top: 2.1rem; left: 1rem; z-index: 1; }
-.fut-has-portrait .fut-name { margin-top: 0.2rem; position: relative; z-index: 1; }
+.fut-stage-mascot { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); }
+/* Rating on the card face, FUT-style: number over position, top left. */
+.fut-ovr { position: absolute; top: 0.7rem; left: 1rem; z-index: 1; display: grid; justify-items: center; line-height: 1; color: var(--fut-key); }
+.fut-ovr b { font-family: var(--display); font-size: 2.3rem; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; text-shadow: 0 2px 10px rgba(20, 14, 10, 0.55); }
+.fut-ovr span { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; margin-top: 0.2rem; }
+.fut-stage .fut-tag { position: absolute; top: 0.85rem; right: 1rem; z-index: 1; }
+.fut-stage .fut-form { margin-top: 0; background: rgba(20, 14, 10, 0.55); }
+.fut-name { margin-top: 0.2rem; position: relative; z-index: 1; }
+
+/* Phones: two small cards a row (portrait, name, rating, change). Opening "The numbers"
+   widens that card to the full row and shows its web and the details. */
+@media (max-width: 600px) {
+  .fut-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
+  .fut { padding: 0.7rem 0.75rem 0.5rem; gap: 0.3rem; border-radius: 18px 18px 26px 26px; }
+  .fut-stage { height: 150px; margin: -0.7rem -0.75rem 0; border-radius: 18px 18px 0 0; }
+  .fut-portrait { width: 124px; }
+  .fut-stage-mascot { width: 96px; height: 96px; }
+  .fut-ovr { top: 0.55rem; left: 0.7rem; }
+  .fut-ovr b { font-size: 1.75rem; }
+  .fut-ovr span { font-size: 0.66rem; }
+  .fut-stage .fut-tag { top: 0.6rem; right: 0.6rem; }
+  .fut-form-wk { display: none; }
+  .fut-name { font-size: var(--step-1); }
+  .fut-dropin { display: block; }
+  .fut-dropin::before { content: none; }
+  .fut-tags, .fut .web, .fut-best { display: none; }
+  .fut-more summary { font-size: 0.78rem; }
+  .fut-cell:has(.fut-more[open]) { grid-column: 1 / -1; }
+  .fut:has(.fut-more[open]) .fut-tags { display: block; }
+  .fut:has(.fut-more[open]) .web { display: block; }
+  .fut:has(.fut-more[open]) .fut-best { display: block; }
+  .fut:has(.fut-more[open]) .fut-stage { height: 200px; }
+}
 
 /* Portrait life: blink, breathe, hair sway. */
 .pt-eyes { animation: pt-blink 5.2s infinite; animation-delay: var(--pt-phase, 0s); }
@@ -1549,10 +1603,12 @@ a.chip { text-decoration: none; }
 }
 
 /* =====================================================================
-   Squad pulse (/squad): weekly movers, impact, partnerships, awards
+   Squad pulse (/stats): weekly movers, impact, partnerships, awards
    ===================================================================== */
 .pulse h2 { font-size: var(--step-3); }
-.pulse-facts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 0.7rem; }
+.pulse { scroll-margin-top: 6rem; }
+.pulse-facts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 0.7rem; }
+@media (max-width: 640px) { .pulse-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .pulse-fact { display: grid; gap: 0.1rem; padding: 0.85rem 1rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line-soft); position: relative; overflow: hidden; }
 .pulse-fact.is-up { background: color-mix(in oklab, var(--forest-ui) 9%, var(--surface)); border-color: color-mix(in oklab, var(--forest-ui) 30%, var(--line-soft)); }
 .pulse-fact.is-down { background: color-mix(in oklab, var(--brick) 9%, var(--surface)); border-color: color-mix(in oklab, var(--brick) 30%, var(--line-soft)); }
@@ -1563,9 +1619,8 @@ a.chip { text-decoration: none; }
 .pulse-fact-who a { color: var(--text); font-weight: 600; text-decoration: none; border-bottom: 1px solid var(--line); }
 .pulse-fact-d { font-size: 0.8rem; color: var(--muted); }
 
-.pulse-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-.pulse-wide { grid-column: 1 / -1; }
-@media (max-width: 760px) { .pulse-grid { grid-template-columns: 1fr; } }
+/* One chart per row: the arc labels and bubble names need the full width to be readable. */
+.pulse-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .pulse-fig { margin: 0; padding: 1rem 1rem 0.8rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line-soft); display: grid; gap: 0.6rem; align-content: start; }
 .pulse-fig figcaption { display: grid; gap: 0.15rem; }
 .pulse-fig figcaption b { font-family: var(--display); font-size: var(--step-1); font-weight: 600; }
@@ -1610,7 +1665,6 @@ a.chip { text-decoration: none; }
 .fut-form.is-big { box-shadow: 0 0 0 3px color-mix(in oklab, currentColor 25%, transparent); }
 .fut-big-move { box-shadow: 0 0 0 2px color-mix(in oklab, var(--fut-key) 70%, transparent), 0 14px 34px -14px color-mix(in oklab, var(--fut-key) 70%, transparent); }
 .web-ghost { fill: none; stroke: var(--fut-soft); stroke-width: 0.9; stroke-dasharray: 2 1.6; opacity: 0.85; }
-.fut-ghost-key { color: var(--fut-soft); font-size: 0.74rem; }
 .fut-rating { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin: 0.3rem 0 0.6rem; }
 .fut-rating > div { display: flex; align-items: baseline; gap: 0.45rem; }
 .fut-rating-n { font-family: var(--display); font-size: 2.1rem; line-height: 1; font-weight: 600; color: var(--fut-key); font-variant-numeric: tabular-nums; }

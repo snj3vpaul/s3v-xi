@@ -13,9 +13,9 @@ const PRINCIPLES = [
 ] as const;
 
 const BEAT = 1.25; // seconds per heartbeat (48 bpm, calm): one pulse and one light sweep each
-const DURATION = 2600; // ms from 1 to 100
-const HOLD = 900; // at 100, a last beat before the site opens
-const REDUCED = 700;
+const DURATION = 700; // ms from 1 to 100: kept short, it should never stand between someone and the page
+const HOLD = 150; // at 100, a beat before the site opens
+const REDUCED = 400;
 const MAX_STEP = 34; // a stalled frame advances the count by at most ~2 frames' worth
 
 const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
@@ -27,9 +27,11 @@ const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 
  * principles light up on the way.
  *
  * No WebGL: the crest is SVG and the motion is CSS plus one SVG
- * animateTransform, so it starts on the first frame. Plays once per session
- * (Skip to jump in). Rendered on the server so there's no flash of the page
- * underneath; an inline script in the layout hides it on repeat visits.
+ * animateTransform, so it starts on the first frame. Plays once
+ * per browser, and only when someone lands on the home page: a deep link
+ * (say, /squad from the group chat) opens straight onto that page. Skip to
+ * jump in. Rendered on the server so there's no flash of the page underneath;
+ * an inline script in the layout hides it before first paint otherwise.
  */
 export function ClubLoader() {
   const [gone, setGone] = useState(false);
@@ -42,7 +44,7 @@ export function ClubLoader() {
     if (!el) return;
     let seen = false;
     try {
-      seen = sessionStorage.getItem(LOADER_KEY) === "1";
+      seen = localStorage.getItem(LOADER_KEY) === "1" || window.location.pathname !== "/";
     } catch {}
     if (seen) {
       markLoaderDone();
@@ -61,7 +63,7 @@ export function ClubLoader() {
       if (leaving) return;
       leaving = true;
       try {
-        sessionStorage.setItem(LOADER_KEY, "1");
+        localStorage.setItem(LOADER_KEY, "1");
       } catch {}
       el.classList.add("is-leaving");
       html.classList.remove("loader-on");
@@ -70,7 +72,7 @@ export function ClubLoader() {
           setGone(true);
           // Only now may the home page start its own 3D.
           markLoaderDone();
-        }, reduce ? 250 : 650),
+        }, reduce ? 200 : 350),
       );
     };
     const paint = (count: number) => {

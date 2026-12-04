@@ -16,7 +16,7 @@ const pts = (n: number) => `${n} ${Math.abs(n) === 1 ? "pt" : "pts"}`;
 export function SquadPulse({ pulse, squad }: { pulse: Pulse; squad: readonly FormRating[] }) {
   if (!pulse.latest) {
     return (
-      <section className="pulse panel stack" aria-labelledby="pulse-h">
+      <section id="pulse" className="pulse panel stack" aria-labelledby="pulse-h">
         <h2 id="pulse-h">Squad pulse</h2>
         <p className="muted" style={{ margin: 0 }}>
           The cards start moving once the first scoresheet is in.
@@ -25,7 +25,7 @@ export function SquadPulse({ pulse, squad }: { pulse: Pulse; squad: readonly For
     );
   }
   return (
-    <section className="pulse stack-lg" aria-labelledby="pulse-h">
+    <section id="pulse" className="pulse stack-lg" aria-labelledby="pulse-h">
       <header className="stack" style={{ gap: "0.3rem" }}>
         <h2 id="pulse-h">Squad pulse</h2>
         <p className="muted" style={{ margin: 0 }}>
@@ -83,7 +83,7 @@ function Facts({ facts }: { facts: Fact[] }) {
             {f.who.map((id, i) => (
               <span key={id}>
                 {i > 0 && (f.key === "duo" ? " → " : ", ")}
-                <a href={`#${id}`}>{playerName(id)}</a>
+                <a href={`/squad#${id}`}>{playerName(id)}</a>
               </span>
             ))}
           </span>
@@ -122,7 +122,7 @@ function BalloonRace({ movers }: { movers: Mover[] }) {
           const r = 7 + Math.sqrt(Math.max(0, m.points)) * 3;
           const up = m.delta > 0;
           return (
-            <a key={m.id} href={`#${m.id}`} className={`balloon ${up ? "is-up" : "is-down"}`}>
+            <a key={m.id} href={`/squad#${m.id}`} className={`balloon ${up ? "is-up" : "is-down"}`}>
               <title>{`${m.name}: ${m.delta > 0 ? "+" : ""}${m.delta} (${m.before} → ${m.after}) · ${pts(m.points)}, ${m.goals}G ${m.assists}A${m.result ? ` · ${m.result}` : ""}`}</title>
               <path d={`M${cx} ${up ? cy + r : cy - r} Q${cx + 6} ${(cy + base) / 2} ${cx} ${base}`} className="balloon-string" />
               <circle cx={cx} cy={cy} r={r} fill={POS_FILL[m.position]} className="balloon-body" />
@@ -191,7 +191,7 @@ function ImpactBubbles({ impact }: { impact: Impact[] }) {
         const ringR = r + 2.5;
         const circ = 2 * Math.PI * ringR;
         return (
-          <a key={x.id} href={`#${x.id}`} className="bubble">
+          <a key={x.id} href={`/squad#${x.id}`} className="bubble">
             <title>{`${x.name}: ${pts(x.points)} in ${x.games} ${x.games === 1 ? "game" : "games"} · carried ${Math.round(x.carry * 100)}% of their side's points per game · ${x.goals}G ${x.assists}A`}</title>
             <circle cx={cx} cy={cy} r={r} fill={POS_FILL[x.position]} className="bubble-body" />
             <circle
@@ -263,7 +263,7 @@ function AssistArcs({ duos, squad }: { duos: Duo[]; squad: readonly FormRating[]
         {ids.map((id) => {
           const scores = duos.some((d) => d.to === id);
           return (
-            <a key={id} href={`#${id}`}>
+            <a key={id} href={`/squad#${id}`}>
               <circle cx={xOf(id)} cy={base} r={5} className={scores ? "arc-node is-scorer" : "arc-node"} stroke={POS_FILL[posOf(id)]} fill={scores ? POS_FILL[posOf(id)] : "var(--surface)"} />
               <text x={xOf(id) - 3} y={base + 14} textAnchor="start" transform={`rotate(40 ${xOf(id) - 3} ${base + 14})`} className="balloon-name">
                 {playerName(id)}
