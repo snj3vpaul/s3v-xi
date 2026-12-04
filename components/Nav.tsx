@@ -7,6 +7,7 @@ const LINKS = [
   { href: "/team", label: "My Team", hint: "Pick your seven, captain and bench" },
   { href: "/matches", label: "Matches", hint: "Fixtures, team sheets and scoresheets" },
   { href: "/table", label: "Table", hint: "Who's top of the league and of Pick 7" },
+  { href: "/dashboard", label: "Dashboard", hint: "Who's winning and who's moving, at a glance" },
   { href: "/stats", label: "Stats", hint: "Goals, assists and form, player by player" },
   { href: "/squad", label: "Squad", hint: "What every player brings, as a web" },
   { href: "/rules", label: "Rules", hint: "How every point is scored" },

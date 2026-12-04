@@ -1925,3 +1925,99 @@ a.chip { text-decoration: none; }
 .squad-sort a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 0.8rem; border-radius: 999px; font-size: 0.88rem; font-weight: 600; color: var(--text-2); }
 .squad-sort a:hover { text-decoration: none; color: var(--text); }
 .squad-sort a[aria-current="true"] { background: var(--espresso); color: var(--bone); }
+
+/* =====================================================================
+   League dashboard (/dashboard): Leaderboard layout, built with the
+   dashboard-design skill on the site's tokens. Forest = points; warm only
+   for what needs a look (own goals, "out"); bibs for the two sides.
+   ===================================================================== */
+.dash { --dash-pad: clamp(0.9rem, 2vw, 1.35rem); }
+.dash-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; }
+.dash-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.dash-seg { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.dash-seg a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 0.95rem; border-radius: 999px; font-size: 0.88rem; font-weight: 600; color: var(--text-2); }
+.dash-seg a:hover { text-decoration: none; color: var(--text); }
+.dash-seg a[aria-current="true"] { background: color-mix(in srgb, var(--forest-ui) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--forest-ui) 28%, transparent); color: var(--forest-ui); }
+.dash-fresh { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 36px; padding: 0 0.85rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 0.85rem; color: var(--text-2); }
+.dash-fresh i { width: 7px; height: 7px; border-radius: 50%; background: var(--forest-ui); }
+
+/* KPI strip: one card, tiles divided by hairlines, report-only */
+.dash-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 0; overflow: hidden; }
+.dash-kpi { display: grid; grid-template-rows: auto auto 1fr; gap: 0.2rem; padding: var(--dash-pad); border-right: 1px solid var(--line); min-width: 0; }
+.dash-kpi:last-child { border-right: 0; }
+.dash-kpi-l { font-size: 0.86rem; font-weight: 500; color: var(--text-2); }
+.dash-kpi-v { font-size: clamp(1.75rem, 1.4rem + 1vw, 2.15rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; color: var(--text); font-variant-numeric: tabular-nums; }
+.dash-kpi-sep { color: var(--muted); font-weight: 400; padding: 0 0.12em; }
+.dash-kpi-of { margin-left: 0.15em; font-size: 0.95rem; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+.dash-kpi-foot { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; min-height: 28px; }
+.dash-delta { font-size: 0.8rem; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dash-delta.is-none { opacity: 0.75; }
+.dash-wdl { display: flex; gap: 2px; width: 100%; height: 8px; margin-bottom: 6px; }
+.dash-wdl i { display: block; min-width: 0; height: 100%; border-radius: 3px; }
+.dash-wdl .is-A { background: var(--offwhite); box-shadow: inset 0 0 0 1px var(--taupe); }
+.dash-wdl .is-D { background: var(--line); }
+.dash-wdl .is-B { background: var(--brick); }
+
+/* Sparklines: grey by default, forest when lit */
+.dash-spark { flex: none; overflow: visible; }
+.dash-spark-line { fill: none; stroke: color-mix(in srgb, var(--text-2) 45%, transparent); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.dash-spark-fill { fill: color-mix(in srgb, var(--text-2) 7%, transparent); }
+.dash-spark-dot { fill: color-mix(in srgb, var(--text-2) 60%, transparent); }
+.dash-spark.is-lit .dash-spark-line { stroke: var(--forest-ui); }
+.dash-spark.is-lit .dash-spark-fill { fill: color-mix(in srgb, var(--forest-ui) 12%, transparent); }
+.dash-spark.is-lit .dash-spark-dot { fill: var(--forest-ui); }
+.dash-spark-none { display: inline-block; width: 84px; }
+
+/* Card heads */
+.dash-card-head { display: flex; align-items: baseline; gap: 0.4rem 0.8rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
+.dash-card-head h2 { font-size: var(--step-2); margin: 0; }
+.dash-card-sub { font-size: 0.82rem; color: var(--muted); }
+.dash-card-head > a { margin-left: auto; font-size: 0.88rem; font-weight: 600; }
+.dash-sub-h { font-family: var(--body); font-size: 0.82rem; font-weight: 600; color: var(--muted); letter-spacing: 0; margin: 1.1rem 0 0.2rem; }
+
+/* Leaderboard: two columns of five, one on phones */
+.dash-lb { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(5, auto); grid-auto-flow: column; column-gap: 2rem; }
+.dash-lb-row { display: grid; grid-template-columns: 2rem 32px minmax(0, 1fr) 84px 2.8rem 3.4rem; align-items: center; gap: 0.7rem; min-height: 58px; border-bottom: 1px solid var(--line); }
+.dash-rank { font-size: 0.85rem; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.dash-av { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: color-mix(in srgb, var(--text-2) 9%, transparent); font-weight: 600; font-size: 0.9rem; color: var(--text-2); }
+.dash-who { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.35rem; min-width: 0; line-height: 1.25; }
+.dash-name { font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+a.dash-name:hover { color: var(--forest-ui); }
+.dash-detail { flex-basis: 100%; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dash-val { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dash-pill { justify-self: end; min-width: 2.6rem; padding: 0.12rem 0.45rem; border-radius: 999px; text-align: center; font-size: 0.78rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-2); background: color-mix(in srgb, var(--text-2) 8%, transparent); }
+.dash-pill.is-lit { color: var(--bone); background: var(--forest-ui); }
+.dash-pill.is-out { color: var(--muted); background: transparent; box-shadow: inset 0 0 0 1px var(--line); font-weight: 500; }
+
+/* Ranked lists with a 3px share track on the row's bottom edge */
+.dash-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; align-items: start; }
+.dash-list { list-style: none; margin: 0; padding: 0; }
+.dash-list-row { position: relative; display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) 3rem 2.6rem 3rem; align-items: center; gap: 0.6rem; min-height: 44px; padding-bottom: 5px; }
+.dash-list-row.is-plain { grid-template-columns: minmax(0, 1fr) 2.6rem 3rem; }
+.dash-list-row::before, .dash-list-row::after { content: ""; position: absolute; left: 0; bottom: 2px; height: 3px; border-radius: 3px; }
+.dash-list-row::before { right: 0; background: color-mix(in srgb, var(--line) 70%, transparent); }
+.dash-list-row::after { width: var(--share, 0%); background: color-mix(in srgb, var(--forest-ui) 75%, transparent); transition: background 0.15s var(--ease); }
+.dash-list-row:hover::after { background: var(--forest-ui); }
+.dash-list-row.is-warm::after { background: var(--ochre); }
+.dash-share { text-align: right; font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dash-list .dash-pill { min-width: 2.4rem; }
+.dash-foot { margin: 0; }
+
+@media (max-width: 1000px) {
+  .dash-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dash-kpi:nth-child(3) { border-right: 0; }
+  .dash-kpi:nth-child(n + 4) { border-top: 1px solid var(--line); }
+  .dash-lb { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-flow: row; }
+  .dash-pair { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .dash-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-kpi { border-right: 1px solid var(--line); }
+  .dash-kpi:nth-child(2n) { border-right: 0; }
+  .dash-kpi:nth-child(3) { border-right: 1px solid var(--line); }
+  .dash-kpi:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  .dash-kpi:last-child { grid-column: 1 / -1; border-right: 0; }
+  .dash-lb-row { grid-template-columns: 1.6rem 28px minmax(0, 1fr) 2.6rem 3.2rem; gap: 0.55rem; }
+  .dash-lb-row .dash-spark { display: none; }
+  .dash-av { width: 28px; height: 28px; font-size: 0.8rem; }
+}
