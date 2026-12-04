@@ -196,7 +196,8 @@ export function GrainOrb({ owners, hot, onHover }: { owners: OrbOwner[]; hot: st
         const mx = e.clientX - r.left;
         const my = e.clientY - r.top;
         let best = -1;
-        let bestD = 14 * 14;
+        const reach = e.pointerType === "mouse" ? 14 : 26; // a fingertip is wider than a cursor
+        let bestD = reach * reach;
         for (let i = 0; i < n; i++) {
           if (projected[i * 3 + 2] < -0.2) continue; // only the near side
           const dx = projected[i * 3] - mx;
@@ -210,13 +211,18 @@ export function GrainOrb({ owners, hot, onHover }: { owners: OrbOwner[]; hot: st
         onHoverRef.current(best >= 0 ? owners[grains[best].owner].id : null);
       });
     };
-    const onLeave = () => onHoverRef.current(null);
+    // A tap keeps its name showing (touch fires pointerleave on lift); a mouse leaving clears it.
+    const onLeave = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") onHoverRef.current(null);
+    };
+    cv.addEventListener("pointerdown", onMove);
     cv.addEventListener("pointermove", onMove);
     cv.addEventListener("pointerleave", onLeave);
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
+      cv.removeEventListener("pointerdown", onMove);
       cv.removeEventListener("pointermove", onMove);
       cv.removeEventListener("pointerleave", onLeave);
     };

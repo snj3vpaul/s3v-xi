@@ -45,7 +45,13 @@ interface PickerProps {
   /** Live share (0..1) of current sevens that include each player this gameweek. */
   ownership: Record<string, number>;
   deadlineLabel: string | null;
+  /** Logged out: build a seven to try the game; saving stashes it and goes to sign-up. */
+  guest?: boolean;
 }
+
+/** A guest's seven, kept in the browser until they have an account to save it to. */
+const DRAFT_KEY = "rsfc-draft-seven";
+type Draft = { picks: string[]; captain: string | null; vice: string | null; bench: string | null };
 
 const starStr = (n: number) => "★".repeat(n);
 
@@ -60,6 +66,7 @@ export function TeamPicker({
   stars,
   ownership,
   deadlineLabel,
+  guest = false,
 }: PickerProps) {
   const router = useRouter();
   const [picks, setPicks] = useState<string[]>(initial);
@@ -67,6 +74,24 @@ export function TeamPicker({
   const [captain, setCaptain] = useState<string | null>(savedCaptain && initial.includes(savedCaptain) ? savedCaptain : null);
   /** Optional: takes the armband if the captain doesn't play. */
   const [vice, setVice] = useState<string | null>(savedVice && initial.includes(savedVice) && savedVice !== savedCaptain ? savedVice : null);
+  /** A new account picks up the seven they built as a guest. */
+  useEffect(() => {
+    if (guest || saved.length) return;
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw) as Draft;
+      if (!Array.isArray(d.picks) || !d.picks.length) return;
+      setPicks(d.picks);
+      setCaptain(d.captain);
+      setVice(d.vice);
+      setBench(d.bench);
+      setMsg({ ok: true, text: "Here’s the seven you built before signing up. Save it to enter." });
+    } catch {
+      /* a bad draft is just ignored */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   /** Optional: one player outside the seven who comes on for a starter who doesn't play. */
   const [bench, setBench] = useState<string | null>(savedBench && !initial.includes(savedBench) ? savedBench : null);
   /** The next tap on a squad player puts them on the bench. */
@@ -288,9 +313,11 @@ export function TeamPicker({
         ? check.errors[0]
         : !captain
           ? "Tap C to choose your captain"
-          : saved.length
-          ? "Save changes"
-          : `Lock in my ${need}`;
+          : guest
+            ? "Create an account to enter this seven"
+            : saved.length
+              ? "Save changes"
+              : `Lock in my ${need}`;
 
   // Seats: the picks in position order, then empty seats, first for positions
   // still under their minimum, then open seats for any position.
@@ -527,14 +554,24 @@ export function TeamPicker({
       <div className="row">
         <button
           className="btn btn-primary"
-          disabled={busy || !complete || !check.valid || !captain || !dirty}
+          disabled={busy || !complete || !check.valid || !captain || (!dirty && !guest)}
           onClick={async () => {
+            if (guest) {
+              try {
+                localStorage.setItem(DRAFT_KEY, JSON.stringify({ picks, captain, vice, bench } satisfies Draft));
+              } catch {
+                /* storage blocked: they pick again after signing up */
+              }
+              router.push("/join");
+              return;
+            }
             setBusy(true);
             setMsg(null);
             emitPick7({ kind: "optimistic", status: "picked" }); // the table shows you on 0 right away
             try {
               await api("/api/me/squad", "PUT", { picks, captain, viceCaptain: vice, bench });
               emitPick7({ kind: "settled", ok: true });
+              try { localStorage.removeItem(DRAFT_KEY); } catch { /* fine */ }
               setMsg({ ok: true, text: deadlineLabel ? `Saved. Locked in for ${deadlineLabel} — and every week after until you change it.` : "Saved." });
               router.refresh();
             } catch (e) {

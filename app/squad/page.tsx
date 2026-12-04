@@ -232,9 +232,10 @@ function Card({ r, week }: { r: FormRating; week: CardWeek }) {
   );
 }
 
-export default async function SquadPage({ searchParams }: { searchParams: Promise<{ pos?: string; example?: string }> }) {
+export default async function SquadPage({ searchParams }: { searchParams: Promise<{ pos?: string; example?: string; sort?: string }> }) {
   const q = await searchParams;
   const pos = POSITIONS.includes(q.pos as Position) ? (q.pos as Position) : null;
+  const byRating = q.sort === "rating";
   const exampleSeed = q.example?.replace(/[^a-z0-9]/gi, "").slice(0, 12) || null;
   const state = exampleSeed ? simulateSeason(exampleSeed, 6).state : await getState();
   const { played, standings, rules } = deriveSeason(state);
@@ -251,13 +252,19 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
     return { timeline, delta, prevFace, impact: pulse.impact.find((x) => x.id === r.id) ?? null };
   };
 
-  // Grouped by position, alphabetical inside: no pecking order.
+  // Grouped by position, alphabetical inside by default (no pecking order); rating order on request.
   const groups = POSITIONS.filter((p) => !pos || p === pos).map((p) => ({
     pos: p,
-    players: squad.filter((r) => r.position === p).toSorted((a, b) => a.name.localeCompare(b.name)),
+    players: squad
+      .filter((r) => r.position === p)
+      .toSorted((a, b) => (byRating ? b.ovr - a.ovr : 0) || a.name.localeCompare(b.name)),
   }));
-  const href = (p?: Position) => {
-    const s = new URLSearchParams({ ...(exampleSeed ? { example: exampleSeed } : {}), ...(p ? { pos: p } : {}) }).toString();
+  const href = (p: Position | null = pos, rating = byRating) => {
+    const s = new URLSearchParams({
+      ...(exampleSeed ? { example: exampleSeed } : {}),
+      ...(p ? { pos: p } : {}),
+      ...(rating ? { sort: "rating" } : {}),
+    }).toString();
     return s ? `/squad?${s}` : "/squad";
   };
 
@@ -304,7 +311,7 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
 
       <div className="squad-controls">
         <nav className="row squad-chips" aria-label="Position">
-          <Link className="chip" aria-current={!pos ? "true" : undefined} href={href()}>
+          <Link className="chip" aria-current={!pos ? "true" : undefined} href={href(null)}>
             Everyone
           </Link>
           {POSITIONS.map((p) => (
@@ -314,6 +321,11 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
           ))}
         </nav>
         <SquadSearch />
+        <nav className="squad-sort" aria-label="Sort">
+          <span>Sort</span>
+          <Link aria-current={!byRating ? "true" : undefined} href={href(pos, false)} scroll={false}>A–Z</Link>
+          <Link aria-current={byRating ? "true" : undefined} href={href(pos, true)} scroll={false}>Rating</Link>
+        </nav>
       </div>
 
       {groups.map((g) =>

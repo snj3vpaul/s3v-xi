@@ -9,7 +9,6 @@ import { ChartFrame, Swatch } from "@/components/charts/ChartFrame";
 import { ContributionMatrix, MatrixLegend } from "@/components/charts/ContributionMatrix";
 import { GoalInvolvement } from "@/components/charts/GoalInvolvement";
 import { SeasonRace } from "@/components/charts/SeasonRace";
-import { SelectorGauge } from "@/components/charts/SelectorGauge";
 import { Sparkline } from "@/components/charts/Sparkline";
 import { Empty, Kicker, Name } from "@/components/ui";
 import { SeasonLine } from "@/components/SeasonLine";
@@ -97,10 +96,20 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
 
       <SeasonLine moments={seasonMoments(state.matchDays, rules)} fixtures={exampleSeed ? 31 : Math.max(state.matchDays.length, played.length)} example={!!exampleSeed} />
 
+      <nav className="stats-nav" aria-label="Jump to a chart">
+        <a href="#pulse">This week</a>
+        <a href="#race">Race</a>
+        <a href="#involvement">Goals</a>
+        <a href="#form">Form</a>
+        <a href="#matrix">Every match</a>
+        <a href="#accuracy">Pick 7 accuracy</a>
+      </nav>
+
       <SquadPulse pulse={pulse} squad={squad} />
 
       <ChartFrame
-        title="The season race"
+        id="race"
+          title="The season race"
         units="Cumulative points after each match day · highlight up to five players"
         table={
           <table>
@@ -114,6 +123,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
 
       <div className="grid grid-2" style={{ alignItems: "start" }}>
         <ChartFrame
+          id="involvement"
           title="Goal involvement"
           units="Goals + assists per player, season to date"
           legend={
@@ -133,7 +143,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
           <GoalInvolvement rows={involvement} />
         </ChartFrame>
 
-        <ChartFrame title="Form guide" units="Points in each player's last five match days played (oldest → newest)">
+        <ChartFrame id="form" title="Form guide" units="Points in each player's last five match days played (oldest → newest)">
           <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: "0.5rem" }}>
             {active.map((r) => (
               <div key={r.playerId} className="row spread" style={{ padding: "0.35rem 0.5rem", background: "var(--bg)", borderRadius: 8 }}>
@@ -145,18 +155,19 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
         </ChartFrame>
       </div>
 
-      <ChartFrame title="Contribution matrix" units="Points earned per player per match day · rows ordered by table position" legend={<MatrixLegend />}>
+      <ChartFrame id="matrix" title="Contribution matrix" units="Points earned per player per match day · rows ordered by table position" legend={<MatrixLegend />}>
         <ContributionMatrix players={active.map((r) => ({ id: r.playerId, perMatch: r.perMatch }))} matches={played.map((m, i) => ({ id: m.id, label: labels[i] }))} />
       </ChartFrame>
 
       {(() => {
         const logged = played.filter(hasShotLog);
-        if (!logged.length) return null;
+        if (logged.length < 3) return null; /* a couple of nights is noise, not a percentage */
         const rows = seasonShots(logged).sort((a, b) => b.shots - a.shots || b.goals - a.goals || b.saves - a.saves || playerName(a.playerId).localeCompare(playerName(b.playerId)));
         const pct = (n: number, d: number) => (d ? `${Math.round((n / d) * 100)}%` : "–");
         return (
           <ChartFrame
-            title="Shooting & saves"
+            id="shooting"
+          title="Shooting & saves"
             units={`From the live shot tally · ${logged.length} match day${logged.length === 1 ? "" : "s"} counted · goals count as shots on target`}
             source="Shots, attempts on goal and saves tapped in by the scorekeeper. Names are optional, so team totals can be higher than the players' sum."
           >
@@ -188,7 +199,8 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
       })()}
 
       <ChartFrame
-        title="Selector accuracy"
+        id="accuracy"
+          title="Selector accuracy"
         units="Hit rate · share of each selector's picks who scored or assisted, all rounds"
         source="RSFC pick-7 entries scored against match-day scorecards."
         table={
@@ -199,13 +211,18 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
         }
       >
         {selectors.length ? (
-          <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: "0.6rem" }}>
+          <ol className="acc-bars">
             {[...selectors]
               .sort((a, b) => b.hitRate - a.hitRate || b.points - a.points)
               .map((s) => (
-                <SelectorGauge key={s.selectorId} name={selectorName(state, s.selectorId)} hitRate={s.hitRate} hits={s.hits} picks={s.totalPicks} points={s.points} />
+                <li key={s.selectorId}>
+                  <span className="acc-name">{selectorName(state, s.selectorId)}</span>
+                  <span className="acc-track" aria-hidden="true"><i style={{ width: `${Math.round(s.hitRate * 100)}%` }} /></span>
+                  <span className="acc-val num">{Math.round(s.hitRate * 100)}%</span>
+                  <span className="acc-sub">{s.hits} of {s.totalPicks} picks · {s.points} pts</span>
+                </li>
               ))}
-          </div>
+          </ol>
         ) : (
           <p className="muted">No pick-7 entries on played match days yet.</p>
         )}

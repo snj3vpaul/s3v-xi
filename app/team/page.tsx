@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CHIPS, CLUB, PICK7, PICKABLE, playerName, rangeSummary } from "@/config/club";
+import { CHIPS, CLUB, PICKABLE, playerName } from "@/config/club";
 import { SERIES, TEAM_NAMES } from "@/config/schedule";
 import { selectorName, upcoming } from "@/lib/league/derive";
 import { fmtDate } from "@/lib/format";
@@ -26,7 +26,6 @@ import { buildPick7Table, selectorBreakdown } from "@/lib/league/pick7Table";
 import { managerHistory } from "@/lib/league/gameweeks";
 import { GwHistory } from "@/components/GwHistory";
 import { PointsBreakdown } from "@/components/PointsBreakdown";
-import { Pick7Table } from "@/components/Pick7Table";
 import { fmtKickoff } from "@/lib/league/schedule";
 import { playedMatches, scoreSelection } from "@/lib/scoring/rules";
 import { currentUser } from "@/lib/server/session";
@@ -93,21 +92,39 @@ export default async function TeamPage() {
           Back your <em>seven.</em>
         </h1>
         <p className="lede">
-          Every Thursday at 10 pm it&apos;s {TEAM_NAMES.A} vs {TEAM_NAMES.B}. Pick {CLUB.picksPerSelector} of the {PICKABLE.length} before kick-off and
-          bank every point they score — whichever side the hat puts them on. Any seven works as long as it has{" "}
-          {rangeSummary()} (rolling subs mean everyone plays everywhere), worth at most {PICK7.starBudget}★ in total. It carries over each week; change it
-          whenever you like before the deadline.
+          Choose {CLUB.picksPerSelector} of the {PICKABLE.length}, captain one, and bank what they score on Thursday, whichever side they end up on.{" "}
+          <Link href="/rules#pick7">How it works</Link>
         </p>
       </header>
 
       {!me ? (
-        <section className="panel stack" style={{ maxWidth: 640 }}>
-          <h2>Play Pick 7</h2>
-          <p className="muted" style={{ margin: 0 }}>Create a free account (email + password) to pick your seven and get a reminder before every deadline.</p>
-          <div className="row">
-            <Link className="btn btn-primary" href="/join">Create account</Link>
-            <Link className="btn" href="/login">Log in</Link>
+        <section className="panel stack">
+          <div className="row spread" style={{ alignItems: "flex-start" }}>
+            <div>
+              <h2>Try it now</h2>
+              <p className="muted" style={{ margin: 0 }}>
+                Build a seven with no account. When you like it, create a free account and it&apos;s waiting for you.{" "}
+                Already playing? <Link href="/login">Log in</Link>
+              </p>
+            </div>
+            {next && (
+              <div style={{ textAlign: "right" }}>
+                <div className="small muted">Locks in</div>
+                <Countdown to={next.kickoffAt} />
+              </div>
+            )}
           </div>
+          <TeamPicker
+            guest
+            initial={[]}
+            saved={[]}
+            savedCaptain={null}
+            unavailable={unavailable}
+            nextLabel={nextLabel}
+            stars={stars}
+            ownership={ownership}
+            deadlineLabel={deadlineLabel}
+          />
         </section>
       ) : (
         <>
@@ -239,11 +256,14 @@ export default async function TeamPage() {
             <section className="panel stack">
               <h3>My season</h3>
               {myRow ? (
+                <>
                 <div className="grid grid-3" style={{ gap: "0.5rem" }}>
                   <div className="stat-tile"><div className="v num">{myRow.rank}{myRow.sharedRank ? "=" : ""}</div><div className="l">of {rankedCount} selectors</div></div>
                   <div className="stat-tile"><div className="v num">{myRow.points}</div><div className="l">points</div></div>
                   <div className="stat-tile"><div className="v num">{myRow.totalPicks ? Math.round((myRow.hits / myRow.totalPicks) * 100) : 0}%</div><div className="l">hit rate</div></div>
                 </div>
+                <p className="small" style={{ margin: 0 }}><Link href="/table#pick7">See the full Pick 7 table →</Link></p>
+                </>
               ) : (
                 <p className="muted" style={{ margin: 0 }}>Pick your seven to join the table on 0 points.</p>
               )}
@@ -261,13 +281,6 @@ export default async function TeamPage() {
         </>
       )}
 
-      <section className="panel stack" id="pick7-table">
-        <div className="panel-head">
-          <h2>Pick 7 table</h2>
-          <Link href="/table#pick7">Full table</Link>
-        </div>
-        <Pick7Table initial={pick7} meId={me?.id ?? null} />
-      </section>
 
       {lockedNow && lockedSels.length > 0 && (
         <section className="panel stack">

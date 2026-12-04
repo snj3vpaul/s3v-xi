@@ -75,13 +75,19 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <MotionRoot />
         <Analytics />
         <footer className="site">
-          <div className="wrap row spread">
-            <span>
-              {CLUB.leagueName} · free to play, for the club, by the club. Points are bragging rights only.
-            </span>
-            <span>
-              Every figure comes from match-day scorecards entered by RSFC admins. <Link href="/admin">Admin</Link>
-            </span>
+          <div className="wrap footer-grid">
+            <p>
+              <b>{CLUB.leagueName}</b>
+              <br />
+              Free to play, for the club, by the club. Points are bragging rights only. Every figure comes from the match-day
+              scorecards RSFC admins enter.
+            </p>
+            <nav aria-label="Footer">
+              <Link href="/rules">Rules</Link>
+              <Link href="/matches">Matches</Link>
+              <Link href="/stats">Stats</Link>
+              <Link href="/admin" className="footer-admin">Admin sign-in</Link>
+            </nav>
           </div>
         </footer>
       </body>

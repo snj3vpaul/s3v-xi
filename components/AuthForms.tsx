@@ -29,8 +29,15 @@ export function SignupForm({ players, codeRequired }: { players: { id: string; n
         }
       }}
     >
+      {codeRequired && (
+        <div className="field">
+          <label htmlFor="su-code">Club code</label>
+          <input id="su-code" type="text" autoComplete="off" value={f.code} onChange={set("code")} required aria-describedby="su-code-hint" />
+          <span id="su-code-hint" className="field-hint">It’s pinned in the RSFC group chat.</span>
+        </div>
+      )}
       <div className="field">
-        <label htmlFor="su-player">I am… (optional — links your account to your player)</label>
+        <label htmlFor="su-player">Which player are you?</label>
         <select
           id="su-player"
           value={f.playerId}
@@ -39,11 +46,12 @@ export function SignupForm({ players, codeRequired }: { players: { id: string; n
             setF({ ...f, playerId: e.target.value, name: f.name || p?.name || "" });
           }}
         >
-          <option value="">Not an RSFC player / prefer not to say</option>
+          <option value="">I don’t play / prefer not to say</option>
           {players.map((p) => (
             <option key={p.id} value={p.id}>{p.name}{p.dropin ? " (drop-in)" : ""}</option>
           ))}
         </select>
+        <span className="field-hint">Optional. Links your account to your player card.</span>
       </div>
       <div className="field">
         <label htmlFor="su-name">Display name</label>
@@ -54,19 +62,34 @@ export function SignupForm({ players, codeRequired }: { players: { id: string; n
         <input id="su-email" type="email" autoComplete="email" inputMode="email" value={f.email} onChange={set("email")} required />
       </div>
       <div className="field">
-        <label htmlFor="su-pass">Password (8+ characters)</label>
-        <input id="su-pass" type="password" autoComplete="new-password" minLength={8} value={f.password} onChange={set("password")} required />
+        <label htmlFor="su-pass">Password</label>
+        <PasswordInput id="su-pass" autoComplete="new-password" minLength={8} value={f.password} onChange={set("password")} describedBy="su-pass-hint" />
+        <span id="su-pass-hint" className="field-hint">At least 8 characters.</span>
       </div>
-      {codeRequired && (
-        <div className="field">
-          <label htmlFor="su-code">Club code (from the RSFC group chat)</label>
-          <input id="su-code" type="text" autoComplete="off" value={f.code} onChange={set("code")} required />
-        </div>
-      )}
       <button className="btn btn-primary" disabled={busy}>{busy ? "Creating…" : "Create account"}</button>
       {err && <div className="alert alert-error">{err}</div>}
       <p className="small muted">Already have one? <Link href="/login">Log in</Link></p>
     </form>
+  );
+}
+
+/** Password field with a show/hide toggle, so a phone user can check what they typed. */
+function PasswordInput({ id, autoComplete, value, onChange, minLength, describedBy }: {
+  id: string;
+  autoComplete: string;
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  minLength?: number;
+  describedBy?: string;
+}) {
+  const [shown, setShown] = useState(false);
+  return (
+    <div className="pw-field">
+      <input id={id} type={shown ? "text" : "password"} autoComplete={autoComplete} minLength={minLength} value={value} onChange={onChange} required aria-describedby={describedBy} />
+      <button type="button" className="pw-toggle" aria-controls={id} aria-pressed={shown} onClick={() => setShown(!shown)}>
+        {shown ? "Hide" : "Show"}
+      </button>
+    </div>
   );
 }
 
@@ -101,13 +124,18 @@ export function LoginForm() {
       </div>
       <div className="field">
         <label htmlFor="li-pass">Password</label>
-        <input id="li-pass" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        <PasswordInput id="li-pass" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
       </div>
       <button className="btn btn-primary" disabled={busy}>{busy ? "Logging in…" : "Log in"}</button>
       {err && <div className="alert alert-error">{err}</div>}
-      <p className="small muted">
-        New here? <Link href="/join">Create an account</Link>. Forgot your password? Ask an RSFC admin for a reset.
-      </p>
+      <p className="small muted">New here? <Link href="/join">Create an account</Link></p>
+      <details className="small muted">
+        <summary>Forgot your password?</summary>
+        <p style={{ margin: "0.4rem 0 0" }}>
+          Message an admin in the RSFC group chat with the email you signed up with. They set a temporary password from the admin page;
+          log in with it, then change it under your account.
+        </p>
+      </details>
     </form>
   );
 }

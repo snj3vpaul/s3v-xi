@@ -93,7 +93,7 @@ export function StandingsBoard({ rows, played, through }: { rows: BoardRow[]; pl
             The <em>table.</em>
           </h1>
           <p className="lede">
-            Every point scored this season is one grain in the orb. Point at a name, or at the orb, to see whose they are.
+            Every point scored this season is one grain in the orb. Point at or tap a name, or the orb, to see whose they are.
           </p>
           {podium.length > 0 && (
             <ol className="podium">
