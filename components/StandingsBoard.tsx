@@ -1,4 +1,5 @@
 "use client";
+import { DropInBadge } from "@/components/ui";
 import Link from "next/link";
 import { Fragment, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { BoardRow } from "@/lib/league/tableView";
@@ -182,7 +183,7 @@ export function StandingsBoard({ rows, played, through }: { rows: BoardRow[]; pl
                         >
                           <Mascot id={r.id} variant="head" size={28} />
                           <span>{r.name}</span>
-                          {r.dropin && <span className="badge badge-dropin" title="Drop-in">D</span>}
+                          {r.dropin && <DropInBadge />}
                         </button>
                       </td>
                       <td className="r hide-sm num">{r.played}</td>
@@ -234,6 +235,7 @@ export function StandingsBoard({ rows, played, through }: { rows: BoardRow[]; pl
             </tbody>
           </table>
         </div>
+        <p className="table-key">P played · G goals · A assists · MOTM Man of the Match · Form: points in the last five games played · the bar under Pts is their share of the leader’s total · D drop-in</p>
         {idle.length > 0 && (
           <div className="board-idle">
             <button type="button" className="btn btn-sm" aria-expanded={showBench} onClick={() => setShowBench(!showBench)}>

@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { isDropIn, playerName } from "@/config/club";
 
+/** The one drop-in marker used everywhere: a small "D" pip, read out as "drop-in". */
 export function DropInBadge() {
   return (
-    <span className="badge badge-dropin" title="Drop-in player">
-      Drop-in
+    <span className="dropin-pip" title="Drop-in player">
+      <span aria-hidden="true">D</span>
+      <span className="sr-only">drop-in</span>
     </span>
   );
 }

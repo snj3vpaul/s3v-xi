@@ -1,4 +1,5 @@
 "use client";
+import { DropInBadge } from "@/components/ui";
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 export interface InvolvementRow {
@@ -14,7 +15,7 @@ function Tip({ active, payload }: { active?: boolean; payload?: { payload: Invol
   const r = payload[0].payload;
   return (
     <div className="tooltip">
-      <b>{r.name}</b> {r.dropin && <span className="badge badge-dropin">Drop-in</span>}
+      <b>{r.name}</b> {r.dropin && <DropInBadge />}
       <div>{r.goals} goal{r.goals === 1 ? "" : "s"} · {r.assists} assist{r.assists === 1 ? "" : "s"}</div>
       <div className="muted">{r.goals + r.assists} goal involvements</div>
     </div>

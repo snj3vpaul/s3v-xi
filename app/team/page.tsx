@@ -36,9 +36,9 @@ import { Countdown, TeamPicker } from "@/components/TeamPicker";
 import { ChipsPanel } from "@/components/ChipsPanel";
 import { AvailabilityToggle } from "@/components/AvailabilityToggle";
 
-/** "Vikram (C), Archit (VC), … · bench Harry · Triple Captain" */
+/** "Vikram (captain), Archit (vice-captain), … · bench Harry · Triple Captain" */
 function sevenLine(s: Pick<Selection, "picks" | "captain" | "viceCaptain" | "bench" | "chip">): string {
-  const names = s.picks.map((id) => (id === s.captain ? `${playerName(id)} (C)` : id === s.viceCaptain ? `${playerName(id)} (VC)` : playerName(id))).join(", ");
+  const names = s.picks.map((id) => (id === s.captain ? `${playerName(id)} (captain)` : id === s.viceCaptain ? `${playerName(id)} (vice-captain)` : playerName(id))).join(", ");
   return [names, s.bench ? `bench ${playerName(s.bench)}` : null, s.chip ? CHIPS[s.chip].label : null].filter(Boolean).join(" · ");
 }
 import { Kicker, Points } from "@/components/ui";
@@ -312,8 +312,8 @@ export default async function TeamPage() {
                             {i > 0 && ", "}
                             {p.role === "bench" ? "bench " : ""}
                             {playerName(p.playerId)}
-                            {p.captain ? (p.multiplier === 3 ? " (TC)" : " (C)") : ""}{" "}
-                            {!p.played ? "(DNP)" : p.counted ? <Points v={p.points} /> : "(unused)"}
+                            {p.captain ? (p.multiplier === 3 ? " (captain ×3)" : " (captain)") : ""}{" "}
+                            {!p.played ? "(didn’t play)" : p.counted ? <Points v={p.points} /> : "(bench, not used)"}
                           </span>
                         ))}
                         {r.chip ? ` · ${CHIPS[r.chip].label}` : ""}

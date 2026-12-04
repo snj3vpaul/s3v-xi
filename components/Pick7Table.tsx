@@ -118,7 +118,7 @@ export function Pick7Table({ initial, meId }: { initial: Pick7Row[]; meId: strin
             <tr>
               <th>#</th><th>Selector</th><th className="hide-sm">Status</th>
               {gwN !== null && <th title={`Changes made for gameweek ${gwN}`}>GW{gwN}</th>}
-              <th className="r hide-sm">Rounds</th><th className="r hide-sm">Hits</th><th className="r">Pts</th>
+              <th className="r hide-sm" title="Match days their seven has played">Rounds</th><th className="r hide-sm" title="Picks who scored or assisted, out of all their picks">Hits</th><th className="r">Pts</th>
             </tr>
           </thead>
           <tbody>
@@ -199,6 +199,9 @@ export function Pick7Table({ initial, meId }: { initial: Pick7Row[]; meId: strin
           </tbody>
         </table>
       </div>
+      <p className="table-key hide-sm">
+        Rounds: match days their seven has played · Hits: picks who scored or assisted, out of all their picks{gwN !== null && ` · GW${gwN}: whether they've changed their seven this week`}
+      </p>
       <p className="small muted" style={{ margin: 0 }} aria-live="off">
         <span className="p7-live-dot" aria-hidden="true" /> Live · updated <Ago at={updatedAt} />. Everyone starts on 0 the moment they pick; points
         arrive when a match they picked for is played. Tap a name for their team history and exactly where their points came from.{gwN !== null && ` GW${gwN} shows whether each selector has changed their team for this week; which players they swapped stays hidden until the week locks.`}

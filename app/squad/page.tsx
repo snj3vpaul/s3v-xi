@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type React from "react";
 import Link from "next/link";
 import { POSITIONS, POSITION_LABEL, isDropIn, type Position } from "@/config/club";
-import { Kicker } from "@/components/ui";
+import { DropInBadge, Kicker } from "@/components/ui";
 import { Mascot } from "@/components/Mascot";
 import { AnimePortrait } from "@/components/AnimePortrait";
 import { HoloCard } from "@/components/HoloCard";
@@ -155,7 +155,7 @@ function Card({ r, week }: { r: FormRating; week: CardWeek }) {
       </header>
       <h2 className="fut-name">
         {r.name}
-        {isDropIn(r.id) && <span className="fut-dropin">drop-in</span>}
+        {isDropIn(r.id) && <> <DropInBadge /></>}
       </h2>
       <p className="fut-tags">{tags.join(" · ")}</p>
       <Web face={r.face} ghost={week.prevFace} />
