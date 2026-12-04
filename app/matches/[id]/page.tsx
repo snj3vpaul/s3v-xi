@@ -31,6 +31,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   const deadline = correctionDeadline(m, state.settings);
   const v2 = rulesVersionOf(m) >= 2;
   const v3 = rulesVersionOf(m) >= 3;
+  const showDef = v3 && ranked.some((l) => l.defence);
 
   return (
     <main className="wrap stack-lg">
@@ -94,23 +95,23 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
               <table>
                 <thead>
                   <tr>
-                    <th>Player</th><th className="r">G</th><th className="r">A</th><th className="r">OG</th>
+                    <th>Player</th><th className="r">Pts</th><th className="r">G</th><th className="r">A</th><th className="r">OG</th>
                     {v2 && (
                       <>
                         <th className="r" title="Winning team (+3)">Win</th>
                         <th className="r" title="Man of the Match (+4)">MOTM</th>
                         <th className="r" title="Fair play (+1)">FP</th>
                         <th className="r" title="Missed rotation (−2)">Rot</th>
-                        {v3 && <th className="r" title="Defensive bonus: defenders and CMs, by goals their side conceded">Def</th>}
+                        {showDef && <th className="r" title="Defensive bonus: defenders and CMs, by goals their side conceded">Def</th>}
                       </>
                     )}
-                    <th className="r">Pts</th>
                   </tr>
                 </thead>
                 <tbody>
                   {ranked.map((l) => (
                     <tr key={l.playerId}>
                       <td><Name id={l.playerId} /></td>
+                      <td className="r pts"><Points v={l.points} /></td>
                       <td className="r">{l.goals}</td>
                       <td className="r">{l.assists + (rules.secondAssistEnabled ? l.secondAssists : 0)}</td>
                       <td className="r">{l.ownGoals}</td>
@@ -120,15 +121,17 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
                           <td className="r">{l.motm ? "★" : ""}</td>
                           <td className="r">{l.fairPlay ? "✓" : "–"}</td>
                           <td className="r">{l.rotationMissed ? <span className="neg">−2</span> : "✓"}</td>
-                          {v3 && <td className="r">{l.defence ? `+${l.defence}` : ""}</td>}
+                          {showDef && <td className="r">{l.defence ? `+${l.defence}` : ""}</td>}
                         </>
                       )}
-                      <td className="r pts"><Points v={l.points} /></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+            <p className="table-key">
+              G goals · A assists · OG own goals{v2 && <> · Win +3 each · MOTM Man of the Match +4 · FP fair play +1 · Rot skipped a GK or sub turn −2{showDef && <> · Def defensive bonus</>}</>}
+            </p>
           </section>
         </div>
       )}

@@ -10,7 +10,7 @@ import { storageMode } from "@/lib/server/store";
 import { currentUser } from "@/lib/server/session";
 import { DeadlineBanner } from "@/components/DeadlineBanner";
 import { Announcement } from "@/components/Announcement";
-import { ANNOUNCEMENT } from "@/config/announcement";
+import { ANNOUNCEMENT, announceKey } from "@/config/announcement";
 import { SERIES } from "@/config/schedule";
 import { fmtKickoff, zonedToUtc } from "@/lib/league/schedule";
 import { currentCaptain, currentSquad, nextDeadlineMatch } from "@/lib/league/ledger";
@@ -45,7 +45,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* The loader plays once per browser, on the home page only: otherwise hide it before first paint. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(location.pathname!=="/"||localStorage.getItem(${JSON.stringify(LOADER_KEY)})==="1")document.documentElement.classList.add("no-loader")}catch(e){}`,
+            __html: `try{if(location.pathname!=="/"||localStorage.getItem(${JSON.stringify(LOADER_KEY)})==="1")document.documentElement.classList.add("no-loader");if(localStorage.getItem(${JSON.stringify(announceKey(ANNOUNCEMENT.id))}))document.documentElement.dataset.announce="off"}catch(e){}`,
           }}
         />
         <noscript><style>{`.club-loader{display:none!important}`}</style></noscript>
@@ -61,7 +61,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </div>
         )}
         <Nav userName={user?.name ?? null} deadline={deadline} status={status} />
-        {Date.now() < zonedToUtc(ANNOUNCEMENT.until, "23:59", SERIES.timeZone).getTime() && (
+        {user && Date.now() < zonedToUtc(ANNOUNCEMENT.until, "23:59", SERIES.timeZone).getTime() && (
           <Announcement
             id={ANNOUNCEMENT.id}
             title={ANNOUNCEMENT.title}
