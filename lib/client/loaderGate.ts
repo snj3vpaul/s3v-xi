@@ -19,7 +19,7 @@ export function loaderShowing(): boolean {
   const w = window as W;
   if (w.__rsfcLoaderDone) return false;
   if (document.documentElement.classList.contains("no-loader")) return false;
-  try { if (localStorage.getItem(LOADER_KEY) === "1") return false; } catch {}
+  try { if (sessionStorage.getItem(LOADER_KEY) === "1") return false; } catch {}
   return !!document.querySelector(".club-loader");
 }
 
