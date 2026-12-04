@@ -1,4 +1,5 @@
 "use client";
+import { DropInBadge } from "@/components/ui";
 
 import type { OutFlag } from "@/lib/league/ledger";
 import { REASON_ICON, REASON_LABEL, untilText } from "@/lib/league/absenceText";import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -485,10 +486,7 @@ export function TeamPicker({
                         </span>
                       )}
                       {p.kind === "dropin" && (
-                        <span className="badge badge-dropin" style={{ color: on ? "inherit" : undefined }}>
-                          <span aria-hidden="true">D</span>
-                          <span className="sr-only">drop-in</span>
-                        </span>
+                        <DropInBadge />
                       )}
                     </button>
                   );

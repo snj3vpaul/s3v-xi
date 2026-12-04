@@ -166,7 +166,7 @@ export default async function RulesPage() {
               {rows.map(([k, pts, v]) => (
                 <tr key={k}>
                   <td style={{ fontWeight: 600, width: "28%" }}>{k}</td>
-                  <td className="num" style={{ width: "4rem" }}>{pts}</td>
+                  <td className="num" style={{ width: "4.5rem", whiteSpace: "nowrap" }}>{pts}</td>
                   <td className="muted">{v}</td>
                 </tr>
               ))}

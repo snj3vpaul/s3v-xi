@@ -1,4 +1,5 @@
 "use client";
+import { DropInBadge } from "@/components/ui";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { POSITIONS, POSITION_LABEL, ROSTER, type Player } from "@/config/club";
@@ -100,7 +101,7 @@ export function TeamSheetEditor({
               <div key={p.id} className="sheet-row">
                 <span className="sheet-name">
                   {p.name}
-                  {p.kind === "dropin" && <span className="badge badge-dropin" style={{ marginLeft: "0.35rem" }}>D</span>}
+                  {p.kind === "dropin" && <> <DropInBadge /></>}
                 </span>
                 <span className="seg" role="radiogroup" aria-label={`${p.name}'s team`}>
                   {(["A", "B"] as Side[]).map((t) => (

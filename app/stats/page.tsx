@@ -120,7 +120,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
             <>
               <span><Swatch color="var(--s1)" /> Goals</span>
               <span><Swatch color="var(--s2)" /> Assists</span>
-              <span><Swatch color="var(--text-2)" hatch /> Hatched · <span style={{ color: "var(--ochre)" }}>D</span> = drop-in</span>
+              <span><Swatch color="var(--text-2)" hatch /> Hatched = drop-in</span>
             </>
           }
           table={

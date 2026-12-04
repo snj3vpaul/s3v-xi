@@ -15,6 +15,9 @@ import { buildBoard } from "@/lib/league/tableView";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Table" };
 
+/** "A", "A & B", "A, B & C". */
+const joinNames = (xs: string[]) => (xs.length < 3 ? xs.join(" & ") : `${xs.slice(0, -1).join(", ")} & ${xs.at(-1)}`);
+
 export default async function TablePage() {
   const [state, me] = await Promise.all([getState(), currentUser()]);
   const { rules, played, standings, selectors, awards } = deriveSeason(state);
@@ -44,9 +47,9 @@ export default async function TablePage() {
           <section className="grid grid-3">
             {awards.map((a) => (
               <div key={a.key} className="panel stat-tile">
-                <div className="l" style={{ marginTop: 0, color: "var(--ochre)" }}>{a.title}</div>
+                <div className="l stat-award">{a.title}</div>
                 <div className="v" style={{ fontSize: "1.7rem", marginTop: "0.35rem" }}>
-                  {a.winners.length ? a.winners.map((w) => (a.key === "oracle" ? selectorName(state, w) : playerName(w))).join(" & ") : "—"}
+                  {a.winners.length ? joinNames(a.winners.map((w) => (a.key === "oracle" ? selectorName(state, w) : playerName(w)))) : "—"}
                 </div>
                 <div className="l">{a.winners.length ? `${a.value} ${a.unit}` : "Nobody qualifies yet"}</div>
               </div>
