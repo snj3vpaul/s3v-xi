@@ -15,6 +15,9 @@ import { Empty, Kicker, Name } from "@/components/ui";
 import { SeasonLine } from "@/components/SeasonLine";
 import { seasonMoments } from "@/lib/league/moments";
 import { hasShotLog, seasonShots } from "@/lib/league/shotStats";
+import { SquadPulse } from "@/components/squad/SquadPulse";
+import { squadPulse } from "@/lib/league/squadPulse";
+import { formMoves, squadWithForm } from "@/lib/league/ratingForm";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Season charts" };
@@ -48,6 +51,8 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
     );
 
   const labels = played.map((m) => shortDate(m.date));
+  const squad = squadWithForm(formMoves(played, standings));
+  const pulse = squadPulse(played, state.matchDays, rules, squad);
   const active = standings.filter((r) => r.played > 0);
   const rosterOrder = new Map(ROSTER.map((p, i) => [p.id, i]));
   const race = active
@@ -91,6 +96,8 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
       )}
 
       <SeasonLine moments={seasonMoments(state.matchDays, rules)} fixtures={exampleSeed ? 31 : Math.max(state.matchDays.length, played.length)} example={!!exampleSeed} />
+
+      <SquadPulse pulse={pulse} squad={squad} />
 
       <ChartFrame
         title="The season race"

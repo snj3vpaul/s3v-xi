@@ -9,7 +9,7 @@ import { HoloCard } from "@/components/HoloCard";
 import { portraitFor } from "@/config/portraits";
 import { FACE_LABEL, FACE_STATS, RATINGS_SEED, SKILLS, rate, type FaceStat } from "@/lib/league/ratings";
 import { squadPulse, type Impact, type RatingPoint } from "@/lib/league/squadPulse";
-import { SquadPulse } from "@/components/squad/SquadPulse";
+import { SquadSearch } from "@/components/squad/SquadSearch";
 import { GOAL_STYLE_LABEL } from "@/lib/scoring/rules";
 import type { GoalStyle } from "@/lib/league/types";
 import { getPlayer } from "@/config/club";
@@ -22,10 +22,10 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "The squad" };
 
 /**
- * The squad page is deliberately not a ranking: no overall number, no tiers, no
- * best-to-worst order, and form only shows when it's good news. Each player's
- * shape (the spider web) is the headline; the numbers sit one tap away.
- * OVR, scouting order and form still exist underneath (lib/league/ratings*.ts).
+ * The squad page is for finding a player and seeing where they stand: the card
+ * rating sits on the card face next to this week's change, and the web shows
+ * the shape behind it. Still no tiers and no best-to-worst order: groups are by
+ * position, alphabetical inside. The week's charts live on /stats (#pulse).
  */
 
 /**
@@ -113,7 +113,7 @@ function Card({ r, week }: { r: FormRating; week: CardWeek }) {
     d !== 0 ? (
       <span className="fut-tag">
         <span className={`fut-form ${d > 0 ? "is-up" : "is-down"}${Math.abs(d) >= 2 ? " is-big" : ""}`} title="Card rating change from the latest match">
-          {d > 0 ? `▲${d}` : `▼${-d}`} this week
+          {d > 0 ? `▲${d}` : `▼${-d}`}<span className="fut-form-wk"> this week</span>
         </span>
       </span>
     ) : (
@@ -130,37 +130,36 @@ function Card({ r, week }: { r: FormRating; week: CardWeek }) {
       className={`fut fut-${r.position.toLowerCase()}${look ? " fut-has-portrait" : ""}${Math.abs(d) >= 2 ? " fut-big-move" : ""}`}
       style={{ "--pt-phase": `${phase}s` } as React.CSSProperties}
       idle={!!look}
+      label={`${r.name}, ${POSITION_LABEL[r.position].one}, card rating ${r.ovr}`}
       phase={phase}
     >
-      {look ? (
-        <header className="fut-stage">
-          <span className="fut-rays" aria-hidden="true" />
+      <header className="fut-stage">
+        <span className="fut-rays" aria-hidden="true" />
+        {look && (
           <span className="fut-sparks" aria-hidden="true">
             {Array.from({ length: 7 }, (_, i) => (
               <i key={i} style={{ "--i": i } as React.CSSProperties} />
             ))}
           </span>
+        )}
+        {look ? (
           <AnimePortrait id={r.id} look={look} phase={phase} className="fut-portrait" />
-          <span className="fut-stage-pos">{r.position}</span>
-          {badge}
-        </header>
-      ) : (
-        <header className="fut-top">
-          <span className="fut-pos">{r.position}</span>
-          {badge}
-          <Mascot id={r.id} size={64} className="fut-mascot" />
-        </header>
-      )}
+        ) : (
+          <Mascot id={r.id} size={132} className="fut-stage-mascot" />
+        )}
+        <span className="fut-ovr">
+          <b title="Card rating">{r.ovr}</b>
+          <span>{r.position}</span>
+        </span>
+        {badge}
+      </header>
       <h2 className="fut-name">
         {r.name}
-        {isDropIn(r.id) && <span className="fut-dropin"> · drop-in</span>}
+        {isDropIn(r.id) && <span className="fut-dropin">drop-in</span>}
       </h2>
       <p className="fut-tags">{tags.join(" · ")}</p>
       <Web face={r.face} ghost={week.prevFace} />
-      <p className="fut-best">
-        Best at {strengthsText(r.face)}
-        {week.prevFace && <span className="fut-ghost-key"> · dashed = last week</span>}
-      </p>
+      <p className="fut-best">Best at {strengthsText(r.face)}</p>
       <details className="fut-more">
         <summary>The numbers</summary>
         <div className="fut-rating">
@@ -262,6 +261,16 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
     return s ? `/squad?${s}` : "/squad";
   };
 
+  const up = pulse.movers.filter((m) => m.delta > 0);
+  const down = pulse.movers.filter((m) => m.delta < 0);
+  const names = (ms: typeof up) =>
+    ms.map((m, i) => (
+      <span key={m.id}>
+        {i > 0 && ", "}
+        <a href={`#${m.id}`}>{m.name}</a>
+      </span>
+    ));
+
   return (
     <main className="wrap stack-lg">
       <header className="stack">
@@ -270,34 +279,54 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
           Every player, <em>their shape.</em>
         </h1>
         <p className="lede">
-          Each web shows what a player brings: pace, shooting, passing, dribbling, defending and physical. Cards move
-          every week once the scoresheet is in: the badge shows this week&apos;s change, and the dashed outline is last
-          week&apos;s web. Tap &ldquo;The numbers&rdquo; for the rating and its form line. None of it affects points or Pick 7.
+          The number is the card rating; the web shows what&apos;s behind it across six skills. Both move each week once
+          the scoresheet is in, and a dashed outline marks last week&apos;s web. None of it affects points or Pick 7.
         </p>
+        {pulse.latest && (
+          <p className="squad-week">
+            <b>
+              GW{pulse.latest.gw} · {pulse.latest.score}
+            </b>
+            {up.length > 0 && (
+              <span>
+                <span className="is-up">▲ Up</span> {names(up)}
+              </span>
+            )}
+            {down.length > 0 && (
+              <span>
+                <span className="is-down">▼ Down</span> {names(down)}
+              </span>
+            )}
+            <Link href="/stats#pulse">The week in charts →</Link>
+          </p>
+        )}
       </header>
 
-      <SquadPulse pulse={pulse} squad={squad} />
-
-      <nav className="row squad-controls" aria-label="Position">
-        <Link className="chip" aria-current={!pos ? "true" : undefined} href={href()}>
-          Everyone
-        </Link>
-        {POSITIONS.map((p) => (
-          <Link key={p} className="chip" aria-current={pos === p ? "true" : undefined} href={href(p)}>
-            {POSITION_LABEL[p].many}
+      <div className="squad-controls">
+        <nav className="row squad-chips" aria-label="Position">
+          <Link className="chip" aria-current={!pos ? "true" : undefined} href={href()}>
+            Everyone
           </Link>
-        ))}
-      </nav>
+          {POSITIONS.map((p) => (
+            <Link key={p} className="chip" aria-current={pos === p ? "true" : undefined} href={href(p)}>
+              {POSITION_LABEL[p].many}
+            </Link>
+          ))}
+        </nav>
+        <SquadSearch />
+      </div>
 
       {groups.map((g) =>
         g.players.length ? (
-          <section key={g.pos} className="stack" aria-labelledby={`pos-${g.pos}`}>
+          <section key={g.pos} className="stack" aria-labelledby={`pos-${g.pos}`} data-squad-group>
             <h2 id={`pos-${g.pos}`} className="squad-group">
               {POSITION_LABEL[g.pos].many} <span className="muted">{g.players.length}</span>
             </h2>
             <div className="fut-grid">
               {g.players.map((r) => (
-                <Card key={r.id} r={r} week={weekOf(r)} />
+                <div key={r.id} className="fut-cell" data-squad-name={r.name.toLowerCase()}>
+                  <Card r={r} week={weekOf(r)} />
+                </div>
               ))}
             </div>
           </section>

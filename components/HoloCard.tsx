@@ -22,6 +22,7 @@ export function HoloCard({
   style,
   idle = false,
   phase = 0,
+  label,
   children,
 }: {
   id: string;
@@ -29,6 +30,7 @@ export function HoloCard({
   style?: CSSProperties;
   idle?: boolean;
   phase?: number;
+  label?: string;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLElement>(null);
@@ -105,7 +107,7 @@ export function HoloCard({
   };
 
   return (
-    <article ref={ref} id={id} className={className} style={style} onPointerMove={move} onPointerLeave={leave}>
+    <article ref={ref} id={id} className={className} style={style} aria-label={label} onPointerMove={move} onPointerLeave={leave}>
       {children}
     </article>
   );

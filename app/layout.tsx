@@ -42,10 +42,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {/* Repeat visit this session: hide the loader before first paint. */}
+        {/* The loader plays once per browser, on the home page only: otherwise hide it before first paint. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(sessionStorage.getItem(${JSON.stringify(LOADER_KEY)})==="1")document.documentElement.classList.add("no-loader")}catch(e){}`,
+            __html: `try{if(location.pathname!=="/"||localStorage.getItem(${JSON.stringify(LOADER_KEY)})==="1")document.documentElement.classList.add("no-loader")}catch(e){}`,
           }}
         />
         <noscript><style>{`.club-loader{display:none!important}`}</style></noscript>
