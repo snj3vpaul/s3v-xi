@@ -158,9 +158,20 @@ export default async function RulesPage() {
 
       <RulesDeck cards={cards} />
 
-      <section className="panel">
+      <nav className="rules-toc" aria-label="On this page">
+        <span className="rules-toc-h">On this page</span>
+        <a href="#points">Points</a>
+        <a href="#pick7">Pick 7</a>
+        <a href="#teams">The teams</a>
+        <a href="#ties">Ties</a>
+        <a href="#corrections">Corrections</a>
+        <a href="#fixtures">Fixtures</a>
+      </nav>
+
+      <div className="rules-body stack-lg">
+      <section className="panel" id="points">
         <h2>Points</h2>
-        <div className="table-wrap" style={{ marginTop: "0.75rem" }}>
+        <div className="table-wrap rules-points" style={{ marginTop: "0.75rem" }}>
           <table>
             <tbody>
               {rows.map(([k, pts, v]) => (
@@ -186,25 +197,62 @@ export default async function RulesPage() {
         </p>
       </section>
 
-      <div className="grid grid-2" style={{ alignItems: "start" }}>
-        <section className="panel stack">
-          <h2>Ties</h2>
-          <ol style={{ margin: 0, paddingLeft: "1.2rem" }}>
-            <li>More points</li>
-            <li>More goals</li>
-            <li>More assists</li>
-            <li>Head-to-head: points earned in the match days both players played (for three or more, most head-to-head wins)</li>
-            <li>Still level → shared rank (shown as “2=”, and the next rank is skipped)</li>
-          </ol>
-          <h2 style={{ marginTop: "1.5rem" }}>Corrections</h2>
-          <p className="muted">
-            Admins can correct a scorecard for {settings.correctionWindowDays} days after it&apos;s first published. Every correction needs
-            a reason, keeps the previous version in the audit log, and recalculates the table, form, charts and pick-7 results.
-          </p>
-        </section>
+      <section className="panel stack" id="pick7">
+        <h2>Pick 7</h2>
+          <div className="rules-item">
+            <h3>Formation</h3>
+            <p>Any seven from the {PICKABLE.length} in the squad, with {rangeSummary()}. With rolling subs everyone plays everywhere, so the shape is up to you; the minimums keep at least one defender, CM and attacker in every team.{" "}
+              That gives {allFormations().length} formations, written FPL-style as defenders-CMs-CAMs-attackers, for example{" "}
+              <span className="num">{allFormations().slice(0, 3).map((f) => f.name).join(", ")}</span>. The picker only lets you build legal ones.</p>
+          </div>
+          <div className="rules-item">
+            <h3>Star budget</h3>
+            <p>Every player is rated 1–3★, and your seven can total at most {PICK7.starBudget}★. After each week locks, anyone in
+              more than {Math.round(PICK7.riseAbove * 100)}% of teams goes up a star and anyone in fewer than {Math.round(PICK7.fallBelow * 100)}% goes down one
+              (once at least {PICK7.minTeamsToRerate} teams are in). If a re-rating puts your saved seven over budget, it stays legal; changes can only
+              bring it down until it fits.</p>
+          </div>
+          <div className="rules-item">
+            <h3>Deadline</h3>
+            <p>Kick-off, Thursday 10 pm, even if the teams are posted earlier. Your seven as it stood at
+              the deadline is what counts. A seven that doesn&apos;t fit the formation isn&apos;t entered that week.</p>
+          </div>
+          <div className="rules-item">
+            <h3>Captain</h3>
+            <p>Choose one of your seven as captain. Their points for the night count double, bonuses and penalties alike (a
+              captain&apos;s goal is +{GOAL_BY_POSITION.ATT * CAPTAIN_MULTIPLIER} for an attacker or +{GOAL_BY_POSITION.DEF * CAPTAIN_MULTIPLIER} for a defender; a captain who skips their goalkeeper turn costs you {POINTS.rotationMiss * CAPTAIN_MULTIPLIER}).</p>
+          </div>
+          <div className="rules-item">
+            <h3>Vice-captain <span className="rules-opt">optional</span></h3>
+            <p>If your captain doesn&apos;t play, your vice-captain gets the armband and their points count double
+              instead. If neither plays, nobody&apos;s points are doubled.</p>
+          </div>
+          <div className="rules-item">
+            <h3>Bench <span className="rules-opt">optional</span></h3>
+            <p>One extra player, any position, who isn&apos;t in your seven. They don&apos;t count toward the star budget. If any of
+              your seven doesn&apos;t play, your bench player&apos;s points count instead (one sub per week, and they never take the armband).</p>
+          </div>
+          <div className="rules-item">
+            <h3>Chips</h3>
+            <p>{CHIPS.triple_captain.label} (your captain&apos;s points count ×{TRIPLE_CAPTAIN_MULTIPLIER} instead of ×{CAPTAIN_MULTIPLIER}) and{" "}
+              {CHIPS.bench_boost.label} (your bench player&apos;s points count even if all seven play). {CHIPS.triple_captain.perSeason} of each per
+              season, one chip per week. Play it on My Team before kick-off; cancel any time before kick-off to get it back.</p>
+          </div>
+          <div className="rules-item">
+            <h3>Out this week</h3>
+            <p>Players can flag themselves out on My Team (an admin can flag anyone). The flag shows on the picker. It doesn&apos;t
+              change points, but it&apos;s a good reason to pick someone else or rely on your bench.</p>
+          </div>
+          <div className="rules-item">
+            <h3>Carry-over</h3>
+            <p>Your seven, captain, vice-captain and bench roll into every following week until you change them. Unlimited free changes before each deadline. Chips don&apos;t carry over.</p>
+          </div>
+          <p className="rules-note">You score exactly the points your seven earn that night, whichever team they&apos;re on. A pick who doesn&apos;t play scores 0.</p>
+          <p className="rules-note">A “hit” is a pick who scores or assists: that&apos;s your accuracy.</p>
+      </section>
 
-        <section className="panel stack">
-          <h2>The teams</h2>
+      <section className="panel stack" id="teams">
+        <h2>The teams</h2>
           <ul style={{ margin: 0, paddingLeft: "1.2rem" }}>
             <li>The two captains pick {TEAM_NAMES.A} and {TEAM_NAMES.B} on WhatsApp.</li>
             <li>An admin posts the team sheet on the site, usually before kick-off. It can be changed until the scorecard is in.</li>
@@ -217,53 +265,33 @@ export default async function RulesPage() {
               stats and never change points.
             </li>
           </ul>
-          <h2 style={{ marginTop: "1.5rem" }}>Pick 7</h2>
-          <ul className="muted" style={{ margin: 0, paddingLeft: "1.2rem" }}>
-            <li>
-              <b>Formation:</b> any seven from the {PICKABLE.length} in the squad, with {rangeSummary()}. With rolling subs everyone plays everywhere, so the shape is up to you; the minimums keep at least one defender, CM and attacker in every team.{" "}
-              That gives {allFormations().length} formations, FPL-style (defenders-CMs-CAMs-attackers, no CAM line when there&apos;s none):{" "}
-              <span className="formation-list">{allFormations().map((f) => <span key={f.name} className="num">{f.name}</span>)}</span>
-            </li>
-            <li>
-              <b>Star budget:</b> every player is rated 1–3★, and your seven can total at most {PICK7.starBudget}★. After each week locks, anyone in
-              more than {Math.round(PICK7.riseAbove * 100)}% of teams goes up a star and anyone in fewer than {Math.round(PICK7.fallBelow * 100)}% goes down one
-              (once at least {PICK7.minTeamsToRerate} teams are in). If a re-rating puts your saved seven over budget, it stays legal; changes can only
-              bring it down until it fits.
-            </li>
-            <li>
-              <b>Deadline:</b> kick-off, Thursday 10 pm, even if the teams are posted earlier. Your seven as it stood at
-              the deadline is what counts. A seven that doesn&apos;t fit the formation isn&apos;t entered that week.
-            </li>
-            <li>
-              <b>Captain:</b> choose one of your seven as captain. Their points for the night count double, bonuses and penalties alike (a
-              captain&apos;s goal is +{GOAL_BY_POSITION.ATT * CAPTAIN_MULTIPLIER} for an attacker or +{GOAL_BY_POSITION.DEF * CAPTAIN_MULTIPLIER} for a defender; a captain who skips their goalkeeper turn costs you {POINTS.rotationMiss * CAPTAIN_MULTIPLIER}).
-            </li>
-            <li>
-              <b>Vice-captain (optional):</b> if your captain doesn&apos;t play, your vice-captain gets the armband and their points count double
-              instead. If neither plays, nobody&apos;s points are doubled.
-            </li>
-            <li>
-              <b>Bench (optional):</b> one extra player, any position, who isn&apos;t in your seven. They don&apos;t count toward the star budget. If any of
-              your seven doesn&apos;t play, your bench player&apos;s points count instead (one sub per week, and they never take the armband).
-            </li>
-            <li>
-              <b>Chips:</b> {CHIPS.triple_captain.label} (your captain&apos;s points count ×{TRIPLE_CAPTAIN_MULTIPLIER} instead of ×{CAPTAIN_MULTIPLIER}) and{" "}
-              {CHIPS.bench_boost.label} (your bench player&apos;s points count even if all seven play). {CHIPS.triple_captain.perSeason} of each per
-              season, one chip per week. Play it on My Team before kick-off; cancel any time before kick-off to get it back.
-            </li>
-            <li>
-              <b>Out this week:</b> players can flag themselves out on My Team (an admin can flag anyone). The flag shows on the picker. It doesn&apos;t
-              change points, but it&apos;s a good reason to pick someone else or rely on your bench.
-            </li>
-            <li><b>Carry-over:</b> your seven, captain, vice-captain and bench roll into every following week until you change them. Unlimited free changes before each deadline. Chips don&apos;t carry over.</li>
-            <li>You score exactly the points your seven earn that night, whichever team they&apos;re on. A pick who doesn&apos;t play scores 0.</li>
-            <li>A “hit” is a pick who scores or assists — that&apos;s your accuracy.</li>
-          </ul>
-          <h2 style={{ marginTop: "1.5rem" }}>Fixtures</h2>
+      </section>
+
+      <section className="panel stack" id="ties">
+        <h2>Ties</h2>
+          <ol style={{ margin: 0, paddingLeft: "1.2rem" }}>
+            <li>More points</li>
+            <li>More goals</li>
+            <li>More assists</li>
+            <li>Head-to-head: points earned in the match days both players played (for three or more, most head-to-head wins)</li>
+            <li>Still level → shared rank (shown as “2=”, and the next rank is skipped)</li>
+          </ol>
+      </section>
+
+      <section className="panel stack" id="corrections">
+        <h2>Corrections</h2>
+          <p className="muted">
+            Admins can correct a scorecard for {settings.correctionWindowDays} days after it&apos;s first published. Every correction needs
+            a reason, keeps the previous version in the audit log, and recalculates the table, form, charts and pick-7 results.
+          </p>
+      </section>
+
+      <section className="panel stack" id="fixtures">
+        <h2>Fixtures</h2>
           <p className="muted">
             Every Thursday at 10 pm (Toronto time), {TEAM_NAMES.A} vs {TEAM_NAMES.B}, until {fmtDate(SERIES.end)}. The captains pick the sides each week.
           </p>
-        </section>
+      </section>
       </div>
     </main>
   );

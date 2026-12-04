@@ -6,7 +6,9 @@ export function ChartFrame({
   table,
   children,
   legend,
+  id,
 }: {
+  id?: string;
   title: string;
   units: string;
   source?: string;
@@ -15,7 +17,7 @@ export function ChartFrame({
   children: React.ReactNode;
 }) {
   return (
-    <figure className="panel rise" style={{ margin: 0 }}>
+    <figure id={id} className="panel rise chart-frame" style={{ margin: 0 }}>
       <figcaption>
         <div className="chart-title">{title}</div>
         <div className="chart-sub">{units}</div>

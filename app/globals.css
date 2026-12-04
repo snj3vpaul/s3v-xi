@@ -106,11 +106,11 @@
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
+  min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
   color: var(--text);
   font-family: var(--body);
   font-size: var(--step-0);
   line-height: 1.6;
-  min-height: 100vh;
   font-feature-settings: "ss01" 1;
   /* Window-light: two soft diagonal shafts across a bone wall, falling off to sand */
   background:
@@ -118,6 +118,7 @@ body {
     radial-gradient(120% 80% at 85% -10%, rgba(255, 250, 238, 0.7), rgba(255, 250, 238, 0) 60%),
     linear-gradient(to bottom, var(--bone) 0%, #efe7d8 70%, var(--sand) 100%);
   background-attachment: fixed;
+  background-color: var(--sand);
 }
 /* Film grain over every surface */
 body::after {
@@ -370,7 +371,7 @@ body:has(.orbit) .topbar .menu-list a, body:has(.orbit) .topbar .menu-foot a { c
 .btn-lg { min-height: 54px; padding: 0.9rem 1.75rem; font-size: 1rem; }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-label { display: block; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem; }
+label { display: block; font-family: var(--body); font-size: 0.92rem; font-weight: 600; color: var(--text); margin-bottom: 0.35rem; }
 input[type="text"], input[type="email"], input[type="date"], input[type="password"], input[type="number"], select, textarea {
   width: 100%; min-height: 46px; padding: 0.6rem 0.85rem; font: inherit; color: var(--text);
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm);
@@ -382,6 +383,15 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 .check { display: flex; gap: 0.6rem; align-items: flex-start; font-size: 0.95rem; color: var(--text); cursor: pointer; text-transform: none; letter-spacing: 0; font-family: var(--body); }
 .check input { width: 20px; height: 20px; accent-color: var(--espresso); margin-top: 2px; flex: none; }
 .field + .field { margin-top: 0.9rem; }
+.field-hint { display: block; margin-top: 0.3rem; font-size: 0.82rem; color: var(--muted); }
+.pw-field { position: relative; }
+.pw-field input { padding-right: 4.5rem; }
+.pw-toggle {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%); min-height: 38px; min-width: 44px;
+  padding: 0 0.7rem; border: 0; border-radius: var(--radius-sm); background: transparent;
+  font: inherit; font-size: 0.85rem; font-weight: 600; color: var(--text-2); cursor: pointer;
+}
+.pw-toggle:hover { background: var(--line-soft, rgba(43,33,24,0.06)); color: var(--text); }
 
 /* Chip toggles (attendance, pick 7) */
 .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
@@ -486,6 +496,13 @@ details.table-view summary { cursor: pointer; color: var(--text-2); }
 footer.site { padding: 2.5rem 0 3rem; color: var(--muted); font-size: var(--step--1); background: var(--graphite); }
 footer.site { --muted: #a39580; --accent: var(--champagne); }
 footer.site .wrap { border-top: 1px solid rgba(201, 168, 92, 0.18); padding-top: 1.25rem; }
+footer.site { margin-top: auto; }
+.footer-grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.25rem 2rem; }
+.footer-grid p { margin: 0; max-width: 52ch; }
+.footer-grid b { color: var(--bone, #f3ece0); font-weight: 600; }
+.footer-grid nav { display: flex; flex-wrap: wrap; gap: 0 1.25rem; align-items: center; }
+.footer-grid nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); }
+.footer-grid .footer-admin { color: var(--muted); }
 
 .sticky-score { position: sticky; top: 72px; z-index: 5; }
 @media (max-width: 720px) { .sticky-score { top: 100px; padding: 0.6rem 1rem; } }
@@ -1855,3 +1872,56 @@ a.chip { text-decoration: none; }
     scroll-behavior: auto !important;
   }
 }
+
+/* Rules: one reading column with a jump list */
+.rules-toc { display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; align-items: baseline; padding: 0.8rem 0; border-block: 1px solid var(--line); }
+.rules-toc-h { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.rules-toc a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--text); }
+.rules-body { max-width: 46rem; }
+.rules-body > section { scroll-margin-top: 6rem; }
+.rules-item + .rules-item { border-top: 1px solid var(--line); padding-top: 0.9rem; }
+.rules-item h3 { font-size: var(--step-1, 1.15rem); margin: 0 0 0.25rem; }
+.rules-item p { margin: 0; color: var(--text-2); }
+.rules-opt { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); vertical-align: middle; margin-left: 0.4rem; }
+.rules-note { margin: 0; padding-top: 0.6rem; border-top: 1px solid var(--line); color: var(--text-2); }
+
+/* Matches: compact upcoming fixtures */
+.mnext-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.mnext-list li { border-bottom: 1px solid var(--line); }
+.mnext { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0.4rem 1rem; align-items: center; min-height: 56px; padding: 0.6rem 0.25rem; color: var(--text); text-decoration: none; }
+.mnext:hover .mnext-go { transform: translateX(3px); }
+.mnext-when { font-weight: 600; }
+.mnext-state { color: var(--text-2); font-size: 0.92rem; }
+.mnext-go { color: var(--muted); transition: transform 0.2s var(--ease); }
+@media (max-width: 560px) { .mnext { grid-template-columns: minmax(0, 1fr) auto; } .mnext-state { grid-column: 1; grid-row: 2; } .mnext-go { grid-row: 1 / span 2; grid-column: 2; } }
+@media (max-width: 560px) {
+  .rules-points { box-shadow: none; overflow: visible; }
+  .rules-points table, .rules-points tbody { display: block; }
+  .rules-points tr { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--line); }
+  .rules-points td { display: block; width: auto !important; padding: 0; border: 0; }
+  .rules-points td:nth-child(3) { grid-column: 1 / -1; }
+}
+
+/* Stats: sticky jump list and ranked Pick 7 accuracy */
+.stats-nav {
+  position: sticky; top: 0.5rem; z-index: 20; display: flex; gap: 0.25rem; overflow-x: auto; scrollbar-width: none;
+  padding: 0.3rem; border: 1px solid var(--line); border-radius: 999px;
+  background: color-mix(in srgb, var(--bone) 88%, transparent); backdrop-filter: blur(8px);
+}
+.stats-nav::-webkit-scrollbar { display: none; }
+.stats-nav a { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 0.9rem; border-radius: 999px; font-size: 0.9rem; font-weight: 600; color: var(--text-2); }
+.stats-nav a:hover { background: var(--surface); color: var(--text); text-decoration: none; }
+.chart-frame, .pulse { scroll-margin-top: 9rem; }
+.acc-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
+.acc-bars li { display: grid; grid-template-columns: minmax(6rem, 10rem) minmax(0, 1fr) 3.2rem; grid-template-rows: auto auto; gap: 0.1rem 0.8rem; align-items: center; }
+.acc-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acc-track { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.acc-track i { display: block; height: 100%; border-radius: inherit; background: var(--forest-ui); }
+.acc-val { text-align: right; font-weight: 600; }
+.acc-sub { grid-column: 2 / -1; font-size: 0.82rem; color: var(--muted); }
+@media (max-width: 560px) { .acc-bars li { grid-template-columns: minmax(0, 1fr) 3.2rem; } .acc-track { grid-column: 1 / -1; grid-row: 2; } .acc-sub { grid-column: 1 / -1; } }
+.squad-sort { display: inline-flex; align-items: center; gap: 0.2rem; padding: 0.2rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.squad-sort span { padding: 0 0.5rem 0 0.6rem; font-size: 0.82rem; color: var(--muted); }
+.squad-sort a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 0.8rem; border-radius: 999px; font-size: 0.88rem; font-weight: 600; color: var(--text-2); }
+.squad-sort a:hover { text-decoration: none; color: var(--text); }
+.squad-sort a[aria-current="true"] { background: var(--espresso); color: var(--bone); }

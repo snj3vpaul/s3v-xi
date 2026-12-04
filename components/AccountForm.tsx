@@ -59,7 +59,7 @@ export function AccountForm({
           <input id="ac-cur" type="password" autoComplete="current-password" value={cur} onChange={(e) => setCur(e.target.value)} required />
         </div>
         <div className="field">
-          <label htmlFor="ac-new">New password (8+ characters)</label>
+          <label htmlFor="ac-new">New password <span className="muted" style={{ fontWeight: 400 }}>(8+ characters)</span></label>
           <input id="ac-new" type="password" autoComplete="new-password" minLength={8} value={nw} onChange={(e) => setNw(e.target.value)} required />
         </div>
         <div><button className="btn">Change password</button></div>

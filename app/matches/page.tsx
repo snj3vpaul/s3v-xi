@@ -70,6 +70,23 @@ function Cell({ m, state }: { m: MatchDay; state: LeagueState }) {
   );
 }
 
+/** Upcoming fixtures have no story yet, so they get one line each, not an empty pitch. */
+function UpcomingRow({ m }: { m: MatchDay }) {
+  const out = m.unavailable?.length ?? 0;
+  return (
+    <li>
+      <Link href={`/matches/${m.id}`} className="mnext">
+        <span className="mnext-when">{fmtKickoff(m.kickoffAt, SERIES.timeZone).replace(/\.$/, "")}</span>
+        <span className="mnext-state">
+          {m.draw ? `Teams posted: ${m.draw.teamA.length} v ${m.draw.teamB.length}` : "Team sheet not posted yet"}
+          {out ? ` · ${out} out` : ""}
+        </span>
+        <span className="mnext-go" aria-hidden="true">→</span>
+      </Link>
+    </li>
+  );
+}
+
 export default async function MatchesPage() {
   const state = await getState();
   const now = Date.now();
@@ -94,12 +111,18 @@ export default async function MatchesPage() {
         <Empty>No match days yet.</Empty>
       ) : (
         <>
-          {next.length > 0 && (
-            <section className="stack">
-              <h2 className="mgrid-title">Coming up</h2>
-              <div className="mgrid">{next.map((m) => <Cell key={m.id} m={m} state={state} />)}</div>
-            </section>
-          )}
+          <section className="stack">
+            <h2 className="mgrid-title">Coming up</h2>
+            {next.length > 0 ? (
+              <ul className="mnext-list">{next.map((m) => <UpcomingRow key={m.id} m={m} />)}</ul>
+            ) : (
+              <p className="muted">
+                {new Date(SERIES.end).getTime() < now
+                  ? "That’s the season. Thanks for playing."
+                  : "The next Thursday isn’t posted yet. It shows up here once an admin adds it."}
+              </p>
+            )}
+          </section>
           {played.length > 0 && (
             <section className="stack">
               <h2 className="mgrid-title">Played</h2>
