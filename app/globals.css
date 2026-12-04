@@ -525,6 +525,53 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-stopped { overflow: hidden; }
 
+/* ---------- Home: This Thursday (last result + next fixture) ---------- */
+.home-thursday { position: relative; z-index: 2; padding: 4.5rem 0 1rem; }
+.home-thursday::before { content: ""; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1; background: var(--bone); }
+.home-squad-news { position: relative; z-index: 2; padding-block: 1.2rem; }
+.thursday { scroll-margin-top: 5.5rem; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.1rem; align-items: stretch; }
+@media (max-width: 860px) { .thursday { grid-template-columns: minmax(0, 1fr); } }
+.thu-card { position: relative; display: flex; flex-direction: column; gap: 1rem; padding: clamp(1.25rem, 3vw, 2rem); border-radius: var(--radius); overflow: hidden; }
+.thu-next { background: var(--surface); border: 1px solid var(--line-soft); }
+/* The night card: two floodlights and the halfway line, drawn from the pitch itself. */
+.thu-last {
+  background:
+    radial-gradient(60% 55% at 4% -8%, rgba(255, 244, 214, 0.2), transparent 70%),
+    radial-gradient(60% 55% at 96% -8%, rgba(255, 244, 214, 0.16), transparent 70%),
+    radial-gradient(circle at 50% 118%, transparent 0 27%, rgba(216, 207, 191, 0.1) 27.3% 27.8%, transparent 28.1%),
+    linear-gradient(180deg, #1b201b 0%, #141713 100%);
+  color: var(--text); box-shadow: 0 24px 48px -30px rgba(20, 18, 14, 0.7);
+}
+.thu-last::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 1px; height: 22%; background: rgba(216, 207, 191, 0.12); }
+.thu-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.thu-head h3 { margin: 0; font-size: var(--step-2); }
+.thu-head span { font-size: 0.88rem; color: var(--muted); }
+.thu-score { display: flex; align-items: center; justify-content: center; gap: clamp(0.6rem, 2.5vw, 1.4rem); margin: 0.4rem 0 0; }
+.thu-score b { font-family: var(--display); font-variation-settings: var(--display-axes); font-weight: 400; font-size: clamp(3.6rem, 9vw, 5.6rem); line-height: 0.9; letter-spacing: -0.03em; font-variant-numeric: lining-nums tabular-nums; }
+.thu-dash { font-family: var(--display); font-size: 2.4rem; color: var(--muted); }
+.thu-side { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 1rem; font-weight: 600; color: var(--text-2); min-width: 4.5rem; }
+.thu-side.is-A { justify-content: flex-end; }
+.thu-side.is-win { color: var(--text); }
+.thu-side.is-win::after { content: "won"; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--champagne); }
+.thu-side.is-A.is-win::after { order: -1; }
+.thu-scorers { margin: 0; text-align: center; color: var(--text-2); font-size: 0.92rem; }
+.thu-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.9rem 1.2rem; margin: 0.4rem 0 0; padding-top: 1rem; border-top: 1px solid var(--line); }
+.thu-facts dt { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.35rem; }
+.thu-facts dd { margin: 0; display: flex; align-items: center; gap: 0.55rem; font-size: 0.98rem; }
+.thu-facts dd b { font-weight: 700; }
+.thu-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: auto; padding-top: 0.4rem; }
+.thu-when { margin: 0; font-family: var(--display); font-size: var(--step-3); line-height: 1.1; }
+.thu-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; color: var(--text-2); }
+.thu-steps li { position: relative; padding-left: 1.5rem; }
+.thu-steps li::before { content: ""; position: absolute; left: 0.2rem; top: 0.5em; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--muted); }
+.thu-steps li.is-done::before { background: var(--accent); border-color: var(--accent); }
+.thu-cal summary { cursor: pointer; font-size: 0.9rem; color: var(--accent); min-height: 44px; display: flex; align-items: center; }
+.thu-cal .row { margin-top: 0.4rem; }
+.thu-empty { margin: 0; color: var(--text-2); }
+.last-result { margin: 0.8rem 0 0; font-size: 0.95rem; color: var(--text-2); }
+.last-result b { color: var(--text); }
+.last-result a { color: var(--champagne); }
+
 /* ---------- Home: season numbers + table (bone) ---------- */
 .home-tail { padding: 5rem 0 6rem; position: relative; z-index: 2; }
 .home-tail::before {
@@ -1036,11 +1083,10 @@ details.round summary > span:first-child { flex: 1; text-align: left; }
 .news-flag { display: flex; align-items: center; gap: 0.75rem; }
 .news-pill {
   display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.28rem 0.7rem 0.28rem 0.55rem; border-radius: 4px;
-  background: #b8382a; color: #fff; font-family: var(--body); font-weight: 800; font-size: 0.72rem;
+  background: var(--champagne); color: var(--espresso); font-family: var(--body); font-weight: 800; font-size: 0.72rem;
   letter-spacing: 0.14em; text-transform: uppercase;
 }
-.news-dot { width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: news-blink 1.2s steps(2, jump-none) infinite; }
-@keyframes news-blink { 50% { opacity: 0.15; } }
+.news-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--espresso); }
 .news-desk { font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 .news-story { display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center; }
 .news-story .mascot { border-radius: 50%; background: rgba(201, 168, 92, 0.12); box-shadow: 0 0 0 2px rgba(201, 168, 92, 0.45); }
@@ -1062,7 +1108,7 @@ details.round summary > span:first-child { flex: 1; text-align: left; }
   mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
 }
 .news-track { display: flex; width: max-content; animation: news-scroll 38s linear infinite; }
-.news-ticker:hover .news-track { animation-play-state: paused; }
+.news-ticker:hover .news-track, .news:focus-within .news-track { animation-play-state: paused; }
 .news-track ul { display: flex; margin: 0; padding: 0; list-style: none; }
 .news-track li {
   display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.55rem 1.6rem 0.55rem 0;

@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import Link from "next/link";
 import { CLUB, PICKABLE, ROSTER } from "@/config/club";
-import { POINTS, GOAL_BY_POSITION } from "@/lib/scoring/rules";
+import { POINTS, GOAL_BY_POSITION, scoreline } from "@/lib/scoring/rules";
 import { deriveSeason, upcoming } from "@/lib/league/derive";
 import { SERIES, TEAM_NAMES } from "@/config/schedule";
 import { fmtKickoff } from "@/lib/league/schedule";
@@ -16,6 +16,7 @@ import { CaptaincyNews } from "@/components/home/CaptaincyNews";
 import { SquadNewsPanel } from "@/components/SquadNewsPanel";
 import { squadNews } from "@/lib/league/squadNews";
 import { OrbitStage, type OrbChapter } from "@/components/home/orbit/OrbitStage";
+import { ThursdayCards } from "@/components/home/ThursdayCards";
 
 export const dynamic = "force-dynamic";
 
@@ -66,12 +67,6 @@ export default async function Home() {
 
   return (
     <main className="home">
-      {news && <CaptaincyNews news={news} sides={sides} />}
-      <div className="wrap" style={{ paddingBlock: squadNewsData.away.length || squadNewsData.back.length || squadNewsData.later.length ? "1.2rem" : 0 }}>
-        <SquadNewsPanel news={squadNewsData} link />
-      </div>
-      {captain && <CaptainShowcase playerId={captain} side={next?.draw ? (sides[captain] ?? null) : null} />}
-
       <section className="orbit theme-night" data-orbit aria-label="How RSFC League works">
         <OrbitStage chapters={CHAPTERS} label={`The Thursday series · ${CLUB.name}`} />
 
@@ -90,7 +85,7 @@ export default async function Home() {
                   kick-off, back the seven you reckon will deliver.
                 </p>
                 <div className="hero-actions hero-in" style={{ ["--i" as string]: 6 }}>
-                  <Link className="btn btn-primary btn-lg" href="/team">Pick your {CLUB.picksPerSelector}</Link>
+                  <Link className="btn btn-primary btn-lg" href="/team">Pick your seven</Link>
                   <Link className="text-link" href="/rules">How scoring works <span aria-hidden="true">→</span></Link>
                 </div>
                 <p className="next-fixture hero-in" style={{ ["--i" as string]: 7 }}>
@@ -103,6 +98,14 @@ export default async function Home() {
                     <>Next fixture to be confirmed</>
                   )}
                 </p>
+                {lastPlayed && (() => {
+                  const sc = scoreline(lastPlayed.events);
+                  return (
+                    <p className="last-result hero-in" style={{ ["--i" as string]: 8 }}>
+                      Last Thursday: <b>{TEAM_NAMES.A} {sc.A}–{sc.B} {TEAM_NAMES.B}</b> · <a href="#thursday">The night in brief <span aria-hidden="true">↓</span></a>
+                    </p>
+                  );
+                })()}
               </div>
             </div>
           </article>
@@ -171,6 +174,18 @@ export default async function Home() {
           </article>
         </div>
       </section>
+
+      <div className="wrap home-thursday">
+        <ThursdayCards state={state} last={lastPlayed ?? null} next={next} />
+      </div>
+
+      {news && <CaptaincyNews news={news} sides={sides} />}
+      {(squadNewsData.away.length > 0 || squadNewsData.back.length > 0 || squadNewsData.later.length > 0) && (
+        <div className="wrap home-squad-news">
+          <SquadNewsPanel news={squadNewsData} link />
+        </div>
+      )}
+      {captain && <CaptainShowcase playerId={captain} side={next?.draw ? (sides[captain] ?? null) : null} />}
 
       <div className="wrap stack-lg home-tail">
         <section className="scoreline" aria-label="Season so far" data-reveal-group>

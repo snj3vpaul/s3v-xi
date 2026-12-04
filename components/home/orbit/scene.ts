@@ -5,8 +5,9 @@
  *  - Footballs built as real truncated icosahedra: 12 pentagon + 20 hexagon
  *    panels, each a separate faceted slab with a gap, so they read as
  *    crystalline orbs. One ball per chapter, each with its own kit.
- *  - A floodlit "pitch planet" horizon with a rim glow and atmosphere.
- *  - A star field and a few small satellite balls.
+ *  - A floodlit pitch at night: mown turf curving away to the horizon with the
+ *    halfway line and centre circle chalked on, four floodlights on the far
+ *    side and moths-in-the-light haze drifting through their beams.
  *  - Scroll moves the featured ball: the previous one rises away to the top,
  *    the next waits low on the horizon. Drag spins, click opens.
  */
@@ -210,11 +211,15 @@ void main(){
   float bands = smoothstep(-0.25, 0.25, sin(p.x * 95.0 + fbm(p.xz * 14.0) * 1.6));
   float grain = fbm(p.xz * 260.0 + uTime * 0.01);
   float rough = fbm(p.xz * 40.0);
-  vec3 turf = mix(vec3(0.055, 0.062, 0.050), vec3(0.090, 0.105, 0.080), bands);
-  turf = mix(turf, vec3(0.11, 0.10, 0.085), rough * 0.45) + grain * 0.035;
-  // Chalk halfway line running away from the camera.
+  vec3 turf = mix(vec3(0.040, 0.075, 0.046), vec3(0.068, 0.120, 0.074), bands);
+  turf = mix(turf, vec3(0.085, 0.10, 0.07), rough * 0.35) + grain * 0.03;
+  // Chalk: halfway line running away from the camera, centre circle and spot.
+  float r = length(p.xz);
   float line = 1.0 - smoothstep(0.0009, 0.0024, abs(p.x));
-  turf = mix(turf, vec3(0.62, 0.58, 0.50), line * 0.32);
+  float circle = 1.0 - smoothstep(0.0010, 0.0026, abs(r - 0.105));
+  float spot = 1.0 - smoothstep(0.0035, 0.006, r);
+  float chalk = max(max(line, circle), spot);
+  turf = mix(turf, vec3(0.80, 0.78, 0.70), chalk * 0.55);
   // Floodlit from behind the horizon.
   vec3 L = normalize(vec3(-0.25, 0.85, -0.55));
   float diff = clamp(dot(n, L), 0.0, 1.0);
@@ -275,7 +280,7 @@ export function createOrbitScene(T: THREE, RoomEnvironment: new () => THREENS.Sc
   host.appendChild(canvas);
 
   const scene = new T.Scene();
-  scene.background = new T.Color("#12110e");
+  scene.background = new T.Color("#0d100e");
   const pmrem = new T.PMREMGenerator(renderer);
   const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
   scene.environment = envRT.texture;
@@ -292,18 +297,42 @@ export function createOrbitScene(T: THREE, RoomEnvironment: new () => THREENS.Sc
   rim.position.set(5, 1, -6);
   scene.add(rim);
 
-  // Stars
-  const starGeo = new T.BufferGeometry();
-  const sr = mulberry32(42);
-  const star: number[] = [];
-  for (let i = 0; i < 1800; i++) {
-    const th = sr() * Math.PI * 2;
-    const ph = Math.acos(2 * sr() - 1);
-    const rad = 45 + sr() * 40;
-    star.push(rad * Math.sin(ph) * Math.cos(th), rad * Math.cos(ph), -Math.abs(rad * Math.sin(ph) * Math.sin(th)) - 5);
+  // Floodlights: four lamps on the far side of the pitch, each a soft glow
+  // with a faint beam falling towards the turf.
+  const glowTex = (() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 128;
+    const g = c.getContext("2d")!;
+    const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    grad.addColorStop(0, "rgba(255,247,226,1)");
+    grad.addColorStop(0.12, "rgba(255,238,200,0.75)");
+    grad.addColorStop(0.4, "rgba(240,214,160,0.18)");
+    grad.addColorStop(1, "rgba(240,214,160,0)");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 128, 128);
+    return new T.CanvasTexture(c);
+  })();
+  const lights = new T.Group();
+  const lampMat = new T.SpriteMaterial({ map: glowTex, color: 0xfff1d6, transparent: true, depthWrite: false, blending: T.AdditiveBlending });
+  const beamMat = new T.MeshBasicMaterial({ color: 0xf3dfb4, transparent: true, opacity: 0.026, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide });
+  for (const [x, y, z] of [[-14, 5.2, -30], [-5.5, 6.2, -38], [5.5, 6.2, -38], [14, 5.2, -30]] as const) {
+    const lamp = new T.Sprite(lampMat);
+    lamp.position.set(x, y, z);
+    lamp.scale.setScalar(5.5);
+    const beam = new T.Mesh(new T.ConeGeometry(4.2, 12, 24, 1, true), beamMat);
+    beam.position.set(x * 0.85, y - 6, z + 3);
+    beam.rotation.z = x > 0 ? -0.22 : 0.22;
+    lights.add(lamp, beam);
   }
-  starGeo.setAttribute("position", new T.Float32BufferAttribute(star, 3));
-  const stars = new T.Points(starGeo, new T.PointsMaterial({ color: 0xe9dfc9, size: 0.09, sizeAttenuation: true, transparent: true, opacity: 0.75 }));
+  scene.add(lights);
+
+  // Haze caught in the light: slow specks, denser near the horizon.
+  const hazeGeo = new T.BufferGeometry();
+  const sr = mulberry32(42);
+  const haze: number[] = [];
+  for (let i = 0; i < 420; i++) haze.push((sr() - 0.5) * 40, -2 + Math.pow(sr(), 1.6) * 12, -8 - sr() * 30);
+  hazeGeo.setAttribute("position", new T.Float32BufferAttribute(haze, 3));
+  const stars = new T.Points(hazeGeo, new T.PointsMaterial({ color: 0xf2e2bd, size: 0.07, sizeAttenuation: true, transparent: true, opacity: 0.5, depthWrite: false }));
   scene.add(stars);
 
   // Pitch planet
@@ -328,14 +357,6 @@ export function createOrbitScene(T: THREE, RoomEnvironment: new () => THREENS.Sc
     b.rotation.set(0.35, i * 1.3, 0.12);
     scene.add(b);
     return { group: b, vel: 0, spin: 0.12 + i * 0.015 };
-  });
-
-  // Small satellite balls drifting around the featured one
-  const satMat = new T.MeshStandardMaterial({ color: "#9c7a46", metalness: 0.75, roughness: 0.35, flatShading: true });
-  const sats = [0.16, 0.11, 0.2, 0.09, 0.13].map((r, i) => {
-    const m = new T.Mesh(new T.IcosahedronGeometry(r, 1), satMat);
-    scene.add(m);
-    return { m, a: i * 1.37, sp: 0.12 + i * 0.03, rx: 1.6 + i * 0.22, ry: 1.0 + (i % 3) * 0.4, z: -1 - i * 0.4 };
   });
 
   /* ---------- sizing ---------- */
@@ -431,15 +452,9 @@ export function createOrbitScene(T: THREE, RoomEnvironment: new () => THREENS.Sc
       b.vel *= Math.pow(0.04, dt);
     });
 
-    const [fx, fy, fz, fs] = placeAt(table, 0);
-    sats.forEach((s, i) => {
-      if (!opts.reduce) s.a += s.sp * dt;
-      s.m.position.set(fx + Math.cos(s.a) * s.rx * fs, fy + Math.sin(s.a * 1.3) * s.ry * fs + (i % 2 ? 1.6 : -0.4), fz + s.z);
-      s.m.rotation.x += dt * 0.3;
-    });
-
     if (!opts.reduce) {
-      stars.rotation.y += dt * 0.004;
+      stars.position.y = Math.sin((now - t0) / 9000) * 0.25;
+      stars.position.x = Math.sin((now - t0) / 13000) * 0.4;
       camera.position.x += (parallax.x * 0.25 - camera.position.x) * Math.min(1, dt * 3);
       camera.position.y += (parallax.y * 0.15 - camera.position.y) * Math.min(1, dt * 3);
       camera.lookAt(0, 0, 0);
@@ -501,6 +516,7 @@ export function createOrbitScene(T: THREE, RoomEnvironment: new () => THREENS.Sc
         if (Array.isArray(mat)) mat.forEach((x) => x.dispose());
         else mat?.dispose();
       });
+      glowTex.dispose();
       envRT.dispose();
       pmrem.dispose();
       renderer.dispose();
