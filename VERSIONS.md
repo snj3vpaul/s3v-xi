@@ -79,4 +79,5 @@ Tag them on GitHub with `scripts/tag-versions.sh` (adds tags and a Release per m
 | v4.9 | 2026-12-04 | `86e2c8e` | My Team: try Pick 7 without an account; tap the table orb |
 | v4.10 | 2026-12-04 | `094011e` | League dashboard: who's winning, and who's moving |
 | v4.11 | 2026-12-04 | `79248f7` | Bring the club loader back: once per visit, on any page |
-| v4.12 | 2026-12-04 | (this change) | Version history and tagging script |
+| v4.12 | 2026-12-04 | `5bb3485` | Version history and tagging script |
+| v4.13 | 2026-12-10 | (this change) | Squad: Satnam and Ajmer as drop-ins (CAM) |

@@ -45,13 +45,13 @@ function withUsers(count: number, s: LeagueState = initialState()) {
 }
 
 describe("formation", () => {
-  it("P01 the formation adds up to 7, and all 25 roster players are pickable", () => {
+  it("P01 the formation adds up to 7, and all 27 roster players are pickable", () => {
     expect(Object.values(FORMATION).reduce((a, b) => a + b, 0)).toBe(7);
-    expect(PICKABLE).toHaveLength(25);
+    expect(PICKABLE).toHaveLength(27);
     expect(ROSTER.every((p) => p.position !== null)).toBe(true);
     expect(ROSTER.some((p) => p.id === "gurinder")).toBe(false); // left the club
     const per = (pos: string) => PICKABLE.filter((p) => p.position === pos).length;
-    expect([per("DEF"), per("CM"), per("CAM"), per("ATT")]).toEqual([6, 9, 4, 6]);
+    expect([per("DEF"), per("CM"), per("CAM"), per("ATT")]).toEqual([6, 9, 6, 6]);
   });
 
   it("P02 any seven within the ranges (DEF 1–3 · CM 1–3 · CAM 0–2 · ATT 1–3), no duplicates, no unpositioned players", () => {

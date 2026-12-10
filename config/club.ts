@@ -129,6 +129,8 @@ const PICK7_META: Record<string, { position: Position; stars?: Stars }> = {
   danish: { position: "CAM" },
   ghous: { position: "CAM" },
   abrar: { position: "CAM" },
+  satnam: { position: "CAM" },
+  ajmer: { position: "CAM" },
   vikram: { position: "ATT" },
   karminder: { position: "ATT" },
   harpreet: { position: "ATT" },
@@ -158,7 +160,7 @@ const MEMBER_NAMES = [
   "Nakul",
 ] as const;
 
-const DROPIN_NAMES = ["Savi", "Abrar", "Harry", "Ganga", "Awais", "Shakeel", "Sahir"] as const;
+const DROPIN_NAMES = ["Savi", "Abrar", "Harry", "Ganga", "Awais", "Shakeel", "Sahir", "Satnam", "Ajmer"] as const;
 
 /**
  * Short names the group uses on WhatsApp, so a pasted team list still matches.
