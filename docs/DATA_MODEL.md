@@ -38,6 +38,23 @@ LeagueState
 └─ audit[]            AuditEntry { id, at, actor, action, matchId?, reason?, before?, after? }
 ```
 
+## Match Centre (simulated stats)
+
+The Match Centre on every match page (`lib/matchCentre/`) shows shots, xG, possession, ratings and positions that RSFC doesn't track. They are **generated, never stored**: `generateMatchCentre(match)` is pure and seeded by the match id (plus `GEN_VERSION`), so a match always shows the same numbers and nothing needs backfilling. Every real goal, minute, scorer, assist, MOTM and live shot-log entry is fixed first and the simulation fills in around it. Bumping `GEN_VERSION` re-rolls every match, so do it only on purpose.
+
+Admins can enter real numbers afterwards. These are stored on the match day as an optional field. Each value replaces the simulated one for that field only, and is labelled "Recorded" instead of "Simulated":
+
+```
+MatchDay.detail?        MatchDetail (optional; absent = everything simulated)
+  sides?.A|B            { shots?, onTarget?, possession?, passes?, tackles?, saves? }
+  players?[playerId]    { shots?, saves? }
+  goalMinutes?[eventId] minute, only for scorecard goals saved without one
+  shotLogComplete?      the live shot log's totals are the real totals
+  updatedAt
+```
+
+Saved through `setMatchDetail()` (`PUT /api/matchdays/[id]/detail`, audited as `detail.set`). It's validated against the scorecard (on target ≥ goals, shots ≥ on target, possession adds to 100, players on the sheet) and never changes points.
+
 ## Status flow
 
 1. A match day starts as `open`. Attendance is editable, and accounts can still change their standing seven.

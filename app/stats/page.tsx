@@ -17,6 +17,8 @@ import { hasShotLog, seasonShots } from "@/lib/league/shotStats";
 import { SquadPulse } from "@/components/squad/SquadPulse";
 import { squadPulse } from "@/lib/league/squadPulse";
 import { formMoves, squadWithForm } from "@/lib/league/ratingForm";
+import { seasonSeries } from "@/lib/matchCentre/league";
+import { SeasonCentre } from "@/components/matchCentre/SeasonCentre";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Season charts" };
@@ -103,6 +105,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
         <a href="#form">Form</a>
         <a href="#matrix">Every match</a>
         <a href="#accuracy">Pick 7 accuracy</a>
+        <a href="#season-centre">Compare players</a>
       </nav>
 
       <SquadPulse pulse={pulse} squad={squad} />
@@ -227,6 +230,8 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
           <p className="muted">No pick-7 entries on played match days yet.</p>
         )}
       </ChartFrame>
+
+      <SeasonCentre series={seasonSeries(state.matchDays, rules)} />
     </main>
   );
 }

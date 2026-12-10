@@ -13,6 +13,7 @@ import { AvailabilityAdmin } from "@/components/AvailabilityAdmin";
 import { ShotTracker } from "@/components/ShotTracker";
 import { MatchClock } from "@/components/MatchClock";
 import { Kicker } from "@/components/ui";
+import { DetailedStatsForm } from "@/components/DetailedStatsForm";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Match day" };
@@ -113,6 +114,25 @@ export default async function ScorecardPage({ params }: { params: Promise<{ id: 
             windowOpen={canCorrect(m, state.settings, new Date())}
             deadline={deadline?.toISOString() ?? null}
           />
+          {m.scorecardAt && (
+            <details className="panel" open={!!m.detail}>
+              <summary className="display" style={{ cursor: "pointer", fontSize: "1.2rem" }}>
+                3 · Detailed stats (optional){m.detail ? " · some recorded" : ""}
+              </summary>
+              <div style={{ marginTop: "0.75rem" }}>
+                <DetailedStatsForm
+                  matchId={m.id}
+                  teams={{
+                    A: [...m.draw.teamA, ...(m.draw.floater && (m.draw.floaterFirstHalf ?? "A") === "A" ? [m.draw.floater] : [])],
+                    B: [...m.draw.teamB, ...(m.draw.floater && m.draw.floaterFirstHalf === "B" ? [m.draw.floater] : [])],
+                  }}
+                  events={m.events}
+                  initial={m.detail ?? null}
+                  hasShotLog={(m.shots ?? []).some((x) => x.outcome !== "goal")}
+                />
+              </div>
+            </details>
+          )}
         </>
       )}
     </main>

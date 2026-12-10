@@ -314,6 +314,40 @@ export interface MatchDay {
   shots?: ShotEvent[];
   /** The real kick-off, when an admin restarted the clock. Unset: the clock runs from `kickoffAt`. */
   clockStartedAt?: string | null;
+  /**
+   * Optional real stats an admin typed in after the match (Match Centre).
+   * Each value entered replaces the simulated one for that field only.
+   * Never touches the scorecard, MOTM, team sheet or conduct.
+   */
+  detail?: MatchDetail;
+}
+
+/** Real per-side numbers an admin may enter. Missing = simulated. */
+export interface DetailSideStats {
+  shots?: number;
+  onTarget?: number;
+  /** Possession, 0–100 (the other side gets the rest). */
+  possession?: number;
+  passes?: number;
+  tackles?: number;
+  /** Saves made by this side's keepers. */
+  saves?: number;
+}
+
+/** Real per-player numbers an admin may enter. Missing = simulated. */
+export interface DetailPlayerStats {
+  shots?: number;
+  saves?: number;
+}
+
+export interface MatchDetail {
+  sides?: Partial<Record<Side, DetailSideStats>>;
+  players?: Record<string, DetailPlayerStats>;
+  /** Minutes for scorecard goals that were saved without one, by goal event id. */
+  goalMinutes?: Record<string, number>;
+  /** The live shot log caught every shot, so its totals are the real totals. */
+  shotLogComplete?: boolean;
+  updatedAt: string;
 }
 
 export interface LeagueSettings {
@@ -353,6 +387,7 @@ export type AuditAction =
   | "scorecard.tags"
   | "shots.remove"
   | "clock.set"
+  | "detail.set"
   | "settings.update";
 
 export interface AuditEntry {
