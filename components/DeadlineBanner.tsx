@@ -24,7 +24,7 @@ export async function DeadlineBanner({ user }: { user: User | null }) {
     <div className={`deadline-bar ${warn ? "warn" : ""}`} role="status">
       <div className="wrap">
         <span>
-          <b>Pick 7 deadline: {when}.</b>{" "}
+          <b>Pick 7 deadline: {when}{when.endsWith(".") ? "" : "."}</b>{" "}
           {!user
             ? "Create an account to play."
             : !squad

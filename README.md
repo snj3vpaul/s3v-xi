@@ -4,8 +4,8 @@
 
 - **Every Thursday, 10 pm: White vs Red**, until summer. The fixtures are created automatically and published as a calendar feed.
 - The captains pick White and Red on WhatsApp; the admin enters the team sheet on the site.
-- Points come from the scorecard: goal +3, assist +2, own goal −2, Man of the Match +4 (one per team), winning side +3 each, fair play +1, missed GK/sub rotation −2. Match days before 19 Nov 2026 keep the original +5 / +3 / −2.
-- **Pick 7, FPL-style.** Anyone with an account (email and password) picks 7 of the 20 players in a fixed formation (2 DEF · 2 CM · 1 CAM · 2 ATT) within a star budget. The team carries over every week. Changes are free until the Thursday deadline, and reminders go out before each one.
+- Points come from the scorecard: goal +4 to +6 by position (DEF +6, CM/CAM +5, ATT +4), assist +2, own goal −2, Man of the Match +4 (one per team), winning side +3 each, fair play +1, missed GK/sub rotation −2, and a defensive bonus by goals conceded (defenders up to +4, CMs up to +2). Match days before 19 Nov 2026 keep the original +5 / +3 / −2. 19 Nov scored every goal +3. Goals by position and the defensive bonus start on 26 Nov 2026. The full table is on `/rules`.
+- **Pick 7, FPL-style.** Anyone with an account (email and password) picks 7 from the squad (1–3 DEF · 1–3 CM · up to 2 CAM · 1–3 ATT, 19 legal shapes) within a 14★ budget, plus a captain, a vice-captain and one bench sub. Each season brings 2 Triple Captain and 2 Bench Boost chips, one chip per match day. The team carries over every week. Changes are free until the Thursday deadline, and reminders go out before each one.
 
 Built with Next.js 16 (App Router), React 19, Recharts and TypeScript. It deploys on Vercel and stores data in Upstash Redis.
 
