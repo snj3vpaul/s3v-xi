@@ -231,7 +231,7 @@ export function Nav({ userName, deadline, status }: { userName: string | null; d
               <i />
               <i />
             </span>
-            {open ? "Close" : "Menu"}
+            <span className="menu-text">{open ? "Close" : "Menu"}</span>
           </button>
         </div>
       </div>

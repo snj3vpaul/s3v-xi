@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { LOADER_KEY, markLoaderDone } from "@/lib/client/loaderGate";
+import { loaderDue, markLoaderDone, markLoaderSeen } from "@/lib/client/loaderGate";
 import { reducedMotion } from "@/lib/client/motion";
 import { ClubCrest } from "./ClubCrest";
 
@@ -13,8 +13,8 @@ const PRINCIPLES = [
 ] as const;
 
 const BEAT = 1.25; // seconds per heartbeat (48 bpm, calm): one pulse and one light sweep each
-const DURATION = 1800; // ms from 1 to 100: long enough to read as the club's opening, once per visit
-const HOLD = 450; // at 100, a beat before the site opens
+const DURATION = 1100; // ms from 1 to 100: reads as the club's opening without holding up the page
+const HOLD = 250; // at 100, a beat before the site opens
 const REDUCED = 400;
 const MAX_STEP = 34; // a stalled frame advances the count by at most ~2 frames' worth
 
@@ -41,11 +41,7 @@ export function ClubLoader() {
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    let seen = false;
-    try {
-      seen = sessionStorage.getItem(LOADER_KEY) === "1";
-    } catch {}
-    if (seen) {
+    if (!loaderDue()) {
       markLoaderDone();
       setGone(true);
       return;
@@ -61,9 +57,7 @@ export function ClubLoader() {
     const finish = () => {
       if (leaving) return;
       leaving = true;
-      try {
-        sessionStorage.setItem(LOADER_KEY, "1");
-      } catch {}
+      markLoaderSeen();
       el.classList.add("is-leaving");
       html.classList.remove("loader-on");
       timers.push(

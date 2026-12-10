@@ -68,11 +68,11 @@ export function SeasonLine({ moments, fixtures, example = false }: { moments: Mo
               className={`sline-mark${on ? " is-on" : ""}${px > 80 ? " flip" : ""}`}
               style={{ left: `${px}%`, top: `${py}%` }}
               aria-pressed={on}
-              aria-label={`${shortDate(mo.date)}: ${mo.goals} goals, ${mo.total} for the season. ${mo.headline}.`}
+              aria-label={`${on ? `${mo.headline} ` : ""}${mo.total} goals: ${shortDate(mo.date)}, ${mo.goals} that night. ${on ? "" : `${mo.headline}.`}`.trim()}
               onClick={() => setSel(i)}
             >
               <span className="sline-label">
-                <span className="sline-what">{mo.headline}</span>
+                <span className="sline-what">{mo.headline}</span>{" "}
                 <span className="sline-num num">{mo.total} goals</span>
               </span>
               <i aria-hidden="true" />

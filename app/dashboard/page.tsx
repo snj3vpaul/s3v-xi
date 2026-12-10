@@ -150,6 +150,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                     <i className="is-B" style={{ flexGrow: d.results.B }} />
                   </span>
                 )}
+                {/* The tooltip above never shows on a phone, so say what the three numbers are. */}
+                <span className="dash-kpi-key">{TEAM_NAMES.A} wins · draws · {TEAM_NAMES.B} wins</span>
               </span>
             </div>
             <div className="dash-kpi" title={next ? `Managers with a valid seven saved for ${shortDate(next.date)}` : "No upcoming Thursday"}>

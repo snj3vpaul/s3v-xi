@@ -102,7 +102,7 @@ export function RulesDeck({ cards }: { cards: RuleCard[] }) {
             </div>
             <div className="deck-copy">
               <div className="deck-head">
-                <h3>{c.title}</h3>
+                <h2>{c.title}</h2>
                 <span className="deck-value num">{c.value}</span>
               </div>
               <p>{c.body}</p>

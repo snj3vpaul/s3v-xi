@@ -21,7 +21,7 @@ import { MotionRoot } from "@/components/motion/MotionRoot";
 import Link from "next/link";
 import { Analytics } from "@vercel/analytics/next";
 import { ClubLoader } from "@/components/loader/ClubLoader";
-import { LOADER_KEY } from "@/lib/client/loaderGate";
+import { LOADER_GATE_JS } from "@/lib/client/loaderGate";
 
 export const metadata: Metadata = {
   title: { default: `${CLUB.leagueName} | ${CLUB.tagline}`, template: `%s · ${CLUB.leagueName}` },
@@ -42,10 +42,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {/* The loader plays once per visit (browser session), on whichever page someone lands: otherwise hide it before first paint. */}
+        {/* The loader plays only on landing on the home page, at most monthly per device: otherwise hide it before first paint. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(sessionStorage.getItem(${JSON.stringify(LOADER_KEY)})==="1")document.documentElement.classList.add("no-loader");if(localStorage.getItem(${JSON.stringify(announceKey(ANNOUNCEMENT.id))}))document.documentElement.dataset.announce="off"}catch(e){}`,
+            __html: `${LOADER_GATE_JS};try{if(localStorage.getItem(${JSON.stringify(announceKey(ANNOUNCEMENT.id))}))document.documentElement.dataset.announce="off"}catch(e){}`,
           }}
         />
         <noscript><style>{`.club-loader{display:none!important}`}</style></noscript>
