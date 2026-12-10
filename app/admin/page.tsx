@@ -46,6 +46,7 @@ const ACTION: Record<AuditEntry["action"], string> = {
   "scorecard.tags": "Goal types tagged",
   "shots.remove": "Shot removed",
   "clock.set": "Match clock restarted",
+  "detail.set": "Detailed stats entered",
   "settings.update": "Settings changed",
 };
 

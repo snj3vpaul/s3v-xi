@@ -14,6 +14,11 @@ import { MATCH_MINUTES, fmtMinute } from "@/lib/league/matchClock";
 import { TeamsView } from "@/components/TeamsView";
 import { TeamShape } from "@/components/TeamShape";
 import { Kicker, Name, Points } from "@/components/ui";
+import { generateMatchCentre } from "@/lib/matchCentre/generate";
+import { fantasyLens, formStrip, headToHeadRecord, matchPreview, seasonCards, sideIn } from "@/lib/matchCentre/league";
+import { liveSelection } from "@/lib/league/captaincy";
+import { MatchCentre } from "@/components/matchCentre/MatchCentre";
+import { MatchPreview } from "@/components/matchCentre/Preview";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Match report" };
@@ -32,6 +37,20 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   const v2 = rulesVersionOf(m) >= 2;
   const v3 = rulesVersionOf(m) >= 3;
   const showDef = v3 && ranked.some((l) => l.defence);
+  // Match Centre once the scorecard is in; a preview from real history before that.
+  const centre =
+    m.status === "played" && m.draw
+      ? {
+          data: generateMatchCentre(m, { points: Object.fromEntries([...lines].map(([pid, l]) => [pid, l.points])) }),
+          lens: fantasyLens(m, rules),
+          h2h: headToHeadRecord(state.matchDays, m.kickoffAt, true),
+          cards: seasonCards(state.matchDays, m.kickoffAt, rules),
+          form: m.attendees
+            .map((pid) => ({ playerId: pid, side: sideIn(m, pid), form: formStrip(state.matchDays, pid, m.kickoffAt, true) }))
+            .filter((f): f is typeof f & { side: "A" | "B" } => !!f.side),
+        }
+      : null;
+  const preview = m.status !== "played" ? matchPreview(state.matchDays, m, liveSelection(state), rules) : null;
 
   return (
     <main className="wrap stack-lg">
@@ -43,6 +62,10 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
           {admin && m.draw && <Link className="btn btn-sm" href={`/admin/match/${m.id}`}>{m.scorecardAt ? "Correct scorecard" : "Enter scorecard"}</Link>}
         </div>
       </header>
+
+      {centre && (
+        <MatchCentre data={centre.data} motm={m.motm ?? {}} h2h={centre.h2h} lens={centre.lens} cards={centre.cards} form={centre.form} date={m.date} />
+      )}
 
       {m.draw ? (
         <>
@@ -136,7 +159,10 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
         </div>
       )}
 
-      {m.draw && hasShotLog(m) && (() => {
+      {preview && <MatchPreview preview={preview} cards={seasonCards(state.matchDays, undefined, rules)} isAdmin={admin} matchId={m.id} />}
+
+      {/* Live tally while the match is on; once the scorecard is in, the Match Centre's shot map has it. */}
+      {m.draw && !centre && hasShotLog(m) && (() => {
         const t = matchShots(m);
         const rows: { label: string; a: number; b: number }[] = [
           { label: "Shots", a: t.A.shots, b: t.B.shots },

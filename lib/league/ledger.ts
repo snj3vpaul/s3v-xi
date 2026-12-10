@@ -13,6 +13,7 @@ import { weeklyDates, zonedToUtc } from "./schedule";
 import { CLOCK_LIMIT_MINUTES, matchMinute } from "./matchClock";
 import { DEFAULT_RULES, cleanStyles, rulesVersionOf, validateAwards, validateScorecard, type ScoringRules } from "@/lib/scoring/rules";
 import { checkTeam, currentStars, isFormationValid } from "./pick7";
+import { cleanDetail, type DetailInput } from "@/lib/matchCentre/detail";
 import type {
   Absence,
   AbsenceReason,
@@ -857,6 +858,23 @@ export function setGoalStyles(
     { ...m, events },
     audit(ctx, { actor: "admin", action: "scorecard.tags", matchId, before: m.events.map(pick), after: events.map(pick) }),
   );
+}
+
+/**
+ * Detailed stats an admin typed in (Match Centre). Each value replaces the
+ * simulated one for that field; empty fields stay simulated. Never touches the
+ * scorecard, MOTM, team sheet or conduct, never changes points, and works on
+ * any played match. Saving with every field empty clears it.
+ */
+export function setMatchDetail(state: LeagueState, matchId: string, input: DetailInput, ctx: Ctx): LeagueState {
+  const m = findMatch(state, matchId);
+  if (m.scorecardAt === null) throw new LedgerError("Publish the scorecard first.");
+  const { detail, issues } = cleanDetail(m, input, ctx.now.toISOString());
+  if (issues.length) throw new LedgerError(issues.join(" "));
+  const next: MatchDay = { ...m };
+  if (detail) next.detail = detail;
+  else delete next.detail;
+  return replaceMatch(state, next, audit(ctx, { actor: "admin", action: "detail.set", matchId, before: m.detail ?? null, after: detail }));
 }
 
 // ---------------------------------------------------------------------------
