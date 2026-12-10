@@ -130,7 +130,7 @@ const PICK7_META: Record<string, { position: Position; stars?: Stars }> = {
   ghous: { position: "CAM" },
   abrar: { position: "CAM" },
   satnam: { position: "CAM" },
-  ajmer: { position: "CAM" },
+  ajmer: { position: "CAM" }, // shown as "JJ"
   vikram: { position: "ATT" },
   karminder: { position: "ATT" },
   harpreet: { position: "ATT" },
@@ -160,7 +160,16 @@ const MEMBER_NAMES = [
   "Nakul",
 ] as const;
 
-const DROPIN_NAMES = ["Savi", "Abrar", "Harry", "Ganga", "Awais", "Shakeel", "Sahir", "Satnam", "Ajmer"] as const;
+const DROPIN_NAMES = ["Savi", "Abrar", "Harry", "Ganga", "Awais", "Shakeel", "Sahir", "Satnam", "JJ"] as const;
+
+/**
+ * Players renamed after they joined: display name → original id. The id stays
+ * the same so every saved seven, captaincy and match record carries over and
+ * simply shows the new name.
+ */
+const RENAMED_IDS: Record<string, string> = {
+  JJ: "ajmer",
+};
 
 /**
  * Short names the group uses on WhatsApp, so a pasted team list still matches.
@@ -168,12 +177,13 @@ const DROPIN_NAMES = ["Savi", "Abrar", "Harry", "Ganga", "Awais", "Shakeel", "Sa
  */
 export const NICKNAMES: Record<string, readonly string[]> = {
   navneet: ["Nav"],
+  ajmer: ["Ajmer"],
 };
 
 const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
 const make = (name: string, kind: PlayerKind): Player => {
-  const id = slug(name);
+  const id = RENAMED_IDS[name] ?? slug(name);
   const meta = PICK7_META[id];
   return { id, name, kind, position: meta?.position ?? null, stars: meta?.stars ?? 2 };
 };
