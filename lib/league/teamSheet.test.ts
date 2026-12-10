@@ -1,5 +1,6 @@
 /** Team sheet (captains pick sides; admin enters them) and Pick 7 locking at kick-off. */
 import { describe, expect, it } from "vitest";
+import { getPlayer, ROSTER } from "@/config/club";
 import {
   LedgerError,
   createMatchDay,
@@ -116,6 +117,15 @@ Danish`);
     const red = Object.keys(sides).filter((k) => sides[k] === "B").sort();
     expect(white).toEqual(["archit", "ghous", "harpreet", "jedi", "sanjeev", "savi", "shakeel", "vineet"]);
     expect(red).toEqual(["danish", "gurnaam", "navneet", "raunak", "robin", "sahir", "tadas", "vikram"]);
+  });
+
+  it("TS07 Ajmer is now JJ: same id, so old picks carry over; both names still match", () => {
+    expect(getPlayer("ajmer")?.name).toBe("JJ");
+    expect(ROSTER.some((p) => p.name === "Ajmer")).toBe(false);
+    const { sides, unmatched } = parseTeamSheet(`White\nJJ\n\nRed\nSatnam`);
+    expect(unmatched).toEqual([]);
+    expect(sides).toEqual({ ajmer: "A", satnam: "B" });
+    expect(parseTeamSheet(`Red\nAjmer`).sides).toEqual({ ajmer: "B" });
   });
 });
 
