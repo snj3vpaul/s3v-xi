@@ -551,7 +551,9 @@ export function TeamPicker({
         )}
       </div>
 
-      <div className="row">
+      {/* Docks to the bottom of the screen while there are unsaved changes, so Save is never
+          two screens away from the squad list on a phone. */}
+      <div className={`row save-dock${dirty || (guest && picks.length > 0) ? " is-docked" : ""}`}>
         <button
           className="btn btn-primary"
           disabled={busy || !complete || !check.valid || !captain || (!dirty && !guest)}

@@ -8,6 +8,18 @@
    Never  pure #000/#fff, default blue, loud gradients.
    ===================================================================== */
 
+/* Metric-matched fallbacks. Line box from the fonts' own ascent/descent (same maths as next/font);
+   widths calibrated in the browser against the real faces at the light weights headlines and body
+   use (Fraunces 340 with SOFT/WONK, Manrope 400), ~2% narrow: a borderline headline may gain a line
+   when the real face lands, but a fallback never pushes a long one to an extra line.
+   Until the web fonts arrive, text is set in a local font scaled to the same width and
+   line box, so the swap no longer reflows the page: it caused CLS of 0.13–0.16 on /team
+   and the home hero. */
+@font-face { font-family: "Fraunces Fallback"; src: local("Times New Roman"), local("Liberation Serif"), local("Tinos"); size-adjust: 105%; ascent-override: 93.14%; descent-override: 24.29%; line-gap-override: 0%; }
+@font-face { font-family: "Fraunces Fallback"; font-style: italic; src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT"), local("Liberation Serif Italic"), local("Tinos Italic"); size-adjust: 98.5%; ascent-override: 99.29%; descent-override: 25.89%; line-gap-override: 0%; }
+@font-face { font-family: "Manrope Fallback"; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo"); size-adjust: 98.6%; ascent-override: 108.11%; descent-override: 30.43%; line-gap-override: 0%; }
+@font-face { font-family: "JetBrains Mono Fallback"; src: local("Courier New"), local("Liberation Mono"), local("Cousine"); size-adjust: 100%; ascent-override: 102.02%; descent-override: 30%; line-gap-override: 0%; }
+
 :root {
   color-scheme: light;
 
@@ -58,9 +70,9 @@
   --s-muted: #cdbfa6;
 
   /* --- Type --- */
-  --display: "Fraunces Variable", "Fraunces", Georgia, "Times New Roman", serif;
-  --body: "Manrope Variable", "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --display: "Fraunces Variable", "Fraunces", "Fraunces Fallback", Georgia, "Times New Roman", serif;
+  --body: "Manrope Variable", "Manrope", "Manrope Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono Variable", "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, "SF Mono", Menlo, monospace;
   --display-axes: "SOFT" 40, "WONK" 1;
 
   /* Fluid scale: 1.2 on phones → 1.25 on desktop */
@@ -127,6 +139,9 @@ body::after {
 }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+/* Links inside running text are underlined, so they don't rely on colour alone (WCAG 1.4.1). */
+:where(p, li, dd) > a:not([class]) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+:where(p, li, dd) > a:not([class]):hover { text-decoration-color: currentColor; }
 :focus-visible { outline: 1.5px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
 img, svg { max-width: 100%; }
 ::selection { background: rgba(201, 168, 92, 0.35); color: var(--ink); }
@@ -320,9 +335,24 @@ main.wrap { padding: 2.5rem 0 5rem; }
   .topbar-row, .topbar.is-slim .topbar-row { height: 60px; }
   .brand, .topbar.is-slim .brand { font-size: 1.3rem; }
 }
+@media (max-width: 860px) {
+  /* Thumb-sized controls in the bar: the clock and menu are the two things people tap on a phone. */
+  .menu-btn, .topbar-end .clock-btn { min-height: 44px; }
+  .topbar-row { gap: 0.75rem; }
+}
 @media (max-width: 420px) {
   .topbar-end .clock-pre { display: none; }
   .topbar-end .clock-tip { display: none; }
+}
+/* 320–359px phones: brand, clock and menu didn't fit (menu button ran 29px off-screen).
+   Keep all three; the menu becomes icon-only (its name stays for screen readers). */
+@media (max-width: 359px) {
+  .topbar-row { gap: 0.5rem; }
+  .topbar-end { gap: 0.4rem; }
+  .brand, .topbar.is-slim .brand { font-size: 1.18rem; }
+  .menu-btn { padding: 0 0.75rem; min-width: 44px; justify-content: center; }
+  .menu-btn .menu-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .topbar-end .clock-btn { padding-right: 0.6rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .topbar, .topbar-row, .brand, .nav-line, .clock-fill, .clock-tip, .menu-icon i { transition: none; }
@@ -441,6 +471,9 @@ th {
 td { padding: 0.65rem 0.5rem; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
 td.r, th.r { text-align: right; font-variant-numeric: lining-nums tabular-nums; }
 tr:last-child td { border-bottom: 0; }
+/* Row headers in the rules table read as body text, not column labels. */
+.rules-points tbody th { font: inherit; font-weight: 600; letter-spacing: normal; text-transform: none; color: var(--text); white-space: normal; padding: 0.65rem 0.5rem; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
+.rules-points tr:last-child th { border-bottom: 0; }
 .rank { font-family: var(--mono); font-weight: 450; font-size: 0.85rem; color: var(--muted); width: 2.6rem; font-variant-numeric: tabular-nums; }
 .pts { font-family: var(--display); font-variation-settings: var(--display-axes); font-weight: 400; font-size: 1.3rem; font-variant-numeric: lining-nums tabular-nums; }
 .neg { color: var(--danger); }
@@ -510,7 +543,13 @@ footer.site { margin-top: auto; }
 .deadline-bar { background: var(--espresso); color: #e9dfcb; font-size: 0.88rem; }
 .deadline-bar .wrap { display: flex; gap: 0.75rem; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 0.5rem 0; }
 .deadline-bar.warn { background: #3a2c14; color: #f1dfb2; }
-.deadline-bar a { color: var(--champagne); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.deadline-bar a { color: var(--champagne); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; display: inline-flex; align-items: center; min-height: 44px; }
+/* Phones: message and action side by side, so the strip is two lines, not three, above every page. */
+@media (max-width: 600px) {
+  .deadline-bar .wrap { flex-wrap: nowrap; padding: 0.15rem 0; line-height: 1.4; font-size: 0.84rem; }
+  .deadline-bar .wrap > span { min-width: 0; padding: 0.35rem 0; }
+  .deadline-bar a { flex: none; padding-left: 0.25rem; }
+}
 .countdown { font-family: var(--mono); font-weight: 450; font-size: 1.35rem; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
 
 /* ---------- Motion ---------- */
@@ -776,7 +815,8 @@ html.lenis, html.lenis body { height: auto; }
 .theme-night .text-link { color: var(--text); }
 
 @media (max-width: 760px) {
-  .orbit-stage::after { background: linear-gradient(to top, rgba(18, 17, 14, 0.94) 0%, rgba(18, 17, 14, 0.72) 45%, rgba(18, 17, 14, 0) 70%); }
+  /* The scrim reaches the hero eyebrow: the floodlight glare washed out "Free to play … RSFC" on phones. */
+  .orbit-stage::after { background: linear-gradient(to top, rgba(18, 17, 14, 0.94) 0%, rgba(18, 17, 14, 0.8) 52%, rgba(18, 17, 14, 0) 80%); }
   .chapter { align-items: flex-end; padding: 6rem 0 9rem; }
   .chapter-points { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem 0.8rem; }
   .chapter-points dd { font-size: 2.1rem; }
@@ -1312,7 +1352,7 @@ body:has(.orbit) .topbar.menu-open { background: #16140f; }
 .deck-tag i { width: 9px; height: 9px; border-radius: 50%; background: var(--champagne); box-shadow: 0 0 0 3px rgba(201, 168, 92, 0.25); }
 .deck-copy { padding: 1rem 0.75rem 0.6rem; display: flex; flex-direction: column; gap: 0.5rem; }
 .deck-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
-.deck-head h3 { margin: 0; font-size: 1.5rem; }
+.deck-head h2, .deck-head h3 { margin: 0; font-size: 1.5rem; }
 .deck-value { font-family: var(--display); font-variation-settings: var(--display-axes); font-size: 2rem; line-height: 1; color: var(--forest-ui); white-space: nowrap; }
 .deck-copy p { margin: 0; color: var(--text-2); max-width: 46ch; }
 .deck-copy .deck-example { padding-left: 0.75rem; border-left: 2px solid var(--champagne); color: var(--text); font-size: 0.95rem; }
@@ -1898,7 +1938,7 @@ a.chip { text-decoration: none; }
   .rules-points { box-shadow: none; overflow: visible; }
   .rules-points table, .rules-points tbody { display: block; }
   .rules-points tr { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--line); }
-  .rules-points td { display: block; width: auto !important; padding: 0; border: 0; }
+  .rules-points td, .rules-points tbody th { display: block; width: auto !important; padding: 0; border: 0; }
   .rules-points td:nth-child(3) { grid-column: 1 / -1; }
 }
 
@@ -1953,6 +1993,7 @@ a.chip { text-decoration: none; }
 .dash-delta { font-size: 0.8rem; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dash-delta.is-none { opacity: 0.75; }
 .dash-wdl { display: flex; gap: 2px; width: 100%; height: 8px; margin-bottom: 6px; }
+.dash-kpi-key { width: 100%; font-size: 0.74rem; color: var(--muted); line-height: 1.3; min-height: 2.6em; } /* room for two lines, so a font swap never changes the tile height */
 .dash-wdl i { display: block; min-width: 0; height: 100%; border-radius: 3px; }
 .dash-wdl .is-A { background: var(--offwhite); box-shadow: inset 0 0 0 1px var(--taupe); }
 .dash-wdl .is-D { background: var(--line); }
@@ -2021,3 +2062,26 @@ a.dash-name:hover { color: var(--forest-ui); }
   .dash-lb-row .dash-spark { display: none; }
   .dash-av { width: 28px; height: 28px; font-size: 0.8rem; }
 }
+
+/* Pick 7: the save row docks to the bottom of the viewport while there are unsaved changes. */
+.save-dock.is-docked {
+  position: sticky; bottom: 0; z-index: 5;
+  margin-inline: -0.75rem; padding: 0.65rem 0.75rem calc(0.65rem + env(safe-area-inset-bottom));
+  background: var(--surface); border-top: 1px solid var(--line-soft);
+  box-shadow: 0 -10px 24px -18px rgba(43, 33, 24, 0.45);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+.save-dock .btn { min-height: 44px; }
+
+/* Touch: rows people tap on a phone get a 44px target without changing the desktop density. */
+@media (pointer: coarse) {
+  .p7-table .linklike { min-height: 44px; display: inline-flex; align-items: center; }
+  details.round summary { min-height: 44px; align-items: center; }
+  a.dash-name { display: inline-flex; align-items: center; min-height: 44px; }
+  .panel-head a, .dash-card-head > a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+/* Squad: 27 cards, ~8,700 DOM nodes. Off-screen cards skip layout and paint until scrolled near;
+   "auto" remembers each card's real size once it has rendered, so the scrollbar stays honest. */
+.fut { content-visibility: auto; contain-intrinsic-size: auto 568px; }
+@media (max-width: 600px) { .fut { contain-intrinsic-size: auto 224px; } }

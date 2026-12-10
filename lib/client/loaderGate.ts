@@ -4,6 +4,34 @@
  * GPU and main thread. Resolves at once when the loader isn't showing.
  */
 export const LOADER_KEY = "rsfc-loader-seen";
+/** The intro replays at most this often per device. */
+export const LOADER_EVERY_MS = 30 * 86_400_000;
+
+/**
+ * Whether the opening loader should play: only when someone lands on the home
+ * page, and at most once a month per device. It used to play once per browser
+ * session on whichever page was opened, and links opened from the club chat start
+ * a fresh session in most in-app browsers, so regulars sat through ~2.6 s of intro
+ * on nearly every visit, including deep links to /team on match night.
+ * Kept in sync with the inline script in app/layout.tsx (LOADER_GATE_JS).
+ */
+export function loaderDue(): boolean {
+  if (window.location.pathname !== "/") return false;
+  try {
+    const at = Number(localStorage.getItem(LOADER_KEY));
+    return !(at && Date.now() - at < LOADER_EVERY_MS);
+  } catch {
+    return false;
+  }
+}
+
+/** Remembers that the loader has played on this device. */
+export function markLoaderSeen(): void {
+  try { localStorage.setItem(LOADER_KEY, String(Date.now())); } catch {}
+}
+
+/** Inline, pre-paint version of loaderDue(): hides the server-rendered loader before first paint when it shouldn't play. */
+export const LOADER_GATE_JS = `try{var a=+localStorage.getItem(${JSON.stringify(LOADER_KEY)});if(location.pathname!=="/"||(a&&Date.now()-a<${LOADER_EVERY_MS}))document.documentElement.classList.add("no-loader")}catch(e){document.documentElement.classList.add("no-loader")}`;
 export const LOADER_DONE_EVENT = "rsfc:loader-done";
 
 type W = Window & { __rsfcLoaderDone?: boolean };
@@ -19,7 +47,6 @@ export function loaderShowing(): boolean {
   const w = window as W;
   if (w.__rsfcLoaderDone) return false;
   if (document.documentElement.classList.contains("no-loader")) return false;
-  try { if (sessionStorage.getItem(LOADER_KEY) === "1") return false; } catch {}
   return !!document.querySelector(".club-loader");
 }
 

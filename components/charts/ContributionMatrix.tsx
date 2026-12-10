@@ -24,10 +24,12 @@ export function ContributionMatrix({
   return (
     <div className="table-wrap">
       <div className="heat" style={{ gridTemplateColumns: cols, minWidth: 84 + matches.length * 36 }} role="table" aria-label="Points per player per match day">
-        <div role="columnheader" />
-        {matches.map((m) => (
-          <div key={m.id} className="heat-head" role="columnheader">{m.label}</div>
-        ))}
+        <div style={{ display: "contents" }} role="row">
+          <div role="columnheader"><span className="sr-only">Player</span></div>
+          {matches.map((m) => (
+            <div key={m.id} className="heat-head" role="columnheader">{m.label}</div>
+          ))}
+        </div>
         {players.map((p) => (
           <div key={p.id} style={{ display: "contents" }} role="row">
             <div className="heat-name" role="rowheader">
@@ -38,7 +40,7 @@ export function ContributionMatrix({
               const v = p.perMatch[m.id];
               const tip = `${playerName(p.id)} · ${m.label}: ${v === undefined ? "did not play" : `${v} pts`}`;
               return (
-                <div key={m.id} role="cell" tabIndex={0} className={`heat-cell num ${v === undefined ? "dnp" : ""}`} style={cellStyle(v, max)} data-tip={tip} aria-label={tip}>
+                <div key={m.id} role="cell" className={`heat-cell num ${v === undefined ? "dnp" : ""}`} style={cellStyle(v, max)} data-tip={tip} aria-label={tip}>
                   {v === undefined ? "" : v}
                 </div>
               );

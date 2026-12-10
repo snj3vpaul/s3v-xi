@@ -173,10 +173,13 @@ export default async function RulesPage() {
         <h2>Points</h2>
         <div className="table-wrap rules-points" style={{ marginTop: "0.75rem" }}>
           <table>
+            <thead className="sr-only">
+              <tr><th scope="col">Event</th><th scope="col">Points</th><th scope="col">Detail</th></tr>
+            </thead>
             <tbody>
               {rows.map(([k, pts, v]) => (
                 <tr key={k}>
-                  <td style={{ fontWeight: 600, width: "28%" }}>{k}</td>
+                  <th scope="row" style={{ fontWeight: 600, width: "28%", textAlign: "left" }}>{k}</th>
                   <td className="num" style={{ width: "4.5rem", whiteSpace: "nowrap" }}>{pts}</td>
                   <td className="muted">{v}</td>
                 </tr>
