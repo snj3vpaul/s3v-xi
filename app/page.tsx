@@ -1,3 +1,4 @@
+import { Icon } from "@/components/Icon";
 import { Fragment } from "react";
 import Link from "next/link";
 import { CLUB, PICKABLE, ROSTER } from "@/config/club";
@@ -17,6 +18,9 @@ import { SquadNewsPanel } from "@/components/SquadNewsPanel";
 import { squadNews } from "@/lib/league/squadNews";
 import { OrbitStage, type OrbChapter } from "@/components/home/orbit/OrbitStage";
 import { ThursdayCards } from "@/components/home/ThursdayCards";
+import { HeroDeadline } from "@/components/home/HeroDeadline";
+import { Sealed } from "@/components/Sealed";
+import { liveSelection } from "@/lib/league/captaincy";
 
 export const dynamic = "force-dynamic";
 
@@ -48,6 +52,7 @@ export default async function Home() {
   const top3 = standings.filter((r) => r.played > 0).slice(0, 3);
   const squad = PICKABLE.length;
   const news = captaincyNews(state);
+  const live = liveSelection(state);
   const squadNewsData = squadNews(state);
   // The 3D captain showcase follows the open gameweek's most-captained player.
   const captain = news?.topCaptain?.playerId ?? news?.playerId ?? null;
@@ -73,36 +78,50 @@ export default async function Home() {
         <div className="orbit-track">
           <article className="chapter chapter-hero" aria-labelledby="hero-title">
             <div className="wrap">
-              <div className="chapter-copy">
-                <p className="eyebrow hero-in" style={{ ["--i" as string]: 0 }}>
-                  Free to play · Grassroots soccer · {CLUB.name}
-                </p>
+              <div className="chapter-copy kit-hero">
                 <h1 id="hero-title" className="hero-title">
-                  <Words text="Your club." from={1} /> <em><Words text="Your seven." from={3} /></em>
+                  <Words text="Your club." from={0} /> <em><Words text="Your seven." from={2} /></em>
                 </h1>
-                <p className="lede hero-in" style={{ ["--i" as string]: 5 }}>
-                  {CLUB.strapline} The hat splits whoever turns up into two teams, and the scoresheet does the rest. Before
-                  kick-off, back the seven you reckon will deliver.
-                </p>
-                <div className="hero-actions hero-in" style={{ ["--i" as string]: 6 }}>
-                  <Link className="btn btn-primary btn-lg" href="/team">Pick your seven</Link>
-                  <Link className="text-link" href="/rules">How scoring works <span aria-hidden="true">→</span></Link>
-                </div>
-                <p className="next-fixture hero-in" style={{ ["--i" as string]: 7 }}>
-                  <span className="dot" aria-hidden="true" />
-                  {next ? (
-                    <>
-                      Next: <b>{TEAM_NAMES.A} vs {TEAM_NAMES.B}</b> · {nextLabel} · {next.draw ? "teams posted · Pick 7 open" : "Pick 7 open"}
-                    </>
-                  ) : (
-                    <>Next fixture to be confirmed</>
-                  )}
-                </p>
+                {next ? (
+                  <div className="kh-kickoff hero-in" style={{ ["--i" as string]: 4 }}>
+                    <p className="kh-fixture">
+                      <span className="bib bib-A" aria-hidden="true" /> {TEAM_NAMES.A} v {TEAM_NAMES.B} <span className="bib bib-B" aria-hidden="true" />
+                      <span className="kh-when">{nextLabel}</span>
+                    </p>
+                    <HeroDeadline at={next.kickoffAt} serverNow={Date.now()} />
+                    <p className="kh-label">until Pick 7 locks at kick-off</p>
+                    <div className="hero-actions">
+                      <Link className="btn btn-primary btn-lg" href="/team">Pick your 7</Link>
+                      <Link className="text-link" href="/rules">How scoring works <Icon name="arrow-right" /></Link>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="hero-actions hero-in" style={{ ["--i" as string]: 4 }}>
+                    <Link className="btn btn-primary btn-lg" href="/team">Pick your 7</Link>
+                    <Link className="text-link" href="/rules">How scoring works <Icon name="arrow-right" /></Link>
+                  </div>
+                )}
+                {next && (
+                  <div className="hero-in" style={{ ["--i" as string]: 5 }}>
+                    <Sealed
+                      open={false}
+                      className="kh-sealed"
+                      title={live.teams === 1 ? "1 seven in" : `${live.teams} sevens in`}
+                      note="Who picked whom stays sealed until kick-off."
+                    >
+                      <ul className="kh-shirts" aria-hidden="true">
+                        {Array.from({ length: Math.min(12, Math.max(live.teams, 4)) }, (_, i) => (
+                          <li key={i}><Jersey side={i % 2 ? "B" : "A"} size={34} /></li>
+                        ))}
+                      </ul>
+                    </Sealed>
+                  </div>
+                )}
                 {lastPlayed && (() => {
                   const sc = scoreline(lastPlayed.events);
                   return (
-                    <p className="last-result hero-in" style={{ ["--i" as string]: 8 }}>
-                      Last Thursday: <b>{TEAM_NAMES.A} {sc.A}–{sc.B} {TEAM_NAMES.B}</b> · <a href="#thursday">The night in brief <span aria-hidden="true">↓</span></a>
+                    <p className="last-result hero-in" style={{ ["--i" as string]: 6 }}>
+                      Last Thursday: <b>{TEAM_NAMES.A} {sc.A}–{sc.B} {TEAM_NAMES.B}</b> · <a href="#thursday">The night in brief <Icon name="arrow-down" /></a>
                     </p>
                   );
                 })()}
@@ -115,7 +134,7 @@ export default async function Home() {
               <div className="chapter-copy" data-reveal>
                 <p className="kicker"><b>Chapter / 01</b></p>
                 <h2 id="ch-1-title" className="chapter-title">
-                  The scoresheet <Link href="/rules" className="chapter-go" aria-label="Read the scoring rules">↗</Link>
+                  The scoresheet <Link href="/rules" className="chapter-go" aria-label="Read the scoring rules"><Icon name="arrow-up-right" /></Link>
                 </h2>
                 <p className="chapter-tag">Where every point comes from</p>
                 <dl className="chapter-points">
@@ -137,7 +156,7 @@ export default async function Home() {
               <div className="chapter-copy" data-reveal>
                 <p className="kicker"><b>Chapter / 02</b></p>
                 <h2 id="ch-2-title" className="chapter-title">
-                  Your seven <Link href="/team" className="chapter-go" aria-label="Pick your seven">↗</Link>
+                  Your seven <Link href="/team" className="chapter-go" aria-label="Pick your seven"><Icon name="arrow-up-right" /></Link>
                 </h2>
                 <p className="chapter-tag">Pick {CLUB.picksPerSelector}, FPL-style</p>
                 <p className="chapter-body">
@@ -148,7 +167,7 @@ export default async function Home() {
                   {lineup.map((id) => (
                     <li key={id}>
                       <Jersey side={sides[id] ?? "A"} size={64} mark={initial(id)} />
-                      <Name id={id} />
+                      <span className="lineup-name"><Name id={id} /></span>
                     </li>
                   ))}
                 </ul>
@@ -161,7 +180,7 @@ export default async function Home() {
               <div className="chapter-copy" data-reveal>
                 <p className="kicker"><b>Chapter / 03</b></p>
                 <h2 id="ch-3-title" className="chapter-title">
-                  Thursday, 10&nbsp;pm <Link href="/matches" className="chapter-go" aria-label="Fixtures and results">↗</Link>
+                  Thursday, 10&nbsp;pm <Link href="/matches" className="chapter-go" aria-label="Fixtures and results"><Icon name="arrow-up-right" /></Link>
                 </h2>
                 <p className="chapter-tag">{next ? <>Next: {nextLabel}</> : "Weekly until summer"}</p>
                 <p className="chapter-body">
@@ -208,8 +227,8 @@ export default async function Home() {
             <h2 id="the-table">The table</h2>
             {top3.length > 0 && (
               <div className="row">
-                <Link className="text-link" href="/table">Full table <span aria-hidden="true">→</span></Link>
-                <Link className="text-link" href="/stats">Season charts <span aria-hidden="true">→</span></Link>
+                <Link className="text-link" href="/table">Full table <Icon name="arrow-right" /></Link>
+                <Link className="text-link" href="/stats">Season charts <Icon name="arrow-right" /></Link>
               </div>
             )}
           </div>

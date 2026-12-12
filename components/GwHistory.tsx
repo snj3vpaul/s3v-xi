@@ -27,8 +27,8 @@ function Changes({ c, hidden }: { c: GwChanges; hidden: boolean }) {
   if (hidden) {
     const bits = [c.transfers ? plural(c.transfers, "transfer") : null, c.captain ? "new captain" : null, c.vice ? "new vice" : null, c.bench ? "new bench" : null];
     return (
-      <span>
-        {bits.filter(Boolean).join(" · ")} <span className="muted">· revealed at kick-off</span>
+      <span className="seal-chip" title="Which players stays sealed until kick-off">
+        {bits.filter(Boolean).join(" · ")} <small>sealed until kick-off</small>
       </span>
     );
   }

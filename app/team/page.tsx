@@ -1,3 +1,5 @@
+import { Icon } from "@/components/Icon";
+import { currentSides } from "@/lib/league/sides";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CHIPS, CLUB, PICKABLE, playerName } from "@/config/club";
@@ -47,6 +49,7 @@ export const metadata: Metadata = { title: "My Team" };
 
 export default async function TeamPage() {
   const [state, me] = await Promise.all([getState(), currentUser()]);
+  const sides = currentSides(state);
   const now = new Date();
   const next = nextDeadlineMatch(state, now);
   const live = upcoming(state, now);
@@ -115,6 +118,7 @@ export default async function TeamPage() {
             )}
           </div>
           <TeamPicker
+            sides={sides}
             guest
             initial={[]}
             saved={[]}
@@ -177,6 +181,7 @@ export default async function TeamPage() {
             )}
             <SquadNewsPanel news={news} mine={mine} />
             <TeamPicker
+            sides={sides}
               initial={legacy ? fitToFormation(squad) : squad}
               saved={squad}
               savedCaptain={myCaptain}
@@ -262,7 +267,7 @@ export default async function TeamPage() {
                   <div className="stat-tile"><div className="v num">{myRow.points}</div><div className="l">points</div></div>
                   <div className="stat-tile"><div className="v num">{myRow.totalPicks ? Math.round((myRow.hits / myRow.totalPicks) * 100) : 0}%</div><div className="l">hit rate</div></div>
                 </div>
-                <p className="small" style={{ margin: 0 }}><Link href="/table#pick7">See the full Pick 7 table →</Link></p>
+                <p className="small" style={{ margin: 0 }}><Link href="/table#pick7">See the full Pick 7 table <Icon name="arrow-right" /></Link></p>
                 </>
               ) : (
                 <p className="muted" style={{ margin: 0 }}>Pick your seven to join the table on 0 points.</p>

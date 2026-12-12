@@ -1,3 +1,4 @@
+import { Icon } from "@/components/Icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -52,7 +53,7 @@ export default async function ScorecardPage({ params }: { params: Promise<{ id: 
             : version >= 2
               ? "Log each goal, pick a Man of the Match for each team, then check conduct: fair play and who did their goalkeeper and sub stints."
               : "One entry per goal, in order. Pick the type first — it decides who can get an assist."}{" "}
-          <Link href={`/matches/${m.id}`}>Match report →</Link>
+          <Link href={`/matches/${m.id}`}>Match report <Icon name="arrow-right" /></Link>
         </p>
       </header>
 

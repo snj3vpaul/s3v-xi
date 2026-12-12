@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/Icon";
 import { useEffect, useRef, useState } from "react";
 import { loaderDue, markLoaderDone, markLoaderSeen } from "@/lib/client/loaderGate";
 import { reducedMotion } from "@/lib/client/motion";
@@ -146,7 +147,7 @@ export function ClubLoader() {
       </div>
 
       <button type="button" className="club-loader-skip" onClick={() => skip.current()}>
-        Skip <span aria-hidden="true">→</span>
+        Skip <Icon name="arrow-right" />
       </button>
     </div>
   );

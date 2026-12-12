@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/Icon";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getPlayer, playerName, POSITION_LABEL } from "@/config/club";
@@ -63,10 +64,6 @@ export function CaptaincyNews({ news: initial, sides = {} }: { news: News; sides
   return (
     <section className="news theme-night" aria-labelledby="news-headline">
       <div className="wrap news-inner">
-        <div className="news-flag">
-          <span className="news-pill"><span className="news-dot" aria-hidden="true" />This week in Pick 7</span>
-          <span className="news-desk">{gwLabel} · updates as sevens are saved</span>
-        </div>
 
         <div className="news-story">
           <Jersey side={sides[playerId] ?? "A"} size={56} mark={name.charAt(0).toUpperCase()} className="news-jersey" />
@@ -85,7 +82,7 @@ export function CaptaincyNews({ news: initial, sides = {} }: { news: News; sides
               {pos && <div><dt>Position</dt><dd>{POSITION_LABEL[pos].one}</dd></div>}
             </dl>
           </div>
-          <Link className="news-cta text-link" href="/team">Pick your seven <span aria-hidden="true">→</span></Link>
+          <Link className="news-cta text-link" href="/team">Pick your seven <Icon name="arrow-right" /></Link>
         </div>
       </div>
 

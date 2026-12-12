@@ -1,4 +1,6 @@
 "use client";
+
+import { Icon } from "@/components/Icon";
 /** Chapter 03: WhoScored-style rated line-ups; tap a player for an Opta-style radar and a heat map. */
 import { useState } from "react";
 import { isDropIn, playerName, POSITIONS } from "@/config/club";
@@ -80,7 +82,7 @@ function Detail({ p, real }: { p: McPlayer; real: MatchCentreData["real"]["playe
         <h4 className="mc-player-name">
           <SideMark side={p.side} /> {playerName(p.playerId)}
           {isDropIn(p.playerId) && <span className="mc-dropin">drop-in</span>}
-          {p.motm && <span className="mc-motm"> ★ MOTM</span>}
+          {p.motm && <span className="mc-motm"> <Icon name="star" /> MOTM</span>}
         </h4>
         <Rating v={p.rating} size="lg" />
       </div>

@@ -1,3 +1,4 @@
+import { Icon } from "@/components/Icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -61,7 +62,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
         <Kicker label="Match report" no={format ?? undefined} />
         <h1>{m.label || fmtDate(m.date)}</h1>
         <div className="row">
-          <Link href="/matches">← All matches</Link>
+          <Link href="/matches"><Icon name="arrow-left" /> All matches</Link>
           {admin && m.draw && <Link className="btn btn-sm" href={`/admin/match/${m.id}`}>{m.scorecardAt ? "Correct scorecard" : "Enter scorecard"}</Link>}
         </div>
       </header>
@@ -73,7 +74,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
       {totw && totw.seven.length > 0 && (
         <section className="stack" aria-labelledby="totw-h">
           <h2 id="totw-h" className="mgrid-title">
-            Team of the Week <Link className="small" href={`/team-of-the-week?gw=${totw.gw}`}>Every week ↗</Link>
+            Team of the Week <Link className="small" href={`/team-of-the-week?gw=${totw.gw}`}>Every week <Icon name="arrow-up-right" /></Link>
           </h2>
           <TeamOfWeekBoard team={totw} matchLink={false} />
         </section>
@@ -153,7 +154,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
                       {v2 && (
                         <>
                           <td className="r">{l.wins ? "🏆" : ""}</td>
-                          <td className="r">{l.motm ? "★" : ""}</td>
+                          <td className="r">{l.motm ? <Icon name="star" label="Man of the Match" /> : ""}</td>
                           <td className="r">{l.fairPlay ? "✓" : "–"}</td>
                           <td className="r">{l.rotationMissed ? <span className="neg">−2</span> : "✓"}</td>
                           {showDef && <td className="r">{l.defence ? `+${l.defence}` : ""}</td>}

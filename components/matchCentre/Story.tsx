@@ -1,3 +1,4 @@
+import { Icon } from "@/components/Icon";
 /** Chapter 01 – The Story: score header, scorers with minutes, Sofascore-style momentum. */
 import { playerName } from "@/config/club";
 import { fmtMinute } from "@/lib/league/matchClock";
@@ -41,7 +42,7 @@ export function ScoreHeader({ data, motm }: { data: MatchCentreData; motm: Parti
                 <span className="mc-scorer-name">
                   {playerName(gs[0].scorerId)}
                   {gs[0].ownGoal && <span className="muted"> (own goal)</span>}
-                  {motm[s] === gs[0].scorerId && !gs[0].ownGoal && <span className="mc-motm" title="Man of the Match"> ★</span>}
+                  {motm[s] === gs[0].scorerId && !gs[0].ownGoal && <span className="mc-motm" title="Man of the Match"> <Icon name="star" /></span>}
                 </span>{" "}
                 <span className="mc-scorer-mins num">{gs.map(minuteLabel).join(", ")}</span>
                 <span className="mc-scorer-assists small muted">

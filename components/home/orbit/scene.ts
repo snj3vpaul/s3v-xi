@@ -99,22 +99,22 @@ function kitFor(kind: OrbKind, panels: Panel[]): Kit {
     case "draw":
       // White vs Red: the ball is split down the middle.
       return {
-        color: (p) => (p.center.x < 0 ? (r() < 0.5 ? "#f5f0e6" : "#e7dcc8") : r() < 0.5 ? "#9e3b2e" : "#7e2d23"),
+        color: (p) => (p.center.x < 0 ? (r() < 0.5 ? "#f4f6f8" : "#d9e0e7") : r() < 0.5 ? "#c8503f" : "#9b3a2e"),
         glow: new Set(),
-        glowColor: "#c9a85c",
-        edge: "#c9a85c",
+        glowColor: "#8ec2e6",
+        edge: "#8b9bab",
       };
     case "scoresheet": {
-      const greens = ["#26302a", "#2f5a44", "#3e6b52", "#1e2a23"];
-      return { color: () => greens[Math.floor(r() * greens.length)], glow: pickIdx(5, (p) => !p.pent), glowColor: "#d9a441", edge: "#c9a85c" };
+      const greens = ["#1a1e23", "#222830", "#2b323b", "#151a1f"];
+      return { color: () => greens[Math.floor(r() * greens.length)], glow: pickIdx(5, (p) => !p.pent), glowColor: "#8ec2e6", edge: "#5d6c7b" };
     }
     case "seven": {
-      const espresso = ["#2b2118", "#1c1a17", "#3a3128", "#241e18"];
-      return { color: () => espresso[Math.floor(r() * espresso.length)], glow: pickIdx(7, () => true), glowColor: "#c9a85c", edge: "#c9a85c" };
+      const espresso = ["#13161a", "#1a1e23", "#0f1215", "#222830"];
+      return { color: () => espresso[Math.floor(r() * espresso.length)], glow: pickIdx(7, () => true), glowColor: "#f0ad3c", edge: "#5d6c7b" };
     }
     case "thursday":
     default:
-      return { color: (p) => (p.pent ? "#171412" : r() < 0.5 ? "#f5f0e6" : "#e7dcc8"), glow: new Set(), glowColor: "#c9a85c", edge: "#c9a85c" };
+      return { color: (p) => (p.pent ? "#13161a" : r() < 0.5 ? "#e8eef3" : "#c9d4de"), glow: new Set(), glowColor: "#8ec2e6", edge: "#8b9bab" };
   }
 }
 
@@ -163,7 +163,7 @@ function buildBall(T: THREE, kind: OrbKind, panels: Panel[]): THREENS.Group {
     const gg = new T.BufferGeometry();
     gg.setAttribute("position", new T.Float32BufferAttribute(glowPos, 3));
     const gm = new T.MeshStandardMaterial({
-      color: "#120e08",
+      color: "#0c0e10",
       emissive: kit.glowColor,
       emissiveIntensity: 1.25,
       metalness: 0,
@@ -211,20 +211,20 @@ void main(){
   float bands = smoothstep(-0.25, 0.25, sin(p.x * 95.0 + fbm(p.xz * 14.0) * 1.6));
   float grain = fbm(p.xz * 260.0 + uTime * 0.01);
   float rough = fbm(p.xz * 40.0);
-  vec3 turf = mix(vec3(0.040, 0.075, 0.046), vec3(0.068, 0.120, 0.074), bands);
-  turf = mix(turf, vec3(0.085, 0.10, 0.07), rough * 0.35) + grain * 0.03;
+  vec3 turf = mix(vec3(0.040, 0.050, 0.060), vec3(0.060, 0.074, 0.088), bands);
+  turf = mix(turf, vec3(0.075, 0.085, 0.10), rough * 0.35) + grain * 0.03;
   // Chalk: halfway line running away from the camera, centre circle and spot.
   float r = length(p.xz);
   float line = 1.0 - smoothstep(0.0009, 0.0024, abs(p.x));
   float circle = 1.0 - smoothstep(0.0010, 0.0026, abs(r - 0.105));
   float spot = 1.0 - smoothstep(0.0035, 0.006, r);
   float chalk = max(max(line, circle), spot);
-  turf = mix(turf, vec3(0.80, 0.78, 0.70), chalk * 0.55);
+  turf = mix(turf, vec3(0.86, 0.90, 0.94), chalk * 0.55);
   // Floodlit from behind the horizon.
   vec3 L = normalize(vec3(-0.25, 0.85, -0.55));
   float diff = clamp(dot(n, L), 0.0, 1.0);
   float rim = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 5.0);
-  vec3 col = turf * (0.18 + 0.8 * diff) + vec3(0.79, 0.66, 0.40) * rim * 0.9;
+  vec3 col = turf * (0.18 + 0.8 * diff) + vec3(0.50, 0.68, 0.82) * rim * 0.7;
   gl_FragColor = vec4(col, 1.0);
 }`;
 
@@ -235,7 +235,7 @@ const ATMO_FRAG = /* glsl */ `
 varying vec3 vN;
 void main(){
   float i = pow(clamp(0.55 - dot(vN, vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 4.0);
-  gl_FragColor = vec4(vec3(0.82, 0.70, 0.46) * i * 0.85, 1.0);
+  gl_FragColor = vec4(vec3(0.50, 0.68, 0.82) * i * 0.6, 1.0);
 }`;
 
 /* ------------------------------------------------------------------ */
@@ -280,7 +280,7 @@ export function createOrbitScene(T: THREE, RoomEnvironment: new () => THREENS.Sc
   host.appendChild(canvas);
 
   const scene = new T.Scene();
-  scene.background = new T.Color("#0d100e");
+  scene.background = new T.Color("#13161a");
   const pmrem = new T.PMREMGenerator(renderer);
   const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
   scene.environment = envRT.texture;
@@ -290,10 +290,10 @@ export function createOrbitScene(T: THREE, RoomEnvironment: new () => THREENS.Sc
   camera.position.set(0, 0, 10);
 
   scene.add(new T.AmbientLight(0xffffff, 0.12));
-  const key = new T.DirectionalLight(0xfff1dc, 2.0);
+  const key = new T.DirectionalLight(0xeef4fa, 2.0);
   key.position.set(-4, 6, 6);
   scene.add(key);
-  const rim = new T.DirectionalLight(0xd9b877, 2.4);
+  const rim = new T.DirectionalLight(0x8ec2e6, 2.2);
   rim.position.set(5, 1, -6);
   scene.add(rim);
 
@@ -304,17 +304,17 @@ export function createOrbitScene(T: THREE, RoomEnvironment: new () => THREENS.Sc
     c.width = c.height = 128;
     const g = c.getContext("2d")!;
     const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-    grad.addColorStop(0, "rgba(255,247,226,1)");
-    grad.addColorStop(0.12, "rgba(255,238,200,0.75)");
-    grad.addColorStop(0.4, "rgba(240,214,160,0.18)");
-    grad.addColorStop(1, "rgba(240,214,160,0)");
+    grad.addColorStop(0, "rgba(240,246,252,1)");
+    grad.addColorStop(0.12, "rgba(226,236,246,0.75)");
+    grad.addColorStop(0.4, "rgba(196,214,232,0.16)");
+    grad.addColorStop(1, "rgba(196,214,232,0)");
     g.fillStyle = grad;
     g.fillRect(0, 0, 128, 128);
     return new T.CanvasTexture(c);
   })();
   const lights = new T.Group();
-  const lampMat = new T.SpriteMaterial({ map: glowTex, color: 0xfff1d6, transparent: true, depthWrite: false, blending: T.AdditiveBlending });
-  const beamMat = new T.MeshBasicMaterial({ color: 0xf3dfb4, transparent: true, opacity: 0.026, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide });
+  const lampMat = new T.SpriteMaterial({ map: glowTex, color: 0xeef4fa, transparent: true, depthWrite: false, blending: T.AdditiveBlending });
+  const beamMat = new T.MeshBasicMaterial({ color: 0xdfe9f2, transparent: true, opacity: 0.024, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide });
   for (const [x, y, z] of [[-14, 5.2, -30], [-5.5, 6.2, -38], [5.5, 6.2, -38], [14, 5.2, -30]] as const) {
     const lamp = new T.Sprite(lampMat);
     lamp.position.set(x, y, z);
@@ -332,7 +332,7 @@ export function createOrbitScene(T: THREE, RoomEnvironment: new () => THREENS.Sc
   const haze: number[] = [];
   for (let i = 0; i < 420; i++) haze.push((sr() - 0.5) * 40, -2 + Math.pow(sr(), 1.6) * 12, -8 - sr() * 30);
   hazeGeo.setAttribute("position", new T.Float32BufferAttribute(haze, 3));
-  const stars = new T.Points(hazeGeo, new T.PointsMaterial({ color: 0xf2e2bd, size: 0.07, sizeAttenuation: true, transparent: true, opacity: 0.5, depthWrite: false }));
+  const stars = new T.Points(hazeGeo, new T.PointsMaterial({ color: 0xc8d6e2, size: 0.07, sizeAttenuation: true, transparent: true, opacity: 0.5, depthWrite: false }));
   scene.add(stars);
 
   // Pitch planet

@@ -1,12 +1,12 @@
+import { Icon, Delta } from "@/components/Icon";
 import type { Metadata } from "next";
 import type React from "react";
 import Link from "next/link";
 import { POSITIONS, POSITION_LABEL, isDropIn, type Position } from "@/config/club";
 import { DropInBadge, Kicker } from "@/components/ui";
-import { Mascot } from "@/components/Mascot";
-import { AnimePortrait } from "@/components/AnimePortrait";
-import { HoloCard } from "@/components/HoloCard";
-import { portraitFor } from "@/config/portraits";
+import { JerseyBack } from "@/components/Jersey";
+import { currentSides } from "@/lib/league/sides";
+import type { Side } from "@/lib/league/types";
 import { FACE_LABEL, FACE_STATS, RATINGS_SEED, SKILLS, rate, type FaceStat } from "@/lib/league/ratings";
 import { squadPulse, type Impact, type RatingPoint } from "@/lib/league/squadPulse";
 import { SquadSearch } from "@/components/squad/SquadSearch";
@@ -114,51 +114,42 @@ function PitchMarks() {
   );
 }
 
-function Card({ r, week }: { r: FormRating; week: CardWeek }) {
+function Card({ r, week, side }: { r: FormRating; week: CardWeek; side: Side }) {
   const inForm = !r.form.fixed && r.form.total > 0;
   const d = week.delta;
   const tags = [r.style, ...r.traits.filter((t) => SIGNATURE.has(t))].slice(0, 3);
-  const look = portraitFor(r.id);
-  const phase = (r.id.length * 0.9) % 5;
   const badge =
     d !== 0 ? (
       <span className="fut-tag">
         <span className={`fut-form ${d > 0 ? "is-up" : "is-down"}${Math.abs(d) >= 2 ? " is-big" : ""}`} title="Card rating change from the latest match">
-          {d > 0 ? `▲${d}` : `▼${-d}`}<span className="fut-form-wk"> this week</span>
+          <Delta v={d} /><span className="fut-form-wk"> this week</span>
         </span>
       </span>
     ) : (
       inForm && (
         <span className="fut-tag">
-          <span className="fut-form is-up" title="Above their scouted level">In form ▲</span>
+          <span className="fut-form is-up" title="Above their scouted level">In form <Icon name="up" /></span>
         </span>
       )
     );
   const goalDna = Object.entries(week.impact?.goalTypes ?? {}).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0));
   return (
-    <HoloCard
+    <article
       id={r.id}
       className={`fut fut-${r.position.toLowerCase()}${Math.abs(d) >= 2 ? " fut-big-move" : ""}`}
-      style={{ "--pt-phase": `${phase}s` } as React.CSSProperties}
-      idle={!!look}
-      label={`${r.name}, ${POSITION_LABEL[r.position].one}, card rating ${r.ovr}`}
-      phase={phase}
+      aria-label={`${r.name}, ${POSITION_LABEL[r.position].one}, card rating ${r.ovr}`}
     >
       <header className="fut-stage">
         <PitchMarks />
-        {look ? (
-          <AnimePortrait id={r.id} look={look} phase={phase} className="fut-portrait" />
-        ) : (
-          <Mascot id={r.id} size={132} className="fut-stage-mascot" />
-        )}
-        <span className="fut-ovr">
-          <b title="Card rating">{r.ovr}</b>
-          <span>{r.position}</span>
-        </span>
+        <JerseyBack side={side} name={r.name} number={r.ovr} size={212} className="fut-shirt" />
+        <span className="fut-pos">{r.position}</span>
         {badge}
       </header>
       <h2 className="fut-name">
-        {r.name}
+        <span className="sr-only">
+          {r.name}, card rating {r.ovr}
+        </span>
+        <span aria-hidden="true">{POSITION_LABEL[r.position].one}</span>
         {isDropIn(r.id) && <DropInBadge />}
       </h2>
       <p className="fut-tags">{tags.join(" · ")}</p>
@@ -173,7 +164,7 @@ function Card({ r, week }: { r: FormRating; week: CardWeek }) {
             <span className="fut-rating-n">{r.ovr}</span>
             <span className="fut-rating-l">
               card rating
-              {d !== 0 && <b className={d > 0 ? "is-up" : "is-down"}> {d > 0 ? `▲${d}` : `▼${-d}`}</b>}
+              {d !== 0 && <b className={d > 0 ? "is-up" : "is-down"}> <Delta v={d} /></b>}
             </span>
           </div>
           <Sparkline tl={week.timeline} />
@@ -185,7 +176,7 @@ function Card({ r, week }: { r: FormRating; week: CardWeek }) {
               <div key={g} title={FACE_LABEL[g]}>
                 <dd>
                   {r.face[g]}
-                  {ch !== 0 && <small className={ch > 0 ? "is-up" : "is-down"}>{ch > 0 ? `▲${ch}` : `▼${-ch}`}</small>}
+                  {ch !== 0 && <small className={ch > 0 ? "is-up" : "is-down"}><Delta v={ch} /></small>}
                 </dd>
                 <dt>{g}</dt>
               </div>
@@ -233,7 +224,7 @@ function Card({ r, week }: { r: FormRating; week: CardWeek }) {
           ))}
         </div>
       </details>
-    </HoloCard>
+    </article>
   );
 }
 
@@ -245,6 +236,7 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
   const state = exampleSeed ? simulateSeason(exampleSeed, 6).state : await getState();
   const { played, standings, rules } = deriveSeason(state);
   const squad = squadWithForm(formMoves(played, standings));
+  const sides = currentSides(state);
   const pulse = squadPulse(played, state.matchDays, rules, squad);
   const lastId = pulse.latest?.matchId;
   const weekOf = (r: FormRating): CardWeek => {
@@ -301,15 +293,15 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
             </b>
             {up.length > 0 && (
               <span>
-                <span className="is-up">▲ Up</span> {names(up)}
+                <span className="is-up"><Icon name="up" /> Up</span> {names(up)}
               </span>
             )}
             {down.length > 0 && (
               <span>
-                <span className="is-down">▼ Down</span> {names(down)}
+                <span className="is-down"><Icon name="down" /> Down</span> {names(down)}
               </span>
             )}
-            <Link href="/stats#pulse">The week in charts →</Link>
+            <Link href="/stats#pulse">The week in charts <Icon name="arrow-right" /></Link>
           </p>
         )}
       </header>
@@ -342,7 +334,7 @@ export default async function SquadPage({ searchParams }: { searchParams: Promis
             <div className="fut-grid">
               {g.players.map((r) => (
                 <div key={r.id} className="fut-cell" data-squad-name={r.name.toLowerCase()}>
-                  <Card r={r} week={weekOf(r)} />
+                  <Card r={r} week={weekOf(r)} side={sides[r.id] ?? "A"} />
                 </div>
               ))}
             </div>

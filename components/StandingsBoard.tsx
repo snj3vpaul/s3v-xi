@@ -47,7 +47,7 @@ function Form({ values }: { values: number[] }) {
   );
 }
 
-export function StandingsBoard({ rows, played, through }: { rows: BoardRow[]; played: number; through: string }) {
+export function StandingsBoard({ rows, played, through, sides = {} }: { rows: BoardRow[]; played: number; through: string; sides?: Record<string, "A" | "B"> }) {
   const [hot, setHot] = useState<string | null>(null);
   const [sort, setSort] = useState<SortKey>("points");
   const [open, setOpen] = useState<string | null>(null);
@@ -88,12 +88,11 @@ export function StandingsBoard({ rows, played, through }: { rows: BoardRow[]; pl
     <>
       <section className="tb-hero">
         <div className="tb-hero-copy">
-          <p className="tb-through">{through}</p>
           <h1 className="tb-title">
             The <em>table.</em>
           </h1>
           <p className="lede">
-            Every point scored this season is one grain in the orb. Point at or tap a name, or the orb, to see whose they are.
+            {through}. Every point scored this season is one grain in the orb. Point at or tap a name, or the orb, to see whose they are.
           </p>
           {podium.length > 0 && (
             <ol className="podium">
@@ -181,7 +180,7 @@ export function StandingsBoard({ rows, played, through }: { rows: BoardRow[]; pl
                             setOpen(isOpen ? null : r.id);
                           }}
                         >
-                          <Mascot id={r.id} variant="head" size={28} />
+                          <Mascot id={r.id} side={sides[r.id]} variant="head" size={28} />
                           <span>{r.name}</span>
                           {r.dropin && <DropInBadge />}
                         </button>

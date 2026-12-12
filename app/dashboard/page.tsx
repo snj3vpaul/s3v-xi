@@ -1,3 +1,4 @@
+import { Icon } from "@/components/Icon";
 /*
  * League dashboard. Layout: Leaderboard ("who is winning, and who is moving?").
  * Built with the dashboard-design skill on this project's own tokens (bone, espresso,
@@ -19,6 +20,8 @@ import { buildPick7Table } from "@/lib/league/pick7Table";
 import { shortDate } from "@/lib/format";
 import { currentUser } from "@/lib/server/session";
 import { getState } from "@/lib/server/store";
+import { currentSides } from "@/lib/league/sides";
+import { Mascot } from "@/components/Mascot";
 import { DropInBadge, Empty, Kicker } from "@/components/ui";
 import { isDropIn } from "@/config/club";
 
@@ -63,7 +66,7 @@ function Delta({ k, unit = "" }: { k: Kpi; unit?: string }) {
   if (diff === 0) return <span className="dash-delta">±0 vs before</span>;
   return (
     <span className="dash-delta" title={`${k.prev}${unit} in the four Thursdays before`}>
-      <span aria-hidden="true">{diff > 0 ? "▲" : "▼"}</span> {Math.abs(diff)}{unit} vs before
+      <Icon name={diff > 0 ? "up" : "down"} /> {Math.abs(diff)}{unit} vs before
     </span>
   );
 }
@@ -72,6 +75,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const q = await searchParams;
   const range: DashRange = q.range === "4" ? 4 : "season";
   const [state, me] = await Promise.all([getState(), currentUser()]);
+  const sides = currentSides(state);
   const rules = rulesFrom(state.settings);
   const d = buildDashboard(state, rules, range);
   const latest = d.window.at(-1) ?? null;
@@ -178,7 +182,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 return (
                   <li key={p.id} className="dash-lb-row">
                     <span className="dash-rank num">{p.rank}{p.sharedRank ? "=" : ""}</span>
-                    <span className="dash-av" aria-hidden="true">{p.name.charAt(0)}</span>
+                    <span className="dash-av" aria-hidden="true"><Mascot id={p.id} side={sides[p.id]} variant="head" size={30} /></span>
                     <span className="dash-who">
                       <Link href={`/squad#${p.id}`} className="dash-name">{p.name}</Link>
                       {isDropIn(p.id) && <DropInBadge />}

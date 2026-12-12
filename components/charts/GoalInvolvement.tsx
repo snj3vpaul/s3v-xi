@@ -52,7 +52,7 @@ export function GoalInvolvement({ rows }: { rows: InvolvementRow[] }) {
           <CartesianGrid horizontal={false} stroke="var(--line-soft)" />
           <XAxis type="number" allowDecimals={false} stroke="var(--muted)" tick={{ fill: "var(--muted)", fontSize: 11 }} tickLine={false} axisLine={false} />
           <YAxis type="category" dataKey="id" width={96} tickLine={false} axisLine={false} tick={(p) => <NameTick {...p} rows={data} />} interval={0} />
-          <Tooltip content={<Tip />} cursor={{ fill: "rgba(43,33,24,0.05)" }} />
+          <Tooltip content={<Tip />} cursor={{ fill: "rgba(232,238,243,0.05)" }} />
           <Bar dataKey="goals" stackId="gi" name="Goals" stroke="var(--surface)" strokeWidth={2} isAnimationActive={false}>
             {data.map((r) => <Cell key={r.id} fill={r.dropin ? "url(#hatch-goal)" : "var(--s1)"} />)}
           </Bar>

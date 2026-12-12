@@ -18,8 +18,10 @@ export interface Moment {
   headline: string;
   /** One or two plain sentences for the card. */
   story: string;
-  /** The player the night was about (for the mascot). */
+  /** The player the night was about (drawn as their shirt). */
   heroId: string | null;
+  /** The bib they wore that night. */
+  heroSide?: "A" | "B";
 }
 
 const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
@@ -64,6 +66,7 @@ export function seasonMoments(matchDays: MatchDay[], rules: ScoringRules): Momen
       heroId = null;
     }
     const story = motm.length ? `${lead} Man of the Match: ${motm.join(" and ")}.` : lead;
-    return { matchId: m.id, date: m.date, goals: m.events.length, total, headline, story, heroId };
+    const heroSide = heroId ? (m.draw?.teamA.includes(heroId) ? "A" : m.draw?.teamB.includes(heroId) ? "B" : undefined) : undefined;
+    return { matchId: m.id, date: m.date, goals: m.events.length, total, headline, story, heroId, heroSide };
   });
 }

@@ -17,6 +17,8 @@ export const LOADER_EVERY_MS = 30 * 86_400_000;
  */
 export function loaderDue(): boolean {
   if (window.location.pathname !== "/") return false;
+  // "?noloader" skips the intro (links shared after the fact, screenshots).
+  if (new URLSearchParams(window.location.search).has("noloader")) return false;
   try {
     const at = Number(localStorage.getItem(LOADER_KEY));
     return !(at && Date.now() - at < LOADER_EVERY_MS);
@@ -31,7 +33,7 @@ export function markLoaderSeen(): void {
 }
 
 /** Inline, pre-paint version of loaderDue(): hides the server-rendered loader before first paint when it shouldn't play. */
-export const LOADER_GATE_JS = `try{var a=+localStorage.getItem(${JSON.stringify(LOADER_KEY)});if(location.pathname!=="/"||(a&&Date.now()-a<${LOADER_EVERY_MS}))document.documentElement.classList.add("no-loader")}catch(e){document.documentElement.classList.add("no-loader")}`;
+export const LOADER_GATE_JS = `try{var a=+localStorage.getItem(${JSON.stringify(LOADER_KEY)});if(location.pathname!=="/"||/[?&]noloader/.test(location.search)||(a&&Date.now()-a<${LOADER_EVERY_MS}))document.documentElement.classList.add("no-loader")}catch(e){document.documentElement.classList.add("no-loader")}`;
 export const LOADER_DONE_EVENT = "rsfc:loader-done";
 
 type W = Window & { __rsfcLoaderDone?: boolean };

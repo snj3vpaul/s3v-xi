@@ -44,25 +44,10 @@ function Ball({ stroke }: { stroke: string }) {
   );
 }
 
-export function ClubCrest({ sweep = false, beat = 1.25, className, title = "RSFC crest" }: { sweep?: boolean; beat?: number; className?: string; title?: string }) {
+export function ClubCrest({ className, title = "RSFC crest" }: { sweep?: boolean; beat?: number; className?: string; title?: string }) {
   return (
     <svg className={className} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
-      <defs>
-        <linearGradient id="crest-gold" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="0" y2="285">
-          <stop offset="0" stopColor="#f3dca4" />
-          <stop offset="0.55" stopColor="#d6ad5c" />
-          <stop offset="1" stopColor="#a98236" />
-        </linearGradient>
-        {sweep && (
-          <linearGradient id="crest-sweep" gradientUnits="userSpaceOnUse" x1="-90" y1="0" x2="0" y2="40">
-            <stop offset="0" stopColor="#fff6dc" stopOpacity="0" />
-            <stop offset="0.5" stopColor="#fffaf0" stopOpacity="1" />
-            <stop offset="1" stopColor="#fff6dc" stopOpacity="0" />
-            <animateTransform attributeName="gradientTransform" type="translate" from="-20 0" to={`${W + 110} 0`} dur={`${beat}s`} repeatCount="indefinite" />
-          </linearGradient>
-        )}
-      </defs>
-      <g fill="none" stroke="url(#crest-gold)" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round">
+      <g fill="none" stroke="#e8eef3" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round">
         <g strokeLinejoin="miter" strokeMiterlimit="6">
           {CREST_PATHS.crown.map((d) => (
             <path key={d} d={d} />
@@ -79,23 +64,10 @@ export function ClubCrest({ sweep = false, beat = 1.25, className, title = "RSFC
           <path key={d} d={d} strokeWidth="1.6" />
         ))}
       </g>
-      <text x="120" y="250" textAnchor="middle" fill="#d6ad5c" fontSize="10.5" fontWeight="600" letterSpacing="3.2" textRendering="geometricPrecision" fontFamily="Manrope Variable, Manrope, system-ui, sans-serif">
+      <text x="120" y="250" textAnchor="middle" fill="#b7c3ce" fontSize="13" fontWeight="700" letterSpacing="2.4" textRendering="geometricPrecision" fontFamily="Big Shoulders Variable, Big Shoulders, Arial Narrow, sans-serif">
         EST. 2015
       </text>
-      <Ball stroke="#d6ad5c" />
-      {sweep && (
-        <g className="crest-sweep" fill="none" stroke="url(#crest-sweep)" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round">
-          {[...CREST_PATHS.crown, ...CREST_PATHS.shield, ...CREST_PATHS.rule].map((d) => (
-            <path key={d} d={d} />
-          ))}
-          <g strokeWidth="7" strokeLinecap="butt" strokeLinejoin="miter">
-            {CREST_PATHS.monogram.map((d) => (
-              <path key={d} d={d} />
-            ))}
-          </g>
-          <circle cx="120" cy="262" r="8.5" strokeWidth="2" />
-        </g>
-      )}
+      <Ball stroke="#f0ad3c" />
     </svg>
   );
 }

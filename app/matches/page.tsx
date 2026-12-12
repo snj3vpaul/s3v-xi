@@ -1,3 +1,4 @@
+import { Icon } from "@/components/Icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { playerName } from "@/config/club";
@@ -106,7 +107,7 @@ export default async function MatchesPage() {
             ? `${played.length} played, ${goals} goals so far. Each pitch shows who scored at which end: ${TEAM_NAMES.A} attack the right-hand goal, ${TEAM_NAMES.B} the left.`
             : "Results appear here after each Thursday's scorecard is in."}
         </p>
-        {played.length > 0 && <Link href="/team-of-the-week">Team of the Week ↗</Link>}
+        {played.length > 0 && <Link href="/team-of-the-week">Team of the Week <Icon name="arrow-up-right" /></Link>}
       </header>
       {next.length === 0 && played.length === 0 ? (
         <Empty>No match days yet.</Empty>

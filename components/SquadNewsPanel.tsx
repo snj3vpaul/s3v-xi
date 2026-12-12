@@ -1,3 +1,4 @@
+import { Icon } from "@/components/Icon";
 import Link from "next/link";
 import { playerName } from "@/config/club";
 import { fmtDate, shortDate } from "@/lib/format";
@@ -22,7 +23,7 @@ export function SquadNewsPanel({ news, mine, link = false }: { news: SquadNews; 
         </span>
         {link && (
           <Link className="text-link" href="/team">
-            Update your seven <span aria-hidden="true">→</span>
+            Update your seven <Icon name="arrow-right" />
           </Link>
         )}
       </div>

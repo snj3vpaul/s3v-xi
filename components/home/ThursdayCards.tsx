@@ -1,3 +1,4 @@
+import { Icon } from "@/components/Icon";
 import Link from "next/link";
 import { CLUB, playerName } from "@/config/club";
 import { SERIES, TEAM_NAMES } from "@/config/schedule";
@@ -89,7 +90,7 @@ function LastCard({ state, m }: { state: LeagueState; m: MatchDay }) {
         )}
       </dl>
       <div className="thu-actions">
-        <Link className="btn" href={`/matches/${m.id}`}>Match report <span aria-hidden="true">→</span></Link>
+        <Link className="btn" href={`/matches/${m.id}`}>Match report <Icon name="arrow-right" /></Link>
         <ShareResult text={shareText} path={`/matches/${m.id}`} />
       </div>
     </article>

@@ -165,7 +165,15 @@ export function Pick7Table({ initial, meId }: { initial: Pick7Row[]; meId: strin
                   </td>
                   {gwN !== null && (
                     <td className={`gw-cell gw-${r.gw?.kind ?? "none"}`}>
-                      {r.gw ? gwStatusText(r.gw).split(" · ").map((t) => <span key={t}>{t}</span>) : "–"}
+                      {r.gw ? (
+                        r.gw.kind === "changes" ? (
+                          <span className="seal-chip" title="Which players stays sealed until kick-off">
+                            {gwStatusText(r.gw).split(" · ").map((t) => <span key={t}>{t}</span>)}
+                          </span>
+                        ) : (
+                          gwStatusText(r.gw).split(" · ").map((t) => <span key={t}>{t}</span>)
+                        )
+                      ) : "–"}
                     </td>
                   )}
                   <td className="r hide-sm">{onTable ? r.rounds : "–"}</td>

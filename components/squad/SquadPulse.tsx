@@ -1,3 +1,4 @@
+import { Delta } from "@/components/Icon";
 import { playerName, type Position } from "@/config/club";
 import type { FormRating } from "@/lib/league/ratingForm";
 import type { Duo, Fact, Impact, Mover, SquadPulse as Pulse } from "@/lib/league/squadPulse";
@@ -9,7 +10,7 @@ import { shortDate } from "@/lib/format";
  * of season impact, an arc diagram of who sets up whom, and a strip of awards.
  * Pure SVG, server-rendered; every mark links to that player's card.
  */
-const POS_FILL: Record<Position, string> = { DEF: "#7fa68f", CM: "#d4b46a", CAM: "#b49ac0", ATT: "#cf8a78" };
+const POS_FILL: Record<Position, string> = { DEF: "#5f8fb3", CM: "#8ec2e6", CAM: "#b7c3ce", ATT: "#f0ad3c" };
 const POS_ORDER: Position[] = ["DEF", "CM", "CAM", "ATT"];
 const pts = (n: number) => `${n} ${Math.abs(n) === 1 ? "pt" : "pts"}`;
 
@@ -113,7 +114,7 @@ function BalloonRace({ movers }: { movers: Mover[] }) {
         <line x1={30} x2={W - 6} y1={base} y2={base} className="pulse-base" />
         {[2, 1, -1, -2].map((d) => (
           <text key={d} x={2} y={base - d * unit + 4} className="pulse-axis">
-            {d > 0 ? `▲${d}` : `▼${-d}`}
+            <Delta v={d} />
           </text>
         ))}
         {movers.map((m, i) => {
@@ -128,7 +129,7 @@ function BalloonRace({ movers }: { movers: Mover[] }) {
               <circle cx={cx} cy={cy} r={r} fill={POS_FILL[m.position]} className="balloon-body" />
               <ellipse cx={cx - r * 0.35} cy={cy - r * 0.35} rx={r * 0.28} ry={r * 0.18} fill="#fff" opacity="0.45" />
               <text x={cx} y={up ? cy - r - 22 : cy + r + 14} className={`balloon-delta ${up ? "is-up" : "is-down"}`} textAnchor="middle">
-                {up ? `▲${m.delta}` : `▼${-m.delta}`}
+                <Delta v={m.delta} />
               </text>
               <text x={cx} y={up ? cy - r - 7 : cy + r + 29} className="balloon-name" textAnchor="middle">
                 {m.name}

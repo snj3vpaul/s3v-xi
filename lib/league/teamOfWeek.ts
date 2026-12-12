@@ -14,7 +14,8 @@
 import { CLUB, FORMATION_RANGE, POSITIONS, getPlayer, type Position } from "@/config/club";
 import { playedMatches, scoreMatch, type PlayerMatchLine, type ScoringRules } from "@/lib/scoring/rules";
 import { gameweeks } from "./gameweeks";
-import type { MatchDay } from "./types";
+import { sidesOf } from "./sides";
+import type { MatchDay, Side } from "./types";
 
 export interface TotwPick {
   id: string;
@@ -24,6 +25,8 @@ export interface TotwPick {
   goals: number;
   assists: number;
   motm: boolean;
+  /** The bib they wore that night (White = A, Red = B), when the team sheet has them. */
+  side?: Side;
 }
 
 export interface TeamOfWeek {
@@ -77,7 +80,8 @@ export function teamsOfTheWeek(matchDays: readonly MatchDay[], rules: ScoringRul
   return gameweeks(matchDays)
     .filter((g) => played.has(g.match.id))
     .map(({ n, match }) => {
-      const seven = pickSeven(scoreMatch(match, rules).values());
+      const worn = sidesOf(match);
+      const seven = pickSeven(scoreMatch(match, rules).values()).map((x) => (worn[x.id] ? { ...x, side: worn[x.id] } : x));
       const byPosition = Object.fromEntries(POSITIONS.map((p) => [p, seven.filter((x) => x.position === p)])) as Record<Position, TotwPick[]>;
       return { gw: n, matchId: match.id, date: match.date, seven, byPosition, star: seven[0] ?? null, total: seven.reduce((s, x) => s + x.points, 0) };
     })

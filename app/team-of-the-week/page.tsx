@@ -8,6 +8,11 @@ import { rulesFrom } from "@/lib/league/ledger";
 import { simulateSeason } from "@/lib/league/simulate";
 import { teamsOfTheWeek } from "@/lib/league/teamOfWeek";
 import { getState } from "@/lib/server/store";
+import { Sealed } from "@/components/Sealed";
+import { nextDeadlineMatch } from "@/lib/league/ledger";
+import { gwOf } from "@/lib/league/gameweeks";
+import { fmtKickoff } from "@/lib/league/schedule";
+import { SERIES } from "@/config/schedule";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Team of the Week" };
@@ -18,6 +23,8 @@ export default async function TeamOfTheWeekPage({ searchParams }: { searchParams
   const state = exampleSeed ? simulateSeason(exampleSeed, 6).state : await getState();
   const teams = teamsOfTheWeek(state.matchDays, rulesFrom(state.settings));
   const team = teams.find((t) => String(t.gw) === q.gw) ?? teams[0];
+  const open = nextDeadlineMatch(state, new Date());
+  const openGw = open ? gwOf(state.matchDays, open.id) : null;
   const href = (gw: number) => `/team-of-the-week?${new URLSearchParams({ ...(exampleSeed ? { example: exampleSeed } : {}), gw: String(gw) })}`;
 
   return (
@@ -39,7 +46,7 @@ export default async function TeamOfTheWeekPage({ searchParams }: { searchParams
         <>
           {teams.length > 1 && (
             <nav className="row totw-gws" aria-label="Gameweek">
-              {[...teams].reverse().map((t) => (
+              {teams.map((t) => (
                 <Link key={t.gw} className="chip" aria-current={t.gw === team.gw ? "true" : undefined} href={href(t.gw)} scroll={false}>
                   GW{t.gw}
                 </Link>
@@ -47,7 +54,30 @@ export default async function TeamOfTheWeekPage({ searchParams }: { searchParams
             </nav>
           )}
 
-          <TeamOfWeekBoard team={team} />
+          {openGw !== null && open && (
+            <Sealed
+              open={false}
+              className="totw-sealed"
+              title={`GW${openGw} Team of the Week`}
+              note={`Sealed until the scoresheet is in. Kick-off ${fmtKickoff(open.kickoffAt, SERIES.timeZone).replace(/\.$/, "")}.`}
+            >
+              <ul className="totw-ghosts" aria-hidden="true">
+                {Array.from({ length: 7 }, (_, i) => (
+                  <li key={i}>
+                    <svg viewBox="0 0 200 220"><path d="M70 18 Q100 34 130 18 L168 34 Q184 41 190 58 L198 92 L166 104 L160 86 L160 206 Q100 216 40 206 L40 86 L34 104 L2 92 L10 58 Q16 41 32 34 Z" /></svg>
+                  </li>
+                ))}
+              </ul>
+            </Sealed>
+          )}
+
+          {team.gw === teams[0].gw ? (
+            <Sealed open title={`GW${team.gw}`} openedNote="Unsealed at full time" className="totw-seal">
+              <TeamOfWeekBoard team={team} />
+            </Sealed>
+          ) : (
+            <TeamOfWeekBoard team={team} />
+          )}
 
           {teams.length > 1 && (
             <section className="stack" aria-labelledby="totw-all">

@@ -1,4 +1,6 @@
 "use client";
+
+import { Icon } from "@/components/Icon";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { OrbKind, OrbitScene } from "./scene";
@@ -114,11 +116,11 @@ export function OrbitStage({ chapters, label }: { chapters: OrbChapter[]; label:
       </div>
       <div className="orbit-hud">
         <p className="orbit-hint">
-          <span aria-hidden="true">↓</span> Scroll to explore<span className="hide-sm"> · Drag to spin · Click a ball to open</span>
+          <Icon name="arrow-down" /> Scroll to explore<span className="hide-sm"> · Drag to spin · Click a ball to open</span>
         </p>
         <div className="orbit-menu" ref={menuRef}>
           <button type="button" className="orbit-pill" aria-expanded={menu} aria-controls="orbit-chapters" onClick={() => setMenu((m) => !m)}>
-            <span aria-hidden="true">☰</span> Chapters
+            <Icon name="menu" /> Chapters
           </button>
           {menu && (
             <ol id="orbit-chapters" className="orbit-list">

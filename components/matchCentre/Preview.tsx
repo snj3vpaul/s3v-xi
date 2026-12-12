@@ -1,3 +1,4 @@
+import { Icon } from "@/components/Icon";
 /** Match preview for a match that hasn't been played: form, head to head and Pick 7 ownership. All real. */
 import Link from "next/link";
 import { playerName } from "@/config/club";
@@ -19,7 +20,7 @@ export function MatchPreview({ preview, cards, isAdmin, matchId }: { preview: Pr
         <p className="label" style={{ margin: 0 }}>Preview</p>
         <p style={{ margin: "0.3rem 0 0" }}>
           Built from real results only. The full Match Centre opens here as soon as an admin enters the scorecard.
-          {isAdmin && <> <Link href={`/admin/match/${matchId}`}>Enter the result →</Link></>}
+          {isAdmin && <> <Link href={`/admin/match/${matchId}`}>Enter the result <Icon name="arrow-right" /></Link></>}
         </p>
       </aside>
 

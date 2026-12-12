@@ -12,7 +12,7 @@ export interface Storm {
 interface P { x: number; y: number; z: number; ph: number; }
 
 const FROST: [number, number, number] = [228, 238, 248];
-const EMBER: [number, number, number] = [255, 190, 92];
+const EMBER: [number, number, number] = [240, 173, 60];
 
 export function createStorm(canvas: HTMLCanvasElement, reduce: boolean): Storm {
   const g = canvas.getContext("2d");

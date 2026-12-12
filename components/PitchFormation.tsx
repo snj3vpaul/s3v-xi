@@ -158,7 +158,7 @@ export function PitchFormation({ ids, side, matchId, label }: { ids: string[]; s
               className={`pp${p.gk ? " pp-gk" : ""}${p.benched ? " pp-bench" : ""}`}
               style={{ left: `${p.x}%`, top: `${(p.y / 124) * 100}%`, ["--i" as string]: i } as CSSProperties}
             >
-              <Mascot id={p.id} variant="head" size={38} />
+              <Mascot id={p.id} side={side} variant="head" size={38} />
               <span className="pp-name">{playerName(p.id)}</span>
             </li>
           ))}

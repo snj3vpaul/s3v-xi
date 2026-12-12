@@ -1,4 +1,6 @@
 "use client";
+
+import { Icon, Stars } from "@/components/Icon";
 import { DropInBadge } from "@/components/ui";
 
 import type { OutFlag } from "@/lib/league/ledger";
@@ -9,8 +11,12 @@ import { canAdd, checkTeam, formationName, isFormationValid, starsTotal, stillNe
 import { api } from "./api";
 import { emitPick7 } from "./pick7Live";
 import { Mascot } from "./Mascot";
+import type { Side } from "@/lib/league/types";
 import { reducedMotion } from "@/lib/client/motion";
 
+
+/** Pitch rows for the seven, attack at the top (FPL-style); open "any position" seats last. */
+const PITCH_ROWS = ["ATT", "CAM", "CM", "DEF", "ANY"] as const;
 
 /** Fixed-position copy of an element's mascot, used for flights between the squad and the slots. */
 function ghostOf(svg: Element, rect: DOMRect): HTMLDivElement {
@@ -47,13 +53,14 @@ interface PickerProps {
   deadlineLabel: string | null;
   /** Logged out: build a seven to try the game; saving stashes it and goes to sign-up. */
   guest?: boolean;
+  /** Bib each player wears (White = A, Red = B), for drawing their shirt. */
+  sides?: Record<string, Side>;
 }
 
 /** A guest's seven, kept in the browser until they have an account to save it to. */
 const DRAFT_KEY = "rsfc-draft-seven";
 type Draft = { picks: string[]; captain: string | null; vice: string | null; bench: string | null };
 
-const starStr = (n: number) => "★".repeat(n);
 
 export function TeamPicker({
   initial,
@@ -67,6 +74,7 @@ export function TeamPicker({
   ownership,
   deadlineLabel,
   guest = false,
+  sides = {},
 }: PickerProps) {
   const router = useRouter();
   const [picks, setPicks] = useState<string[]>(initial);
@@ -221,11 +229,11 @@ export function TeamPicker({
   /** Why a player can't be added right now (null = they can). Position-full is handled by the swap sheet. */
   const blockReason = (id: string): string | null => {
     const over = total + (stars[id] ?? 0) - cap;
-    return over > 0 ? `Over budget by ${over}★` : null;
+    return over > 0 ? `Over budget by ${over} ${over === 1 ? "star" : "stars"}` : null;
   };
   const swapBlock = (outId: string, inId: string): string | null => {
     const over = total - (stars[outId] ?? 0) + (stars[inId] ?? 0) - cap;
-    return over > 0 ? `Over budget by ${over}★` : null;
+    return over > 0 ? `Over budget by ${over} ${over === 1 ? "star" : "stars"}` : null;
   };
 
   const toggle = (id: string) => {
@@ -346,7 +354,7 @@ export function TeamPicker({
         })}
         <span className={`budget${total > PICK7.starBudget ? " is-over" : ""}`}>
           <span className="budget-bar" aria-hidden="true"><span style={{ width: `${pct}%` }} /></span>
-          <span className="num">{total} / {PICK7.starBudget}★</span>
+          <span className="num budget-n">{total} / {PICK7.starBudget} <Icon name="star" label="stars" /></span>
         </span>
       </div>
       {check.grandfathered && (
@@ -372,8 +380,13 @@ export function TeamPicker({
         )}
       </p>
 
-      <div className="bench" ref={slotsRef}>
-        {seats.map(({ pos, id, n }) =>
+      <div className="bench pitch7" ref={slotsRef}>
+        {PITCH_ROWS.map((row) => {
+          const inRow = seats.filter((s) => (s.id ? posOf(s.id) : s.pos ?? "ANY") === row);
+          if (!inRow.length) return null;
+          return (
+            <div key={row} className={`pitch7-row pitch7-${row.toLowerCase()}`}>
+              {inRow.map(({ pos, id, n }) =>
           id ? (
             <div key={id} className={`bench-slot${captain === id ? " is-captain" : ""}`} data-slot={id}>
               <button
@@ -397,26 +410,26 @@ export function TeamPicker({
               >
                 V
               </button>
-              <Mascot id={id} size={92} />
+              <Mascot id={id} side={sides[id]} size={92} />
               <span className="bench-name">{playerName(id)}</span>
-              <span className="bench-pos">{posOf(id)} · {starStr(stars[id] ?? 0)}</span>
+              <span className="bench-pos">{posOf(id)} · <Stars n={stars[id] ?? 0} /></span>
               {outNote(id) && <span className="out-flag" title={outNote(id)!}>{outIcon(id)} {unavailable[id]?.reason === "travel" ? "Away" : "Out"}</span>}
               <button type="button" className="bench-remove" aria-label={`Remove ${playerName(id)}`} onClick={() => remove(id)}>
-                <span aria-hidden="true">✕</span>
+                <Icon name="close" />
               </button>
             </div>
           ) : (
             <div key={`empty-${pos ?? "any"}-${n}`} className="bench-slot empty">
-              <svg className="bench-ghost" viewBox="0 0 100 124" aria-hidden="true">
-                <circle cx="50" cy="34" r="21" />
-                <path d="M31 63 q0 -9 9 -10 h20 q9 1 9 10 v30 h-38 z" />
-                <rect x="38" y="92" width="9" height="20" rx="3" />
-                <rect x="53" y="92" width="9" height="20" rx="3" />
+              <svg className="bench-ghost" viewBox="0 0 200 220" aria-hidden="true">
+                <path d="M70 18 Q100 34 130 18 L168 34 Q184 41 190 58 L198 92 L166 104 L160 86 L160 206 Q100 216 40 206 L40 86 L34 104 L2 92 L10 58 Q16 41 32 34 Z" />
               </svg>
-              <span className="bench-name muted">{pos ? POSITION_LABEL[pos].one : "Any position"}</span>
+              <span className="bench-name muted">{pos ? POSITION_LABEL[pos].one : "Any"}</span>
             </div>
           ),
-        )}
+              )}
+            </div>
+          );
+        })}
       </div>
 
       <div className="subs" aria-label="Bench">
@@ -428,12 +441,12 @@ export function TeamPicker({
         </div>
         {bench ? (
           <div className="bench-slot is-sub" data-slot={bench}>
-            <Mascot id={bench} size={72} />
+            <Mascot id={bench} side={sides[bench]} size={72} />
             <span className="bench-name">{playerName(bench)}</span>
             <span className="bench-pos">SUB · {posOf(bench)}</span>
             {outNote(bench) && <span className="out-flag" title={outNote(bench)!}>{outIcon(bench)} {unavailable[bench]?.reason === "travel" ? "Away" : "Out"}</span>}
             <button type="button" className="bench-remove" aria-label={`Take ${playerName(bench)} off the bench`} onClick={clearBench}>
-              <span aria-hidden="true">✕</span>
+              <Icon name="close" />
             </button>
           </div>
         ) : (
@@ -447,11 +460,8 @@ export function TeamPicker({
               setSaid(benchMode ? "" : "Tap any player in the squad below to put them on the bench.");
             }}
           >
-            <svg className="bench-ghost" viewBox="0 0 100 124" aria-hidden="true" style={{ height: 72 }}>
-              <circle cx="50" cy="34" r="21" />
-              <path d="M31 63 q0 -9 9 -10 h20 q9 1 9 10 v30 h-38 z" />
-              <rect x="38" y="92" width="9" height="20" rx="3" />
-              <rect x="53" y="92" width="9" height="20" rx="3" />
+            <svg className="bench-ghost" viewBox="0 0 200 220" aria-hidden="true" style={{ height: 66 }}>
+              <path d="M70 18 Q100 34 130 18 L168 34 Q184 41 190 58 L198 92 L166 104 L160 86 L160 206 Q100 216 40 206 L40 86 L34 104 L2 92 L10 58 Q16 41 32 34 Z" />
             </svg>
             <span className="bench-name">{benchMode ? "Now tap a player" : "+ Add a sub"}</span>
           </button>
@@ -462,7 +472,7 @@ export function TeamPicker({
       <div className="stack">
         <h3>Choose from the squad</h3>
         <p className="small muted" style={{ margin: 0 }}>
-          Any {need}, with {rangeSummary()}, at most {PICK7.starBudget}★ in total.
+          Any {need}, with {rangeSummary()}, at most {PICK7.starBudget} <Icon name="star" label="stars" /> in total.
           When a player can&apos;t just be added, tap them to choose who they replace.
         </p>
         <p className="sr-only" aria-live="polite" aria-atomic="true">{said}</p>
@@ -502,9 +512,9 @@ export function TeamPicker({
                         .join(" · ") || undefined}
                       onClick={() => toggle(p.id)}
                     >
-                      <Mascot id={p.id} variant="head" size={26} />
+                      <Mascot id={p.id} side={sides[p.id]} variant="head" size={26} />
                       {p.name}
-                      <span className="chip-stars" aria-label={`${stars[p.id]} stars`}>{starStr(stars[p.id] ?? 0)}</span>
+                      <span className="chip-stars"><Stars n={stars[p.id] ?? 0} /></span>
                       {own !== undefined && <span className="chip-own num">{Math.round(own * 100)}%</span>}
                       {onBench && <span className="chip-sub">SUB</span>}
                       {out && (

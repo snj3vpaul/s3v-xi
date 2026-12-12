@@ -1,3 +1,4 @@
+import { currentSides } from "@/lib/league/sides";
 import { POINTS, GOAL_LABEL } from "@/lib/scoring/rules";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -42,7 +43,7 @@ export default async function TablePage() {
         </>
       ) : (
         <>
-          <StandingsBoard rows={board} played={played.length} through={through} />
+          <StandingsBoard rows={board} played={played.length} through={through} sides={currentSides(state)} />
 
           <section className="grid grid-3">
             {awards.map((a) => (

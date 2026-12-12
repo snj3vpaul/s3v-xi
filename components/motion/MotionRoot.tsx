@@ -83,47 +83,8 @@ export function MotionRoot() {
 }
 
 function choreograph({ gsap, ScrollTrigger }: Libs): { revert: () => void } | undefined {
-  const offscreen = (el: Element) => el.getBoundingClientRect().top > window.innerHeight * 0.92;
-
-  gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
-    if (!offscreen(el)) return;
-    gsap.from(el, {
-      autoAlpha: 0,
-      y: 28,
-      duration: 0.9,
-      ease: "power3.out",
-      scrollTrigger: { trigger: el, start: "top 88%", once: true },
-    });
-  });
-
-  gsap.utils.toArray<HTMLElement>("[data-reveal-group]").forEach((group) => {
-    if (!offscreen(group)) return;
-    gsap.from(group.children, {
-      autoAlpha: 0,
-      y: 18,
-      duration: 0.7,
-      stagger: 0.07,
-      ease: "power3.out",
-      scrollTrigger: { trigger: group, start: "top 88%", once: true },
-    });
-  });
-
-  gsap.utils.toArray<HTMLElement>("[data-count]").forEach((el) => {
-    const end = Number(el.dataset.count);
-    if (!Number.isFinite(end) || end === 0 || !offscreen(el)) return;
-    const n = { v: 0 };
-    el.textContent = "0";
-    gsap.to(n, {
-      v: end,
-      duration: 1.2,
-      ease: "power2.out",
-      scrollTrigger: { trigger: el, start: "top 90%", once: true },
-      onUpdate: () => {
-        el.textContent = String(Math.round(n.v));
-      },
-    });
-  });
-
+  // Content is visible by default: no scroll-reveal fades and no count-ups (PRODUCT.md bans arbitrary scroll-reveal).
+  void gsap;
   ScrollTrigger.sort();
   return undefined;
 }

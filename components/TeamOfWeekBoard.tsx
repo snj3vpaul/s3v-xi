@@ -1,9 +1,7 @@
-import type React from "react";
+import { Icon } from "@/components/Icon";
 import Link from "next/link";
 import { POSITION_LABEL, isDropIn, type Position } from "@/config/club";
-import { portraitFor } from "@/config/portraits";
-import { AnimePortrait } from "@/components/AnimePortrait";
-import { Mascot } from "@/components/Mascot";
+import { Jersey } from "@/components/Jersey";
 import { DropInBadge } from "@/components/ui";
 import { fmtDate } from "@/lib/format";
 import type { TeamOfWeek, TotwPick } from "@/lib/league/teamOfWeek";
@@ -19,25 +17,19 @@ function haul(x: TotwPick): string {
 }
 
 function MiniCard({ x, star }: { x: TotwPick; star: boolean }) {
-  const look = portraitFor(x.id);
-  const phase = (x.id.length * 0.9) % 5;
   return (
-    <li className={`totw-card fut-${x.position.toLowerCase()}`} style={{ "--pt-phase": `${phase}s` } as React.CSSProperties}>
+    <li className="totw-card">
       <div className="totw-panel">
-        {look ? <AnimePortrait id={x.id} look={look} phase={phase} className="totw-portrait" /> : <Mascot id={x.id} size={78} className="totw-mascot" />}
-        <span className="totw-pts">
-          <b>{x.points}</b>
-          <span>pts</span>
-        </span>
-        {star && <span className="totw-star">Star</span>}
+        <Jersey side={x.side ?? "A"} size={74} className="totw-shirt" />
+        {star && <span className="totw-star" title="Highest scorer of the seven">Star</span>}
       </div>
       <p className="totw-name">
         <Link href={`/squad#${x.id}`}>{x.name}</Link>
         {isDropIn(x.id) && <DropInBadge />}
       </p>
       <p className="totw-haul">
-        {x.position}
-        {haul(x) && <> · {haul(x)}</>}
+        <b>{x.points}</b> pts
+        <span>{x.position}</span>
       </p>
     </li>
   );
@@ -88,7 +80,7 @@ export function TeamOfWeekBoard({ team, matchLink = true }: { team: TeamOfWeek; 
         </p>
         {matchLink && (
           <Link className="totw-more" href={`/matches/${team.matchId}`}>
-            Match report ↗
+            Match report <Icon name="arrow-up-right" />
           </Link>
         )}
       </div>

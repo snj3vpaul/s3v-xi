@@ -1,0 +1,568 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T22:30:59.914789+00:00",
+  "title": "Design System: RSFC League",
+  "extensions": {
+    "colorMeta": {
+      "k-shell": {
+        "role": "neutral",
+        "displayName": "Shell",
+        "canonical": "#0c0e10",
+        "tonalRamp": [
+          "#0c0e10",
+          "#0f1215",
+          "#13161a",
+          "#1a1e23",
+          "#222830",
+          "#3a4350",
+          "#8b9bab",
+          "#e8eef3"
+        ]
+      },
+      "k-ground": {
+        "role": "neutral",
+        "displayName": "Charcoal Ground",
+        "canonical": "#13161a",
+        "tonalRamp": [
+          "#0c0e10",
+          "#0f1215",
+          "#13161a",
+          "#1a1e23",
+          "#222830",
+          "#3a4350",
+          "#8b9bab",
+          "#e8eef3"
+        ]
+      },
+      "k-raise": {
+        "role": "neutral",
+        "displayName": "Raised Panel",
+        "canonical": "#1a1e23",
+        "tonalRamp": [
+          "#0c0e10",
+          "#0f1215",
+          "#13161a",
+          "#1a1e23",
+          "#222830",
+          "#3a4350",
+          "#8b9bab",
+          "#e8eef3"
+        ]
+      },
+      "k-raise-2": {
+        "role": "neutral",
+        "displayName": "Raised Twice",
+        "canonical": "#222830",
+        "tonalRamp": [
+          "#0c0e10",
+          "#0f1215",
+          "#13161a",
+          "#1a1e23",
+          "#222830",
+          "#3a4350",
+          "#8b9bab",
+          "#e8eef3"
+        ]
+      },
+      "k-sunk": {
+        "role": "neutral",
+        "displayName": "Sunk",
+        "canonical": "#0f1215",
+        "tonalRamp": [
+          "#0c0e10",
+          "#0f1215",
+          "#13161a",
+          "#1a1e23",
+          "#222830",
+          "#3a4350",
+          "#8b9bab",
+          "#e8eef3"
+        ]
+      },
+      "k-seam": {
+        "role": "neutral",
+        "displayName": "Seam",
+        "canonical": "#29303a",
+        "tonalRamp": [
+          "#0c0e10",
+          "#0f1215",
+          "#13161a",
+          "#1a1e23",
+          "#222830",
+          "#3a4350",
+          "#8b9bab",
+          "#e8eef3"
+        ]
+      },
+      "k-seam-2": {
+        "role": "neutral",
+        "displayName": "Strong Seam",
+        "canonical": "#3a4350",
+        "tonalRamp": [
+          "#0c0e10",
+          "#0f1215",
+          "#13161a",
+          "#1a1e23",
+          "#222830",
+          "#3a4350",
+          "#8b9bab",
+          "#e8eef3"
+        ]
+      },
+      "k-ice": {
+        "role": "neutral",
+        "displayName": "Ice Vinyl",
+        "canonical": "#e8eef3",
+        "tonalRamp": [
+          "#0c0e10",
+          "#0f1215",
+          "#13161a",
+          "#1a1e23",
+          "#222830",
+          "#3a4350",
+          "#8b9bab",
+          "#e8eef3"
+        ]
+      },
+      "k-ice-2": {
+        "role": "neutral",
+        "displayName": "Ice, Cooler",
+        "canonical": "#b7c3ce",
+        "tonalRamp": [
+          "#0c0e10",
+          "#0f1215",
+          "#13161a",
+          "#1a1e23",
+          "#222830",
+          "#3a4350",
+          "#8b9bab",
+          "#e8eef3"
+        ]
+      },
+      "k-steel": {
+        "role": "neutral",
+        "displayName": "Steel",
+        "canonical": "#8b9bab",
+        "tonalRamp": [
+          "#0c0e10",
+          "#0f1215",
+          "#13161a",
+          "#1a1e23",
+          "#222830",
+          "#3a4350",
+          "#8b9bab",
+          "#e8eef3"
+        ]
+      },
+      "k-steel-deep": {
+        "role": "neutral",
+        "displayName": "Deep Steel",
+        "canonical": "#5d6c7b",
+        "tonalRamp": [
+          "#0c0e10",
+          "#0f1215",
+          "#13161a",
+          "#1a1e23",
+          "#222830",
+          "#3a4350",
+          "#8b9bab",
+          "#e8eef3"
+        ]
+      },
+      "k-blue": {
+        "role": "secondary",
+        "displayName": "Ice Blue",
+        "canonical": "#8ec2e6",
+        "tonalRamp": [
+          "#000d18",
+          "#0d2839",
+          "#24465c",
+          "#3c6683",
+          "#5789aa",
+          "#80abc9",
+          "#aacfe9",
+          "#d4f3ff"
+        ]
+      },
+      "k-blue-deep": {
+        "role": "secondary",
+        "displayName": "Deep Steel Blue",
+        "canonical": "#4f7fa3",
+        "tonalRamp": [
+          "#000c19",
+          "#0e273a",
+          "#25455e",
+          "#3d6684",
+          "#5888ac",
+          "#81abcb",
+          "#aaceeb",
+          "#d5f3ff"
+        ]
+      },
+      "k-amber": {
+        "role": "primary",
+        "displayName": "Armband Amber",
+        "canonical": "#f0ad3c",
+        "tonalRamp": [
+          "#1a0400",
+          "#3c1c00",
+          "#613700",
+          "#895400",
+          "#b27300",
+          "#d1993e",
+          "#f1c078",
+          "#ffe7ad"
+        ]
+      },
+      "k-amber-ink": {
+        "role": "primary",
+        "displayName": "Armband Ink",
+        "canonical": "#1b1305",
+        "tonalRamp": [
+          "#0e0b05",
+          "#29241b",
+          "#484135",
+          "#696051",
+          "#8b816f",
+          "#ada494",
+          "#d0c8ba",
+          "#f4eee2"
+        ]
+      },
+      "k-red": {
+        "role": "tertiary",
+        "displayName": "The Red Side",
+        "canonical": "#e8705f",
+        "tonalRamp": [
+          "#220000",
+          "#480a06",
+          "#72231a",
+          "#9f3d30",
+          "#cd5949",
+          "#eb8373",
+          "#ffae9f",
+          "#ffd8cb"
+        ]
+      },
+      "k-red-deep": {
+        "role": "tertiary",
+        "displayName": "Deep Red",
+        "canonical": "#b94a3c",
+        "tonalRamp": [
+          "#210000",
+          "#470c07",
+          "#71251c",
+          "#9d3f33",
+          "#cb5b4c",
+          "#e98576",
+          "#ffafa0",
+          "#ffd9cd"
+        ]
+      },
+      "k-white": {
+        "role": "tertiary",
+        "displayName": "The White Side",
+        "canonical": "#f4f6f8",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242526",
+          "#414243",
+          "#606163",
+          "#818284",
+          "#a4a5a7",
+          "#c8c9cb",
+          "#edeef0"
+        ]
+      },
+      "shirt-red": {
+        "role": "tertiary",
+        "displayName": "Shirt Red",
+        "canonical": "#c8503f",
+        "tonalRamp": [
+          "#220000",
+          "#490904",
+          "#732217",
+          "#a03b2d",
+          "#cf5746",
+          "#ed8271",
+          "#ffad9c",
+          "#ffd8c9"
+        ]
+      },
+      "shirt-red-shade": {
+        "role": "tertiary",
+        "displayName": "Shirt Red Shade",
+        "canonical": "#9b3a2e",
+        "tonalRamp": [
+          "#1f0000",
+          "#44110b",
+          "#6d2921",
+          "#984438",
+          "#c46052",
+          "#e3897a",
+          "#ffb2a4",
+          "#ffdcd0"
+        ]
+      },
+      "shirt-white-shade": {
+        "role": "tertiary",
+        "displayName": "White Shirt Shade",
+        "canonical": "#d6dde4",
+        "tonalRamp": [
+          "#090b0e",
+          "#222529",
+          "#3e4247",
+          "#5d6267",
+          "#7d8389",
+          "#a0a6ab",
+          "#c5cacf",
+          "#ebeff3"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles, uppercase heat-press vinyl."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel and group titles."
+      },
+      "number": {
+        "displayName": "Shirt Number",
+        "purpose": "Ratings, points hauls, shirt numbers and the deadline countdown; tabular lining figures."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All reading text; 68ch paragraphs, 58ch ledes."
+      },
+      "body-strong": {
+        "displayName": "Body Strong",
+        "purpose": "Buttons, form labels, text links."
+      },
+      "label": {
+        "displayName": "Sleeve Print",
+        "purpose": "Table heads, board heads, position stamps and badges; never above a title."
+      }
+    },
+    "shadows": [
+      {
+        "name": "popover-drop",
+        "value": "0 12px 24px -12px rgba(0, 0, 0, 0.7)",
+        "purpose": "Floating tooltips only (deadline clock tip, chart tips). Never on resting surfaces."
+      },
+      {
+        "name": "captain-ring",
+        "value": "inset 0 0 0 2px #f0ad3c",
+        "purpose": "The captain's player tile; selection as an inset ring, not lift."
+      },
+      {
+        "name": "peel-film-edge",
+        "value": "inset 0 0 0 1px rgba(232, 238, 243, 0.1)",
+        "purpose": "The hairline edge of the peel's frosted film."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "State transitions: buttons, chips, nav line, clock ring (0.2–0.35s)."
+      },
+      {
+        "name": "state-duration",
+        "value": "0.2s",
+        "purpose": "Colour and border changes on hover and press."
+      },
+      {
+        "name": "peel",
+        "value": "0.95s cubic-bezier(0.65, 0, 0.35, 1)",
+        "purpose": "The film's clip-path collapses into the corner while the amber tab grows and fades; once, at 12% in view. Settled instantly under prefers-reduced-motion or ?still."
+      },
+      {
+        "name": "topbar-hide",
+        "value": "0.35s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The sticky bar slides away on scroll down and slims from 64px to 54px."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone-sm",
+        "value": "420px"
+      },
+      {
+        "name": "phone",
+        "value": "560px"
+      },
+      {
+        "name": "phone-lg",
+        "value": "600px"
+      },
+      {
+        "name": "tablet",
+        "value": "760px"
+      },
+      {
+        "name": "desktop-sm",
+        "value": "960px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ice vinyl on charcoal; the one main action per view (Pick your 7, Save).",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Pick your 7</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--body); font-weight: 700; font-size: 0.95rem; border-radius: 2px; padding: 0.7rem 1.3rem; min-height: 44px; border: 1px solid var(--k-seam-2); background: transparent; color: var(--k-ice); cursor: pointer; transition: background 0.2s cubic-bezier(0.16,1,0.3,1), border-color 0.2s cubic-bezier(0.16,1,0.3,1); } .ds-btn-primary { background: var(--k-ice); color: var(--k-ground); border-color: var(--k-ice); } .ds-btn-primary:hover { background: var(--k-white); border-color: var(--k-white); } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn:focus-visible { outline: 2px solid var(--k-amber); outline-offset: 3px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Strong-seam outline; secondary actions beside the primary.",
+      "html": "<button class=\"ds-btn2\">Save as draft</button>",
+      "css": ".ds-btn2 { display: inline-flex; align-items: center; font-family: var(--body); font-weight: 700; font-size: 0.95rem; border-radius: 2px; padding: 0.7rem 1.3rem; min-height: 44px; border: 1px solid var(--k-seam-2); background: transparent; color: var(--k-ice); cursor: pointer; transition: background 0.2s, border-color 0.2s; } .ds-btn2:hover { background: var(--k-raise); border-color: var(--k-ice-2); } .ds-btn2:focus-visible { outline: 2px solid var(--k-amber); outline-offset: 3px; }"
+    },
+    {
+      "name": "Text Link",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Tertiary action: ice text, seam underline, drawn arrow that nudges on hover.",
+      "html": "<a class=\"ds-tlink\" href=\"#\">How scoring works <span><svg viewBox=\"0 0 16 16\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"square\" aria-hidden=\"true\"><path d=\"M2.5 8h10M8.5 4l4 4-4 4\"/></svg></span></a>",
+      "css": ".ds-tlink { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; font-family: var(--body); font-weight: 700; font-size: 0.95rem; color: var(--k-ice); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; text-decoration-color: var(--k-seam-2); transition: text-decoration-color 0.2s; } .ds-tlink span { display: inline-flex; transition: transform 0.25s cubic-bezier(0.16,1,0.3,1); } .ds-tlink:hover { text-decoration-color: var(--k-ice); } .ds-tlink:hover span { transform: translateX(3px); } .ds-tlink:focus-visible { outline: 2px solid var(--k-amber); outline-offset: 3px; }"
+    },
+    {
+      "name": "Chip Toggle",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Square tab for filters and picks; ice fill when on.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">All</button><button class=\"ds-chip\" aria-pressed=\"false\">Defence</button><button class=\"ds-chip\" aria-pressed=\"false\">Attack</button></div>",
+      "css": ".ds-chips { display: flex; gap: 0.4rem; flex-wrap: wrap; } .ds-chip { display: inline-flex; align-items: center; min-height: 40px; padding: 0.35rem 0.85rem; border-radius: 2px; border: 1px solid var(--k-seam-2); background: transparent; color: var(--k-ice-2); font-family: var(--body); font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: background 0.2s, color 0.2s, border-color 0.2s; } .ds-chip:hover { border-color: var(--k-ice-2); color: var(--k-ice); } .ds-chip[aria-pressed=\"true\"] { background: var(--k-ice); color: var(--k-ground); border-color: var(--k-ice); } .ds-chip:focus-visible { outline: 2px solid var(--k-amber); outline-offset: 3px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Sunk field with a strong seam; amber caret and focus ring.",
+      "html": "<label class=\"ds-label\">Email<input class=\"ds-input\" type=\"email\" placeholder=\"you@club.ca\"></label>",
+      "css": ".ds-label { display: grid; gap: 0.35rem; font-family: var(--body); font-size: 0.92rem; font-weight: 700; color: var(--k-ice); } .ds-input { min-height: 46px; padding: 0.6rem 0.8rem; font-family: var(--body); font-size: 1rem; color: var(--k-ice); background: var(--k-sunk); border: 1px solid var(--k-seam-2); border-radius: 2px; caret-color: var(--k-amber); } .ds-input::placeholder { color: var(--k-steel); } .ds-input:hover { border-color: var(--k-steel-deep); } .ds-input:focus-visible { border-color: var(--k-ice-2); outline: 2px solid var(--k-amber); outline-offset: 1px; }"
+    },
+    {
+      "name": "Topbar with Deadline Clock",
+      "kind": "nav",
+      "refersTo": "topbar",
+      "description": "Shell bar, vinyl wordmark, Atkinson links with a resting ice line, the deadline clock as a square readout.",
+      "html": "<header class=\"ds-bar\"><a class=\"ds-brand\" href=\"#\">RSFC <span>League</span></a><nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Home</a><a href=\"#\">Team</a><a href=\"#\">Squad</a></nav><a class=\"ds-clock\" href=\"#\"><svg viewBox=\"0 0 20 20\" width=\"20\" height=\"20\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"8\" fill=\"none\" stroke=\"var(--k-seam-2)\" stroke-width=\"3\"/><circle cx=\"10\" cy=\"10\" r=\"8\" fill=\"none\" stroke=\"var(--k-amber)\" stroke-width=\"3\" stroke-dasharray=\"50.3\" stroke-dashoffset=\"18\" transform=\"rotate(-90 10 10)\"/></svg>2d 04h</a></header>",
+      "css": ".ds-bar { display: flex; align-items: center; gap: 1.25rem; height: 64px; padding: 0 1rem; background: var(--k-shell); border-bottom: 1px solid var(--k-seam); } .ds-brand { font-family: var(--display); font-variation-settings: \"wght\" 860; font-weight: 860; text-transform: uppercase; font-size: 1.65rem; line-height: 1; color: var(--k-ice); text-decoration: none; } .ds-brand span { font-weight: 480; font-variation-settings: \"wght\" 480; color: var(--k-steel); } .ds-nav { display: flex; margin-left: auto; } .ds-nav a { font-family: var(--body); font-weight: 600; font-size: 0.92rem; color: var(--k-ice-2); padding: 0.55rem 0.8rem 0.7rem; text-decoration: none; border-bottom: 2px solid transparent; } .ds-nav a:hover, .ds-nav a[aria-current=\"page\"] { color: var(--k-ice); border-bottom-color: var(--k-ice); } .ds-clock { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 40px; padding: 0 0.75rem 0 0.5rem; border-radius: 2px; border: 1px solid var(--k-amber); background: var(--k-ground); font-family: var(--display); font-weight: 720; font-size: 1.12rem; text-transform: uppercase; color: var(--k-ice); text-decoration: none; font-variant-numeric: tabular-nums; } .ds-nav a:focus-visible, .ds-clock:focus-visible { outline: 2px solid var(--k-amber); outline-offset: 3px; }"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "A piece of fabric stitched onto the ground: raised tone, seam border, no shadow.",
+      "html": "<section class=\"ds-panel\"><h3 class=\"ds-title\">Gameweek 9</h3><p class=\"ds-body\">White 4–3 Red. Simple numbers. No black boxes.</p></section>",
+      "css": ".ds-panel { background: var(--k-raise); border: 1px solid var(--k-seam); border-radius: 3px; padding: 1.35rem; max-width: 22rem; } .ds-title { margin: 0 0 0.5rem; font-family: var(--display); font-weight: 700; font-size: 1.55rem; line-height: 0.98; color: var(--k-ice); } .ds-body { margin: 0; font-family: var(--body); font-size: 1rem; line-height: 1.58; color: var(--k-ice-2); }"
+    },
+    {
+      "name": "The Peel (sealed)",
+      "kind": "custom",
+      "refersTo": "seal-tab",
+      "description": "Frosted backing film with an amber corner tab over anything sealed until kick-off; peels back once when the week locks.",
+      "html": "<div class=\"ds-seal\"><ul class=\"ds-seal-under\"><li><svg viewBox=\"0 0 200 220\" width=\"30\" height=\"33\" aria-hidden=\"true\"><path d=\"M70 18 Q100 34 130 18 L168 34 Q184 41 190 58 L198 92 L166 104 L160 86 L160 206 Q100 216 40 206 L40 86 L34 104 L2 92 L10 58 Q16 41 32 34 Z\" fill=\"#f4f6f8\" stroke=\"#b7c3ce\" stroke-width=\"2\"/><path d=\"M70 18 Q100 34 130 18 L124 14 Q100 26 76 14 Z\" fill=\"#c8503f\"/><path d=\"M2 92 L34 104 L36 96 L4 84 Z\" fill=\"#c8503f\"/><path d=\"M198 92 L166 104 L164 96 L196 84 Z\" fill=\"#c8503f\"/><path d=\"M40 196 Q100 206 160 196 L160 202 Q100 212 40 202 Z\" fill=\"#c8503f\"/></svg></li><li><svg viewBox=\"0 0 200 220\" width=\"30\" height=\"33\" aria-hidden=\"true\"><path d=\"M70 18 Q100 34 130 18 L168 34 Q184 41 190 58 L198 92 L166 104 L160 86 L160 206 Q100 216 40 206 L40 86 L34 104 L2 92 L10 58 Q16 41 32 34 Z\" fill=\"#c8503f\" stroke=\"#8a3328\" stroke-width=\"2\"/><path d=\"M70 18 Q100 34 130 18 L124 14 Q100 26 76 14 Z\" fill=\"#f4f6f8\"/><path d=\"M2 92 L34 104 L36 96 L4 84 Z\" fill=\"#f4f6f8\"/><path d=\"M198 92 L166 104 L164 96 L196 84 Z\" fill=\"#f4f6f8\"/><path d=\"M40 196 Q100 206 160 196 L160 202 Q100 212 40 202 Z\" fill=\"#f4f6f8\"/></svg></li><li><svg viewBox=\"0 0 200 220\" width=\"30\" height=\"33\" aria-hidden=\"true\"><path d=\"M70 18 Q100 34 130 18 L168 34 Q184 41 190 58 L198 92 L166 104 L160 86 L160 206 Q100 216 40 206 L40 86 L34 104 L2 92 L10 58 Q16 41 32 34 Z\" fill=\"#f4f6f8\" stroke=\"#b7c3ce\" stroke-width=\"2\"/><path d=\"M70 18 Q100 34 130 18 L124 14 Q100 26 76 14 Z\" fill=\"#c8503f\"/><path d=\"M2 92 L34 104 L36 96 L4 84 Z\" fill=\"#c8503f\"/><path d=\"M198 92 L166 104 L164 96 L196 84 Z\" fill=\"#c8503f\"/><path d=\"M40 196 Q100 206 160 196 L160 202 Q100 212 40 202 Z\" fill=\"#c8503f\"/></svg></li><li><svg viewBox=\"0 0 200 220\" width=\"30\" height=\"33\" aria-hidden=\"true\"><path d=\"M70 18 Q100 34 130 18 L168 34 Q184 41 190 58 L198 92 L166 104 L160 86 L160 206 Q100 216 40 206 L40 86 L34 104 L2 92 L10 58 Q16 41 32 34 Z\" fill=\"#c8503f\" stroke=\"#8a3328\" stroke-width=\"2\"/><path d=\"M70 18 Q100 34 130 18 L124 14 Q100 26 76 14 Z\" fill=\"#f4f6f8\"/><path d=\"M2 92 L34 104 L36 96 L4 84 Z\" fill=\"#f4f6f8\"/><path d=\"M198 92 L166 104 L164 96 L196 84 Z\" fill=\"#f4f6f8\"/><path d=\"M40 196 Q100 206 160 196 L160 202 Q100 212 40 202 Z\" fill=\"#f4f6f8\"/></svg></li></ul><div class=\"ds-seal-film\"><p class=\"ds-seal-label\"><b>12 sevens in</b><span>Sealed until kick-off, Thu 10 pm</span></p><span class=\"ds-seal-tab\"></span></div></div>",
+      "css": ".ds-seal { position: relative; isolation: isolate; overflow: hidden; max-width: 22rem; border: 1px solid var(--k-seam-2); border-radius: 2px; background: var(--k-raise); } .ds-seal-under { display: flex; gap: 0.35rem; list-style: none; margin: 0; padding: 0.8rem 1rem 3.6rem; } .ds-seal-film { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 0 2.4rem 0.55rem 0.55rem; background: rgba(196, 210, 222, 0.13); -webkit-backdrop-filter: blur(7px) saturate(0.6); backdrop-filter: blur(7px) saturate(0.6); box-shadow: inset 0 0 0 1px rgba(232, 238, 243, 0.1); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 26px), calc(100% - 26px) 100%, 0 100%); transition: clip-path 0.95s cubic-bezier(0.65, 0, 0.35, 1); } .ds-seal-tab { position: absolute; right: 0; bottom: 0; width: 26px; height: 26px; background: var(--k-amber); clip-path: polygon(0 0, 100% 0, 0 100%); } .ds-seal-label { margin: 0; display: grid; gap: 0.1rem; padding: 0.35rem 0.6rem; background: rgba(15, 18, 21, 0.86); border: 1px solid var(--k-seam-2); } .ds-seal-label b { font-family: var(--display); font-weight: 800; font-size: 1.2rem; line-height: 1; text-transform: uppercase; color: var(--k-ice); } .ds-seal-label span { font-family: var(--body); font-size: 0.8rem; color: var(--k-ice-2); } .ds-seal:hover .ds-seal-film { clip-path: polygon(0 0, 0 0, 0 0, 0 0, 0 0); } @media (prefers-reduced-motion: reduce) { .ds-seal-film { transition: none; } }"
+    },
+    {
+      "name": "Player Tile (captain)",
+      "kind": "custom",
+      "refersTo": "player-tile",
+      "description": "FPL-style: shirt in the bib, ice name plate, shell info line, square amber C badge and inset amber ring.",
+      "html": "<div class=\"ds-tile is-captain\"><span class=\"ds-cap\">C</span><div class=\"ds-tile-shirt\"><svg viewBox=\"0 0 200 220\" width=\"64\" height=\"70\" aria-hidden=\"true\"><path d=\"M70 18 Q100 34 130 18 L168 34 Q184 41 190 58 L198 92 L166 104 L160 86 L160 206 Q100 216 40 206 L40 86 L34 104 L2 92 L10 58 Q16 41 32 34 Z\" fill=\"#c8503f\" stroke=\"#8a3328\" stroke-width=\"2\"/><path d=\"M70 18 Q100 34 130 18 L124 14 Q100 26 76 14 Z\" fill=\"#f4f6f8\"/><path d=\"M2 92 L34 104 L36 96 L4 84 Z\" fill=\"#f4f6f8\"/><path d=\"M198 92 L166 104 L164 96 L196 84 Z\" fill=\"#f4f6f8\"/><path d=\"M40 196 Q100 206 160 196 L160 202 Q100 212 40 202 Z\" fill=\"#f4f6f8\"/></svg></div><p class=\"ds-plate\">Satnam</p><p class=\"ds-info\"><b>12</b> pts · MID</p></div>",
+      "css": ".ds-tile { position: relative; width: 7.6rem; display: flex; flex-direction: column; padding-top: 0.5rem; background: var(--k-raise-2); border: 1px solid var(--k-seam); border-radius: 2px; } .ds-tile.is-captain { box-shadow: inset 0 0 0 2px var(--k-amber); } .ds-tile-shirt { align-self: center; margin-bottom: 0.4rem; line-height: 0; } .ds-cap { position: absolute; top: 0.25rem; left: 0.25rem; width: 1.65rem; height: 1.65rem; display: grid; place-items: center; border-radius: 1px; background: var(--k-amber); color: var(--k-amber-ink); font-family: var(--display); font-weight: 860; font-size: 0.95rem; } .ds-plate { margin: 0; padding: 0.22rem 0.3rem 0.15rem; background: var(--k-ice); color: var(--k-ground); text-align: center; font-family: var(--display); font-weight: 760; text-transform: uppercase; letter-spacing: 0.03em; font-size: 0.98rem; line-height: 1.05; } .ds-info { margin: 0; padding: 0.2rem 0.3rem; background: var(--k-shell); color: var(--k-ice-2); text-align: center; font-family: var(--body); font-size: 0.78rem; font-weight: 700; } .ds-info b { font-family: var(--display); font-weight: 860; font-size: 1.1rem; color: var(--k-ice); }"
+    },
+    {
+      "name": "Shirt-Back Squad Card",
+      "kind": "card",
+      "refersTo": "squad-card",
+      "description": "Squad page: the shirt back on the position's steel stage, name across the shoulders, rating as the shirt number.",
+      "html": "<article class=\"ds-sq\"><div class=\"ds-sq-stage\"><span class=\"ds-sq-pos\">DEF</span><span class=\"ds-sq-form\">+2</span><div class=\"ds-sq-shirt\"><svg viewBox=\"0 0 200 220\" width=\"180\" height=\"198\" aria-hidden=\"true\"><path d=\"M70 18 Q100 34 130 18 L168 34 Q184 41 190 58 L198 92 L166 104 L160 86 L160 206 Q100 216 40 206 L40 86 L34 104 L2 92 L10 58 Q16 41 32 34 Z\" fill=\"#f4f6f8\" stroke=\"#b7c3ce\" stroke-width=\"2\"/><path d=\"M70 18 Q100 34 130 18 L124 14 Q100 26 76 14 Z\" fill=\"#c8503f\"/><path d=\"M2 92 L34 104 L36 96 L4 84 Z\" fill=\"#c8503f\"/><path d=\"M198 92 L166 104 L164 96 L196 84 Z\" fill=\"#c8503f\"/><path d=\"M40 196 Q100 206 160 196 L160 202 Q100 212 40 202 Z\" fill=\"#c8503f\"/><text x=\"100\" y=\"58\" text-anchor=\"middle\" fill=\"#13161a\" font-size=\"19\" font-weight=\"760\" letter-spacing=\"2.6\" font-family=\"var(--display)\">AJMER</text><text x=\"100\" y=\"160\" text-anchor=\"middle\" fill=\"#13161a\" stroke=\"#c8503f\" stroke-width=\"5\" paint-order=\"stroke\" font-size=\"96\" font-weight=\"860\" font-family=\"var(--display)\">74</text></svg></div></div><div class=\"ds-sq-rating\"><span>74</span><small>rating, up 2 this week</small></div></article>",
+      "css": ".ds-sq { width: 236px; background: var(--k-raise); border: 1px solid var(--k-seam); border-radius: 2px; color: var(--k-ice); } .ds-sq-stage { position: relative; height: 222px; overflow: hidden; background: #1f3449; border-bottom: 2px solid var(--k-shell); } .ds-sq-shirt { position: absolute; left: 50%; bottom: -24px; transform: translateX(-50%); line-height: 0; } .ds-sq-pos, .ds-sq-form { position: absolute; top: 8px; z-index: 1; padding: 2px 6px 1px; background: var(--k-shell); font-family: var(--display); font-weight: 780; font-size: 0.95rem; letter-spacing: 0.06em; line-height: 1.1; } .ds-sq-pos { left: 8px; color: var(--k-ice); } .ds-sq-form { right: 8px; color: var(--k-blue); } .ds-sq-rating { display: flex; align-items: baseline; gap: 0.45rem; margin: 0.5rem 0.6rem 0.6rem; } .ds-sq-rating span { font-family: var(--display); font-weight: 860; font-size: 2.2rem; line-height: 1; font-variant-numeric: tabular-nums; } .ds-sq-rating small { font-family: var(--body); font-size: 0.82rem; color: var(--k-steel); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Kit Room",
+    "overview": "The interface is made of the club's own kit. The ground is charcoal shirt fabric, panels are pieces stitched on top of it, text is ice heat-press vinyl, structure is steel-blue seams, and there is one amber armband. Amber is spent only on the captain, the deadline and \"now\", the three things a member needs to act on. White and Red are not decoration. They are the two sides' colours and appear only as data: a bib swatch, a shirt, a team's line on a chart.\n\nEverything is dark. There is no light theme, and the `.theme-night` sections go one shade deeper (shell ground, ground surfaces) instead of inverting. Density is club-scale: square-cut panels with 2–3px corners, hairline seams in place of shadows, Big Shoulders for every title and every number that matters, and Atkinson Hyperlegible Next for everything you read. Players are drawn as kit, never as faces: on the pitch an FPL-style tile (the shirt in the bib they wear, an ice name plate, a dark info line), and on the squad page the back of the shirt (name across the shoulders, rating as the shirt number).\n\nThe signature is the peel. Anything sealed until kick-off (rivals' sevens, unposted sheets, an unplayed week) sits under a frosted backing film with an amber corner tab. You can see that something is there, not what. Once the week locks, the film peels back into the corner once, the first time the block is on screen. It is the one authored motion in the world. Pages do not fade or rise in on scroll.",
+    "keyCharacteristics": [
+      "Charcoal fabric ground, ice vinyl text, steel seams, one amber armband.",
+      "White and Red only as team data.",
+      "Square cuts everywhere: 2px corners on controls, 3px on panels, 1px on badges.",
+      "Depth from tone and seams, not shadow.",
+      "Big Shoulders for titles and numbers, Atkinson Hyperlegible Next for reading.",
+      "Players as shirts: FPL tiles on the pitch, shirt backs on the squad page.",
+      "The peel is the signature moment and the only authored motion."
+    ],
+    "rules": [
+      {
+        "name": "The Armband Rule",
+        "body": "Amber means captain, deadline or now. If an element is none of those, it is not amber. Keep it to roughly 5% of any screen.",
+        "section": "colors"
+      },
+      {
+        "name": "The Team Data Rule",
+        "body": "White and Red are the two sides. Use them for which side a thing belongs to and for negative values, never as brand accents or section colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Contrast Floor Rule",
+        "body": "Text is ice, ice-2 or steel. Deep steel and the seams never carry words.",
+        "section": "colors"
+      },
+      {
+        "name": "The Vinyl Numbers Rule",
+        "body": "Every number that matters is Big Shoulders at 760–860 with tabular figures. Never set a score or a rating in the text face.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Italic Rule",
+        "body": "The second half of a title is the same vinyl, upright, one shade cooler (ice-2). No italic accent words.",
+        "section": "typography"
+      },
+      {
+        "name": "The Stitched-On Rule",
+        "body": "Resting surfaces have no shadow. If it needs to stand out, raise its tone one step or strengthen its seam.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Square Cut Rule",
+        "body": "No pills and no radius above 3px on anything that holds text.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do keep amber for the captain, the deadline and \"now\", at roughly 5% of a screen.",
+      "Do use White and Red only to say which side something belongs to, and red for negative values.",
+      "Do set every important number in Big Shoulders 760–860 with tabular figures.",
+      "Do cut corners square: 2px controls, 3px panels, 1px badges.",
+      "Do show depth with tone steps and 1px seams.",
+      "Do draw players as shirts in their bib: FPL tiles on the pitch, shirt backs on the squad page.",
+      "Do put anything hidden until kick-off under the peel, and settle it instantly for reduced motion and `?still`.",
+      "Do use the 2px amber focus outline on every interactive element."
+    ],
+    "donts": [
+      "Don't use colour gradients or glow. Gradient functions may only draw hard-edged shapes (the select caret, the stats dot texture).",
+      "Don't use frosted glass anywhere but the peel film; it is the sealed state, not a surface style.",
+      "Don't use pills or radii above 3px on text-bearing elements.",
+      "Don't put soft shadows on resting cards; the popover drop is for floating tips only.",
+      "Don't add kickers or eyebrow labels above titles; the title carries the page.",
+      "Don't add scroll-reveal, hover lift or entrance choreography; the peel is the authored moment.",
+      "Don't add a custom cursor or hover-follow effects.",
+      "Don't draw players as faces, portraits or cartoon mascots.",
+      "Don't use emoji as UI or a monospace label face."
+    ]
+  }
+}

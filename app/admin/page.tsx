@@ -1,3 +1,4 @@
+import { Icon } from "@/components/Icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { playerName } from "@/config/club";
@@ -94,7 +95,7 @@ export default async function AdminPage() {
       <section className="panel stack">
         <div className="row spread">
           <h2>Tonight&apos;s match</h2>
-          <Link className="btn btn-primary" href="/admin/update-match">Team sheet &amp; score →</Link>
+          <Link className="btn btn-primary" href="/admin/update-match">Team sheet &amp; score <Icon name="arrow-right" /></Link>
         </div>
         <p className="small muted" style={{ margin: 0 }}>
           Bookmark <b>/admin/update-match</b> on your phone. It always opens the right match: tonight&apos;s after kick-off, otherwise the next one.

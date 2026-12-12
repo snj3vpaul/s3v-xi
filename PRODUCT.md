@@ -55,13 +55,13 @@ Observed on the live site (https://s3v-xi.vercel.app), Dec 10, 2026:
 
 Binding, from the contributor brief:
 
-- **Editorial sportswear identity.** It reads like a print matchday programme crossed with a fashion lookbook, not a SaaS dashboard. That means:
-  - oversized headlines with italic emphasis
-  - monospace uppercase micro-labels
-  - numbered section indexes
-  - `↗` / `↓` directional links
-  - high-contrast type and generous negative space
-- **Typefaces in production:** Fraunces (display), Manrope (text), JetBrains Mono (labels). Don't replace them.
+- **Kit room identity (user-pinned, Dec 12, 2026; replaces the earlier cream "editorial sportswear" programme look).**
+  - Palette: Charcoal & Ice (charcoals, greys, ice whites, steel blues) plus amber. Amber marks the captain's armband, the deadline and "now". White and Red stay as the two teams' data colours.
+  - The concept is "sealed until kick-off": anything hidden until the deadline (rivals' sevens, unposted team sheets, an unplayed week) reads as sealed, and opens at kick-off.
+  - No custom cursor or hover-follow effects.
+  - Keep the 3D home pieces, restyled into the palette.
+  - Players are drawn FPL-style: their shirt in the bib they wear (White or Red), a name plate under it and a points or position line. No animated portraits or cartoon mascots (user, Dec 12, 2026).
+- **Typefaces in production:** Big Shoulders (display and key numbers), Atkinson Hyperlegible Next (text). Don't replace them without the user's say.
 - **Voice:** short, declarative, grounded, slightly deadpan, at club scale. Examples on the site:
   - "Turn up. Pull on a bib. Get on the scoresheet."
   - "Simple numbers. No black boxes."
@@ -69,7 +69,7 @@ Binding, from the contributor brief:
 - **Banned:**
   - Visual: gradients and glow, glassmorphism, emoji as UI, SaaS page skeletons, arbitrary hover lift or scroll-reveal, and unrequested modals, toggles or banners.
   - Copy: the brief's list of banned words, fake social proof, and exclamation marks in marketing copy.
-- **Change discipline:** improve the existing product rather than redesign it. Don't add unrequested features or restyle anything outside the task.
+- **Change discipline:** improve the existing product rather than redesign it (the Dec 2026 redesign was requested explicitly). Don't add unrequested features or restyle anything outside the task.
 
 ## Evidence on Hand
 

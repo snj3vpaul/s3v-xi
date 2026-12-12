@@ -13,9 +13,9 @@ export interface OrbOwner {
   points: number;
 }
 
-const ESPRESSO = [43, 33, 24];
-const TAUPE = [138, 109, 79];
-const GOLD = [201, 168, 92];
+const ESPRESSO = [232, 238, 243];
+const TAUPE = [139, 155, 171];
+const GOLD = [240, 173, 60];
 const MAX_GRAINS = 1600;
 const SPIN = 0.045; // radians per second: barely moving
 const TILT = 0.38;
@@ -84,9 +84,9 @@ export function GrainOrb({ owners, hot, onHover }: { owners: OrbOwner[]; hot: st
     sprite.width = sprite.height = 32;
     const sc = sprite.getContext("2d")!;
     const g = sc.createRadialGradient(16, 16, 0, 16, 16, 16);
-    g.addColorStop(0, "rgba(241,223,178,0.95)");
-    g.addColorStop(0.35, "rgba(201,168,92,0.55)");
-    g.addColorStop(1, "rgba(201,168,92,0)");
+    g.addColorStop(0, "rgba(252,214,150,0.95)");
+    g.addColorStop(0.35, "rgba(240,173,60,0.55)");
+    g.addColorStop(1, "rgba(240,173,60,0)");
     sc.fillStyle = g;
     sc.fillRect(0, 0, 32, 32);
 

@@ -100,7 +100,7 @@ export function SeasonLine({ moments, fixtures, example = false }: { moments: Mo
             </div>
             {m.heroId && (
               <span className="moment-hero">
-                <Mascot id={m.heroId} size={84} />
+                <Mascot id={m.heroId} side={m.heroSide} size={84} />
               </span>
             )}
           </article>
