@@ -103,6 +103,17 @@ function Sparkline({ tl }: { tl: RatingPoint[] }) {
   );
 }
 
+/** Halfway line and centre circle, drawn into the panel the player stands on. */
+function PitchMarks() {
+  return (
+    <svg className="fut-pitch" viewBox="0 0 200 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <line x1="-40" y1="172" x2="240" y2="172" />
+      <circle cx="100" cy="172" r="66" />
+      <circle cx="100" cy="172" r="1.6" />
+    </svg>
+  );
+}
+
 function Card({ r, week }: { r: FormRating; week: CardWeek }) {
   const inForm = !r.form.fixed && r.form.total > 0;
   const d = week.delta;
@@ -127,21 +138,14 @@ function Card({ r, week }: { r: FormRating; week: CardWeek }) {
   return (
     <HoloCard
       id={r.id}
-      className={`fut fut-${r.position.toLowerCase()}${look ? " fut-has-portrait" : ""}${Math.abs(d) >= 2 ? " fut-big-move" : ""}`}
+      className={`fut fut-${r.position.toLowerCase()}${Math.abs(d) >= 2 ? " fut-big-move" : ""}`}
       style={{ "--pt-phase": `${phase}s` } as React.CSSProperties}
       idle={!!look}
       label={`${r.name}, ${POSITION_LABEL[r.position].one}, card rating ${r.ovr}`}
       phase={phase}
     >
       <header className="fut-stage">
-        <span className="fut-rays" aria-hidden="true" />
-        {look && (
-          <span className="fut-sparks" aria-hidden="true">
-            {Array.from({ length: 7 }, (_, i) => (
-              <i key={i} style={{ "--i": i } as React.CSSProperties} />
-            ))}
-          </span>
-        )}
+        <PitchMarks />
         {look ? (
           <AnimePortrait id={r.id} look={look} phase={phase} className="fut-portrait" />
         ) : (
@@ -155,11 +159,13 @@ function Card({ r, week }: { r: FormRating; week: CardWeek }) {
       </header>
       <h2 className="fut-name">
         {r.name}
-        {isDropIn(r.id) && <> <DropInBadge /></>}
+        {isDropIn(r.id) && <DropInBadge />}
       </h2>
       <p className="fut-tags">{tags.join(" · ")}</p>
-      <Web face={r.face} ghost={week.prevFace} />
-      <p className="fut-best">Best at {strengthsText(r.face)}</p>
+      <figure className="fut-figure">
+        <Web face={r.face} ghost={week.prevFace} />
+        <figcaption className="fut-best">Best at {strengthsText(r.face)}</figcaption>
+      </figure>
       <details className="fut-more">
         <summary>The numbers</summary>
         <div className="fut-rating">
@@ -227,7 +233,6 @@ function Card({ r, week }: { r: FormRating; week: CardWeek }) {
           ))}
         </div>
       </details>
-      <span className="fut-glare" aria-hidden="true" />
     </HoloCard>
   );
 }

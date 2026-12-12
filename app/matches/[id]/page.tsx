@@ -14,6 +14,8 @@ import { MATCH_MINUTES, fmtMinute } from "@/lib/league/matchClock";
 import { TeamsView } from "@/components/TeamsView";
 import { TeamShape } from "@/components/TeamShape";
 import { Kicker, Name, Points } from "@/components/ui";
+import { TeamOfWeekBoard } from "@/components/TeamOfWeekBoard";
+import { teamsOfTheWeek } from "@/lib/league/teamOfWeek";
 import { generateMatchCentre } from "@/lib/matchCentre/generate";
 import { fantasyLens, formStrip, headToHeadRecord, matchPreview, seasonCards, sideIn } from "@/lib/matchCentre/league";
 import { liveSelection } from "@/lib/league/captaincy";
@@ -50,6 +52,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
             .filter((f): f is typeof f & { side: "A" | "B" } => !!f.side),
         }
       : null;
+  const totw = m.status === "played" ? (teamsOfTheWeek(state.matchDays, rules).find((t) => t.matchId === m.id) ?? null) : null;
   const preview = m.status !== "played" ? matchPreview(state.matchDays, m, liveSelection(state), rules) : null;
 
   return (
@@ -65,6 +68,15 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
 
       {centre && (
         <MatchCentre data={centre.data} motm={m.motm ?? {}} h2h={centre.h2h} lens={centre.lens} cards={centre.cards} form={centre.form} date={m.date} />
+      )}
+
+      {totw && totw.seven.length > 0 && (
+        <section className="stack" aria-labelledby="totw-h">
+          <h2 id="totw-h" className="mgrid-title">
+            Team of the Week <Link className="small" href={`/team-of-the-week?gw=${totw.gw}`}>Every week ↗</Link>
+          </h2>
+          <TeamOfWeekBoard team={totw} matchLink={false} />
+        </section>
       )}
 
       {m.draw ? (

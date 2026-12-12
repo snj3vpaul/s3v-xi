@@ -444,8 +444,7 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 /* Drop-in marker, one token site-wide: a small "D" pip (read out as "drop-in"). */
 .dropin-pip { display: inline-grid; place-items: center; width: 1.35em; height: 1.35em; border-radius: 50%; border: 1px solid currentColor; color: var(--bronze-deep);
   font-family: var(--body); font-size: 0.72rem; font-weight: 700; line-height: 1; vertical-align: 0.12em; flex: none; cursor: help; }
-.theme-night .dropin-pip, .fut .dropin-pip { color: var(--champagne); }
-.fut-name .dropin-pip { font-size: 0.72rem; margin-left: 0.15rem; vertical-align: 0.4em; }
+.theme-night .dropin-pip { color: var(--champagne); }
 .badge-kit { color: var(--accent); }
 .badge-muted { color: var(--muted); }
 
@@ -1584,48 +1583,191 @@ a.chip { text-decoration: none; }
 .squad-group { font-size: var(--step-3); display: flex; align-items: baseline; gap: 0.6rem; }
 .squad-group .muted { font-family: var(--body); font-size: var(--step-0); }
 
-.fut-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 232px), 1fr)); gap: 1.1rem; align-items: start; }
+/* ---------------------------------------------------------------------
+   Squad cards: printed programme cards. Bone stock, one keyline, a flat
+   panel in the position's ink with the centre circle drawn in, the rating
+   on a paper tab notched into the panel's corner. No glow, no gradients,
+   no hover lift: the portrait's head turn is the only motion.
+   --------------------------------------------------------------------- */
+.fut-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 236px), 1fr)); gap: 1.25rem 1rem; align-items: start; }
 .fut {
-  --fut-bg: var(--espresso); --fut-ink: var(--bone); --fut-soft: #d8c69c; --fut-key: var(--champagne);
-  position: relative; display: flex; flex-direction: column; gap: 0.45rem;
-  padding: 1rem 1.1rem 0.9rem; border-radius: 22px 22px 34px 34px;
-  background: linear-gradient(160deg, color-mix(in oklab, var(--fut-bg) 88%, var(--offwhite)) 0%, var(--fut-bg) 55%);
-  color: var(--fut-ink); border: 1px solid var(--fut-key);
-  box-shadow: inset 0 1px 0 rgba(255, 253, 248, 0.25), inset 0 0 0 4px color-mix(in oklab, var(--fut-key) 22%, transparent);
-  scroll-margin-top: 6rem; transition: transform 0.35s var(--ease);
+  --fut-paper: var(--offwhite); --fut-key: #a8791e; --fut-ink: var(--bronze-deep);
+  position: relative; display: flex; flex-direction: column;
+  padding: 7px; border-radius: 5px; background: var(--fut-paper); color: var(--text);
+  border: 1px solid color-mix(in oklab, var(--ink) 20%, transparent);
+  box-shadow: 0 1px 1px rgba(23, 20, 18, 0.06), 0 14px 22px -18px rgba(23, 20, 18, 0.45);
+  scroll-margin-top: 6rem;
 }
-.fut-def { --fut-key: #7fa68f; }
-.fut-cm { --fut-key: var(--champagne); }
-.fut-cam { --fut-key: #b49ac0; }
-.fut-att { --fut-key: #cf8a78; }
+/* The printed keyline, 3px in from the trim. */
+.fut::before { content: ""; position: absolute; inset: 3px; border: 1px solid color-mix(in oklab, var(--fut-ink) 32%, transparent); border-radius: 3px; pointer-events: none; }
+.fut-def { --fut-key: #3e6b52; --fut-ink: var(--forest-ui); }
+.fut-cm { --fut-key: #a8791e; --fut-ink: var(--bronze-deep); }
+.fut-cam { --fut-key: #7b5a84; --fut-ink: #684a72; }
+.fut-att { --fut-key: #a4483a; --fut-ink: var(--brick); }
 .fut:target { outline: 2px solid var(--focus); outline-offset: 3px; }
-.fut-form { display: inline-block; margin-top: 0.35rem; font-size: 0.72rem; font-weight: 700; padding: 0.05rem 0.45rem; border-radius: 999px; border: 1px solid currentColor; }
-.fut-form.is-up { color: #9fd1b2; }
-.fut-name { font-size: var(--step-2); line-height: 1.05; text-align: center; margin: 0; }
-.fut-tags { text-align: center; font-size: 0.8rem; font-style: italic; color: var(--fut-soft); margin: 0 auto; padding-bottom: 0.3rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 1px solid color-mix(in oklab, var(--fut-key) 45%, transparent); width: 100%; max-width: none; }
-.web { display: block; margin: 0.1rem auto 0; overflow: visible; width: 100%; max-width: 190px; height: auto; }
-.web-ring { fill: none; stroke: rgba(245, 240, 230, 0.16); stroke-width: 0.5; }
-.web-spoke { stroke: rgba(245, 240, 230, 0.12); stroke-width: 0.5; }
-.web-shape { fill: color-mix(in oklab, var(--fut-key) 38%, transparent); stroke: var(--fut-key); stroke-width: 1.1; stroke-linejoin: round; }
-.web-label { font-family: var(--body); font-size: 5.6px; font-weight: 700; fill: var(--fut-soft); }
-.fut-best { text-align: center; font-size: 0.82rem; color: var(--fut-ink); margin: 0 auto; }
-.fut-face { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3rem 0.6rem; margin: 0.3rem 0 0.6rem; }
-.fut-face div { display: flex; align-items: baseline; justify-content: center; gap: 0.35rem; }
-.fut-face dd { margin: 0; font-weight: 800; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
-.fut-face dt { font-size: 0.72rem; font-weight: 600; color: var(--fut-soft); }
-.fut-more summary { cursor: pointer; font-size: 0.82rem; color: var(--fut-soft); text-align: center; padding: 0.3rem 0; list-style: none; border-top: 1px solid color-mix(in oklab, var(--fut-key) 30%, transparent); }
+.fut-big-move::before { border-color: var(--fut-ink); border-width: 1.5px; }
+
+.fut-stage { position: relative; height: 200px; border-radius: 2px; overflow: hidden; background: var(--fut-key); }
+.fut-pitch { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fut-pitch * { fill: none; stroke: rgba(251, 248, 241, 0.3); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.fut-portrait { position: absolute; left: 50%; bottom: -2px; width: 172px; transform: translateX(-50%); }
+.fut-stage-mascot { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); }
+
+/* Rating tab: paper notched into the panel, number over position. */
+.fut-ovr { position: absolute; top: 0; left: 0; z-index: 1; display: grid; justify-items: start; gap: 3px; padding: 4px 10px 8px 4px; background: var(--fut-paper); border-bottom-right-radius: 4px; line-height: 1; }
+.fut-ovr b { font-family: var(--display); font-variation-settings: "SOFT" 0, "WONK" 0; font-size: 2.35rem; font-weight: 600; letter-spacing: -0.035em; font-variant-numeric: lining-nums tabular-nums; color: var(--ink); }
+.fut-ovr span { font-family: var(--mono); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.16em; color: var(--fut-ink); padding-left: 2px; }
+
+/* This week's change: a small paper stamp, top right. */
+.fut-stage .fut-tag { position: absolute; top: 7px; right: 7px; z-index: 1; }
+.fut-form { display: inline-block; font-family: var(--mono); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 6px 2px; border-radius: 2px; background: var(--fut-paper); color: var(--text-2); }
+.fut-form.is-up { color: var(--forest-ui); }
+.fut-form.is-down { color: var(--brick); }
+.fut-form.is-big { box-shadow: inset 0 0 0 1px currentColor; }
+
+.fut-name { display: flex; align-items: baseline; gap: 0.4rem; margin: 0; padding: 0.7rem 0.35rem 0; font-size: var(--step-2); line-height: 1; letter-spacing: -0.02em; text-align: left; text-wrap: balance; }
+.fut-name .dropin-pip { font-size: 0.68rem; align-self: center; }
+.fut-tags { margin: 0; padding: 0.35rem 0.35rem 0.6rem; max-width: none; font-family: var(--mono); font-size: 0.68rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fut-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.fut-figure { margin: 0 0.35rem; padding-top: 0.75rem; border-top: 1px solid var(--line-soft); }
+.web { display: block; margin: 0 auto; overflow: visible; width: 100%; max-width: 176px; height: auto; }
+.web-ring { fill: none; stroke: color-mix(in oklab, var(--ink) 13%, transparent); stroke-width: 0.5; }
+.web-spoke { stroke: color-mix(in oklab, var(--ink) 9%, transparent); stroke-width: 0.5; }
+.web-shape { fill: color-mix(in oklab, var(--fut-key) 34%, transparent); stroke: var(--fut-key); stroke-width: 1.3; stroke-linejoin: round; }
+.web-ghost { fill: none; stroke: var(--muted); stroke-width: 0.8; stroke-dasharray: 2 1.6; }
+.web-label { font-family: var(--mono); font-size: 5.8px; font-weight: 600; letter-spacing: 0.08em; fill: var(--muted); }
+.fut-best { margin: 0.15rem auto 0.55rem; font-size: 0.8rem; color: var(--text-2); text-align: center; }
+
+.fut-more summary { display: flex; justify-content: space-between; align-items: baseline; cursor: pointer; list-style: none; margin: 0 0.35rem; padding: 0.55rem 0 0.25rem; border-top: 1px solid var(--line-soft); font-family: var(--mono); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-2); }
 .fut-more summary::-webkit-details-marker { display: none; }
-.fut-more summary::after { content: " ▾"; }
-.fut-more[open] summary::after { content: " ▴"; }
-.fut-meta { display: grid; gap: 0.2rem; font-size: 0.8rem; color: var(--fut-soft); margin: 0 0 0.7rem; }
-.fut-traits { color: var(--fut-ink); font-style: italic; }
-.fut-skills { display: grid; gap: 0.7rem; }
-.fut-skills h3 { font-family: var(--body); font-size: 0.82rem; font-weight: 700; margin: 0 0 0.25rem; }
-.fut-skills ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+.fut-more summary::after { content: "↓"; font-family: var(--body); letter-spacing: 0; transition: transform 0.25s var(--ease); }
+.fut-more[open] summary::after { transform: rotate(180deg); }
+.fut-more summary:hover { color: var(--fut-ink); }
+.fut-more summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+.fut-more > :not(summary) { margin-inline: 0.35rem; }
+.fut-more[open] { padding-bottom: 0.5rem; }
+
+.fut-rating { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin: 0.5rem 0.35rem 0.6rem; }
+.fut-rating > div { display: flex; align-items: baseline; gap: 0.45rem; }
+.fut-rating-n { font-family: var(--display); font-size: 2rem; line-height: 1; font-weight: 600; letter-spacing: -0.03em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.fut-rating-l { font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
+.fut-rating-l .is-up, .fut-face small.is-up { color: var(--forest-ui); }
+.fut-rating-l .is-down, .fut-face small.is-down { color: var(--brick); }
+.fut-spark { overflow: visible; }
+.fut-spark polyline { fill: none; stroke: var(--fut-key); stroke-width: 1.5; stroke-linejoin: round; }
+.fut-spark circle { fill: var(--fut-paper); stroke: var(--fut-key); stroke-width: 1.2; }
+.fut-spark circle.is-up { fill: var(--forest-ui); stroke: var(--forest-ui); }
+.fut-spark circle.is-down { fill: var(--brick); stroke: var(--brick); }
+
+/* The six face stats, set like a programme's stat table. */
+.fut-face { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 0 0.7rem; border-top: 1px solid var(--ink); }
+.fut-face div { display: flex; align-items: baseline; justify-content: space-between; gap: 0.3rem; padding: 0.35rem 0.4rem 0.3rem; border-bottom: 1px solid var(--line-soft); }
+.fut-face div:not(:nth-child(3n)) { border-right: 1px solid var(--line-soft); }
+.fut-face dd { order: 2; margin: 0; font-weight: 700; font-size: 1rem; font-variant-numeric: tabular-nums; }
+.fut-face dt { order: 1; font-family: var(--mono); font-size: 0.66rem; font-weight: 600; letter-spacing: 0.1em; color: var(--muted); }
+.fut-face small { font-size: 0.66rem; font-weight: 700; margin-left: 0.15rem; }
+.fut-season { margin: 0 0 0.4rem; font-size: 0.8rem; color: var(--text); font-variant-numeric: tabular-nums; }
+.fut-dna { margin: 0 0 0.6rem; font-size: 0.78rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
+.fut-dna span { padding: 0.05rem 0.4rem; border-radius: 2px; border: 1px solid var(--line); color: var(--text); }
+.fut-meta { display: grid; gap: 0.2rem; font-size: 0.8rem; color: var(--text-2); margin: 0 0 0.8rem; }
+.fut-traits { color: var(--text); font-style: italic; }
+.fut-skills { display: grid; gap: 0.8rem; }
+.fut-skills h3 { font-family: var(--mono); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fut-ink); margin: 0 0 0.3rem; }
+.fut-skills ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; }
 .fut-skills li { display: grid; grid-template-columns: 7.2rem 1fr 1.6rem; align-items: center; gap: 0.45rem; font-size: 0.78rem; }
 .fut-skills li b { text-align: right; font-variant-numeric: tabular-nums; }
-.fut-bar { height: 4px; border-radius: 2px; background: rgba(245, 240, 230, 0.14); overflow: hidden; }
-.fut-bar i { display: block; height: 100%; background: var(--fut-key); border-radius: inherit; }
+.fut-bar { height: 3px; background: var(--line-soft); overflow: hidden; }
+.fut-bar i { display: block; height: 100%; background: var(--fut-key); }
+
+/* Phones: two small cards a row (portrait, rating, name, change). Opening the numbers widens that
+   card to the full row and shows its web and details. */
+@media (max-width: 600px) {
+  .fut-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem 0.6rem; }
+  .fut { padding: 5px; }
+  .fut::before { inset: 2px; }
+  .fut-stage { height: 138px; }
+  .fut-portrait { width: 116px; }
+  .fut-stage-mascot { width: 92px; height: 92px; bottom: 6px; }
+  .fut-ovr { padding: 3px 7px 6px 3px; }
+  .fut-ovr b { font-size: 1.7rem; }
+  .fut-ovr span { font-size: 0.62rem; }
+  .fut-stage .fut-tag { top: 5px; right: 5px; }
+  .fut-form-wk { display: none; }
+  .fut-name { font-size: var(--step-1); padding: 0.55rem 0.25rem 0.45rem; }
+  .fut-tags, .fut-figure { display: none; }
+  .fut-more summary { margin: 0 0.25rem; padding-top: 0.45rem; }
+  .fut-cell:has(.fut-more[open]) { grid-column: 1 / -1; }
+  .fut:has(.fut-more[open]) .fut-name { padding-bottom: 0; }
+  .fut:has(.fut-more[open]) :is(.fut-tags, .fut-figure) { display: block; }
+  .fut:has(.fut-more[open]) .fut-stage { height: 196px; }
+  .fut:has(.fut-more[open]) .fut-portrait { width: 160px; }
+}
+
+/* ---------------------------------------------------------------------
+   Team of the Week: a printed pitch diagram with small programme cards
+   in formation (attack at the top), and the same seven as a ruled list.
+   Position inks come from the squad cards (.fut-def … .fut-att).
+   --------------------------------------------------------------------- */
+.totw { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+@media (min-width: 900px) { .totw { grid-template-columns: minmax(0, 1.55fr) minmax(16rem, 1fr); gap: 2rem; } }
+.totw-board { border: 1px solid var(--line); border-radius: 4px; background: var(--surface-sunk); }
+.totw-head { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 0.85rem; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-2); }
+.totw-pitch { position: relative; display: flex; flex-direction: column; justify-content: space-around; gap: 1.1rem; min-height: 34rem; padding: 1.4rem 0.75rem; }
+.totw-lines { position: absolute; inset: 0.6rem; width: calc(100% - 1.2rem); height: calc(100% - 1.2rem); pointer-events: none; }
+.totw-lines * { fill: none; stroke: color-mix(in oklab, var(--umber) 45%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.totw-row { position: relative; display: flex; justify-content: center; gap: clamp(0.5rem, 3vw, 1.6rem); list-style: none; margin: 0; padding: 0; }
+
+.totw-card { --fut-paper: var(--offwhite); position: relative; width: 7.4rem; padding: 4px 4px 0.45rem; background: var(--fut-paper); border: 1px solid color-mix(in oklab, var(--ink) 20%, transparent); border-radius: 4px; box-shadow: 0 1px 1px rgba(23, 20, 18, 0.06), 0 10px 16px -12px rgba(23, 20, 18, 0.45); }
+.totw-card::before { content: ""; position: absolute; inset: 2px; border: 1px solid color-mix(in oklab, var(--fut-ink) 30%, transparent); border-radius: 3px; pointer-events: none; }
+.totw-panel { position: relative; height: 5.6rem; overflow: hidden; border-radius: 2px; background: var(--fut-key); }
+.totw-portrait { position: absolute; left: 50%; bottom: -2px; width: 5.6rem; transform: translateX(-50%); }
+.totw-mascot { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); }
+.totw-pts { position: absolute; top: 0; left: 0; display: grid; justify-items: start; gap: 1px; padding: 2px 6px 4px 2px; background: var(--fut-paper); border-bottom-right-radius: 3px; line-height: 1; }
+.totw-pts b { font-family: var(--display); font-variation-settings: "SOFT" 0, "WONK" 0; font-size: 1.45rem; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: lining-nums tabular-nums; color: var(--ink); }
+.totw-pts span { font-family: var(--mono); font-size: 0.58rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fut-ink); padding-left: 1px; }
+.totw-star { position: absolute; top: 4px; right: 4px; padding: 2px 4px 1px; border-radius: 2px; background: var(--ink); color: var(--bone); font-family: var(--mono); font-size: 0.56rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+.totw-name { display: flex; align-items: center; gap: 0.25rem; margin: 0.4rem 0.2rem 0; font-family: var(--display); font-size: 1rem; line-height: 1.1; letter-spacing: -0.01em; }
+.totw-name a { color: inherit; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.totw-name a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--fut-key); }
+.totw-name .dropin-pip { font-size: 0.6rem; }
+.totw-haul { margin: 0.15rem 0.2rem 0; font-family: var(--mono); font-size: 0.6rem; font-weight: 600; letter-spacing: 0.08em; color: var(--fut-ink); white-space: nowrap; }
+
+.totw-side { display: grid; gap: 0.9rem; }
+.totw-list { list-style: none; margin: 0; padding: 0; counter-reset: totw; border-top: 1px solid var(--ink); }
+.totw-list li { counter-increment: totw; display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) auto auto 2.2rem; align-items: baseline; gap: 0.6rem; padding: 0.55rem 0; border-bottom: 1px solid var(--line-soft); font-size: 0.95rem; }
+.totw-list li::before { content: counter(totw); font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+.totw-list-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.totw-list-pos, .totw-list-haul { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.08em; color: var(--muted); }
+.totw-list b { text-align: right; font-family: var(--display); font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.totw-note { margin: 0; font-size: 0.88rem; color: var(--text-2); max-width: 40ch; }
+.totw-more { font-size: 0.9rem; }
+
+.totw-gws { gap: 0.4rem; }
+.totw-weeks { list-style: none; margin: 0.4rem 0 0; padding: 0; border-top: 1px solid var(--ink); }
+.totw-weeks a { display: grid; grid-template-columns: 3.4rem 9rem minmax(0, 1fr) auto; gap: 1rem; align-items: baseline; padding: 0.7rem 0.25rem; border-bottom: 1px solid var(--line-soft); color: inherit; text-decoration: none; }
+.totw-weeks a:hover .totw-weeks-names { color: var(--text); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
+.totw-weeks a[aria-current] { background: color-mix(in oklab, var(--champagne) 12%, transparent); }
+.totw-weeks-gw { font-family: var(--mono); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; }
+.totw-weeks-date { font-size: 0.85rem; color: var(--muted); }
+.totw-weeks-names { font-size: 0.9rem; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.totw-weeks-total { font-family: var(--display); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 600px) {
+  .totw-gws { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -1rem; padding-inline: 1rem; }
+  .totw-gws .chip { flex: none; }
+  .totw-list { display: none; }
+  .totw-pitch { min-height: 0; gap: 0.9rem; padding: 1.1rem 0.35rem; }
+  .totw-row { gap: 0.4rem; }
+  .totw-card { width: min(6.6rem, 31%); }
+  .totw-panel { height: 4.8rem; }
+  .totw-portrait { width: 4.8rem; }
+  .totw-pts b { font-size: 1.2rem; }
+  .totw-name { font-size: 0.9rem; }
+  .totw-head { font-size: 0.64rem; letter-spacing: 0.08em; }
+  .totw-weeks a { grid-template-columns: 3rem minmax(0, 1fr) auto; gap: 0.2rem 0.75rem; }
+  .totw-weeks-date { grid-column: 2; grid-row: 1; }
+  .totw-weeks-names { grid-column: 2 / -1; grid-row: 2; white-space: normal; }
+}
 
 /* Gameweek changes (Pick 7 table column + team history) */
 .gw-cell { font-size: 0.85rem; line-height: 1.25; }
@@ -1643,38 +1785,6 @@ a.chip { text-decoration: none; }
 .gw-in { color: var(--accent); }
 .gw-out { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in oklab, var(--brick) 60%, transparent); }
 
-/* ---------------------------------------------------------------------
-   Squad: anime portraits with FIFA-promo VFX (stage, rays, sparks, holo
-   shine, pointer tilt). Everything stops with prefers-reduced-motion.
-   --------------------------------------------------------------------- */
-/* --px/--py (-1…1) are set per card by HoloCard (GSAP): pointer on desktop, a slow idle turn otherwise. */
-/* Cards sit square at rest; the tilt only follows a hovering pointer (the idle sway still turns the portrait's head). */
-.fut { overflow: hidden; isolation: isolate; transition: box-shadow 0.4s var(--ease); }
-.fut[data-tilt] { transform: perspective(900px) rotateX(calc(var(--py, 0) * -7deg)) rotateY(calc(var(--px, 0) * 9deg)); }
-.fut[data-tilt] { box-shadow: 0 18px 40px -18px color-mix(in oklab, var(--fut-key) 55%, transparent), inset 0 0 0 4px color-mix(in oklab, var(--fut-key) 22%, transparent); }
-.fut-glare { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; opacity: 0; transition: opacity 0.3s; background: radial-gradient(circle at calc(50% + var(--px, 0) * 40%) calc(30% + var(--py, 0) * 35%), rgba(255, 250, 235, 0.22), transparent 45%); mix-blend-mode: soft-light; z-index: 3; }
-.fut[data-tilt] .fut-glare { opacity: 1; }
-
-/* Holographic shine sweeping across portrait cards. */
-.fut-has-portrait::after {
-  content: ""; position: absolute; inset: -40%; pointer-events: none; z-index: 2;
-  background: linear-gradient(115deg, transparent 42%, color-mix(in oklab, var(--fut-key) 35%, transparent) 47%, rgba(255, 253, 245, 0.28) 50%, color-mix(in oklab, #9fd1e8 30%, transparent) 53%, transparent 58%);
-  transform: translateX(-60%); animation: fut-sweep 7s var(--ease) infinite; animation-delay: calc(var(--pt-phase, 0s) + 1s);
-}
-@keyframes fut-sweep { 0%, 62% { transform: translateX(-60%); } 85%, 100% { transform: translateX(60%); } }
-
-.fut-stage { position: relative; height: 214px; margin: -1rem -1.1rem 0; border-radius: 22px 22px 0 0; overflow: hidden;
-  background: radial-gradient(120% 80% at 50% 100%, color-mix(in oklab, var(--fut-key) 45%, var(--fut-bg)) 0%, var(--fut-bg) 70%); }
-.fut-rays { position: absolute; left: 50%; top: 58%; width: 520px; height: 520px; margin: -260px 0 0 -260px; opacity: 0.32;
-  background: repeating-conic-gradient(from 0deg, color-mix(in oklab, var(--fut-key) 70%, transparent) 0deg 5deg, transparent 5deg 18deg);
-  mask-image: radial-gradient(circle, #000 18%, transparent 62%); -webkit-mask-image: radial-gradient(circle, #000 18%, transparent 62%);
-  animation: fut-spin 40s linear infinite; }
-@keyframes fut-spin { to { transform: rotate(360deg); } }
-.fut-sparks i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #fffbe8; box-shadow: 0 0 8px 2px color-mix(in oklab, var(--fut-key) 80%, #fff);
-  left: calc(8% + var(--i) * 13%); top: calc(14% + (var(--i) * 37 % 60) * 1%); opacity: 0; animation: fut-twinkle 3.4s ease-in-out infinite; animation-delay: calc(var(--i) * 0.47s); }
-@keyframes fut-twinkle { 0%, 100% { opacity: 0; transform: scale(0.4) translateY(4px); } 45% { opacity: 0.9; transform: scale(1) translateY(-6px); } }
-.fut-portrait { position: absolute; left: 50%; bottom: -2px; width: 176px; transform: translateX(-50%); }
-
 /* 2.5D portrait: four stacked vector layers, each shifted by its depth. */
 .pt3d { position: relative; aspect-ratio: 200 / 240; }
 .pt-bust { position: absolute; inset: 0; }
@@ -1683,37 +1793,7 @@ a.chip { text-decoration: none; }
 .pt-look { transform: translate(calc(var(--px, 0) * 1.7px * var(--s, 1)), calc(var(--py, 0) * 1.3px)); }
 .pt-light { transform: translate(calc(var(--px, 0) * 20px), calc(var(--py, 0) * 14px)); }
 .pt-rim { opacity: calc(0.35 + max(0, -1 * var(--px, 0)) * 0.55); }
-.fut-stage-mascot { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); }
-/* Rating on the card face, FUT-style: number over position, top left. */
-.fut-ovr { position: absolute; top: 0.7rem; left: 1rem; z-index: 1; display: grid; justify-items: center; line-height: 1; color: var(--fut-key); }
-.fut-ovr b { font-family: var(--display); font-size: 2.3rem; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; text-shadow: 0 2px 10px rgba(20, 14, 10, 0.55); }
-.fut-ovr span { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; margin-top: 0.2rem; }
-.fut-stage .fut-tag { position: absolute; top: 0.85rem; right: 1rem; z-index: 1; }
-.fut-stage .fut-form { margin-top: 0; background: rgba(20, 14, 10, 0.55); }
-.fut-name { margin-top: 0.2rem; position: relative; z-index: 1; }
 
-/* Phones: two small cards a row (portrait, name, rating, change). Opening "The numbers"
-   widens that card to the full row and shows its web and the details. */
-@media (max-width: 600px) {
-  .fut-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
-  .fut { padding: 0.7rem 0.75rem 0.5rem; gap: 0.3rem; border-radius: 18px 18px 26px 26px; }
-  .fut-stage { height: 150px; margin: -0.7rem -0.75rem 0; border-radius: 18px 18px 0 0; }
-  .fut-portrait { width: 124px; }
-  .fut-stage-mascot { width: 96px; height: 96px; }
-  .fut-ovr { top: 0.55rem; left: 0.7rem; }
-  .fut-ovr b { font-size: 1.75rem; }
-  .fut-ovr span { font-size: 0.72rem; }
-  .fut-stage .fut-tag { top: 0.6rem; right: 0.6rem; }
-  .fut-form-wk { display: none; }
-  .fut-name { font-size: var(--step-1); }
-  .fut-tags, .fut .web, .fut-best { display: none; }
-  .fut-more summary { font-size: 0.78rem; }
-  .fut-cell:has(.fut-more[open]) { grid-column: 1 / -1; }
-  .fut:has(.fut-more[open]) .fut-tags { display: block; }
-  .fut:has(.fut-more[open]) .web { display: block; }
-  .fut:has(.fut-more[open]) .fut-best { display: block; }
-  .fut:has(.fut-more[open]) .fut-stage { height: 200px; }
-}
 
 /* Portrait life: blink, breathe, hair sway. */
 .pt-eyes { animation: pt-blink 5.2s infinite; animation-delay: var(--pt-phase, 0s); }
@@ -1724,10 +1804,8 @@ a.chip { text-decoration: none; }
 @keyframes pt-sway { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(0.9deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .fut, .fut:hover, .pt-layer, .pt-look, .pt-light { transform: none; }
-  .fut-has-portrait::after, .fut-rays, .fut-sparks i, .pt-eyes, .pt-bust, .pt-hair { animation: none; }
-  .fut-has-portrait::after { display: none; }
-  .fut-sparks i { opacity: 0.5; }
+  .pt-layer, .pt-look, .pt-light { transform: none; }
+  .pt-eyes, .pt-bust, .pt-hair { animation: none; }
 }
 
 /* =====================================================================
@@ -1792,26 +1870,6 @@ a.chip { text-decoration: none; }
 .pulse-legend { display: flex; flex-wrap: wrap; gap: 0.9rem; margin: 0; font-size: 0.8rem; color: var(--muted); }
 .pulse-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 0.35rem; vertical-align: -1px; }
 
-/* Cards: weekly change */
-.fut-form.is-down { color: #e8a090; }
-.fut-form.is-big { box-shadow: 0 0 0 3px color-mix(in oklab, currentColor 25%, transparent); }
-.fut-big-move { box-shadow: 0 0 0 2px color-mix(in oklab, var(--fut-key) 70%, transparent), 0 14px 34px -14px color-mix(in oklab, var(--fut-key) 70%, transparent); }
-.web-ghost { fill: none; stroke: var(--fut-soft); stroke-width: 0.9; stroke-dasharray: 2 1.6; opacity: 0.85; }
-.fut-rating { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin: 0.3rem 0 0.6rem; }
-.fut-rating > div { display: flex; align-items: baseline; gap: 0.45rem; }
-.fut-rating-n { font-family: var(--display); font-size: 2.1rem; line-height: 1; font-weight: 600; color: var(--fut-key); font-variant-numeric: tabular-nums; }
-.fut-rating-l { font-size: 0.78rem; color: var(--fut-soft); }
-.fut-rating-l .is-up, .fut-face small.is-up { color: #9fd1b2; }
-.fut-rating-l .is-down, .fut-face small.is-down { color: #e8a090; }
-.fut-face small { font-size: 0.72rem; font-weight: 700; margin-left: 0.15rem; }
-.fut-spark { overflow: visible; }
-.fut-spark polyline { fill: none; stroke: var(--fut-key); stroke-width: 1.6; stroke-linejoin: round; opacity: 0.85; }
-.fut-spark circle { fill: var(--fut-bg); stroke: var(--fut-key); stroke-width: 1.2; }
-.fut-spark circle.is-up { fill: #9fd1b2; stroke: #9fd1b2; }
-.fut-spark circle.is-down { fill: #e8a090; stroke: #e8a090; }
-.fut-season { margin: 0 0 0.4rem; font-size: 0.8rem; color: var(--fut-ink); font-variant-numeric: tabular-nums; }
-.fut-dna { margin: 0 0 0.6rem; font-size: 0.78rem; color: var(--fut-soft); display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
-.fut-dna span { padding: 0.05rem 0.45rem; border-radius: 999px; border: 1px solid color-mix(in oklab, var(--fut-key) 50%, transparent); color: var(--fut-ink); }
 
 @media (prefers-reduced-motion: reduce) {
   .balloon.is-up .balloon-body { animation: none; }
