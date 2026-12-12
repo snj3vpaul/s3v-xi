@@ -253,6 +253,9 @@ export const PROFILES: Record<string, Profile> = {
   // The old guns: score and assist screamers.
   vikram: OLD_GUN,
   karminder: OLD_GUN,
+
+  // Drop-ins with a read on them. JJ (id "ajmer"): the club puts him in the mid 60s (2026-12-12).
+  ajmer: { ovr: 65 },
 };
 
 export interface PlayerRating {

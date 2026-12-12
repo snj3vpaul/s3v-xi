@@ -66,4 +66,9 @@ describe("player ratings", () => {
       expect(r.weakFoot).toBeLessThanOrEqual(4);
     }
   });
+
+  it("R08 JJ is pinned in the mid 60s", () => {
+    expect(ratingFor("ajmer")?.ovr).toBe(65);
+    expect(ratingFor("ajmer")?.name).toBe("JJ");
+  });
 });
