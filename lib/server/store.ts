@@ -72,11 +72,43 @@ async function writeFile(state: LeagueState) {
 
 // ---- Public API -----------------------------------------------------------
 
-async function readRaw(): Promise<LeagueState> {
-  if (storageMode === "redis") {
+/**
+ * Per-instance copy of the league document, keyed by its version.
+ *
+ * The document is ~100 KB and used to be fetched whole on every request, which
+ * burned the Upstash free tier's 10 GB/month bandwidth with only ~95K reads.
+ * Now each read asks Redis for the tiny version counter first and only pulls
+ * the full document when it has changed (i.e. after a write). Every write goes
+ * through the CAS script, which bumps the version atomically with the data, so
+ * a matching version means the cached copy is exactly what's stored.
+ *
+ * We keep the raw JSON string and parse per read, so callers always get fresh
+ * objects and can't mutate a shared copy.
+ */
+let cachedDoc: { version: string; raw: string } | null = null;
+
+async function readRedis(): Promise<LeagueState> {
+  try {
+    const version = ((await redis(["GET", `${KEY}:version`])) as string | null) ?? "0";
+    if (cachedDoc && cachedDoc.version === version) return migrate(JSON.parse(cachedDoc.raw));
     const raw = (await redis(["GET", KEY])) as string | null;
+    // If a write lands between the two GETs, `raw` is newer than `version`;
+    // the next read then sees a different version and refetches. Never stale.
+    cachedDoc = raw ? { version, raw } : null;
     return migrate(raw ? JSON.parse(raw) : null);
+  } catch (e) {
+    // Storage unavailable (quota, outage): serve the last good copy read-only
+    // rather than taking every page down. Writes still fail loudly.
+    if (cachedDoc) {
+      console.warn("Storage unavailable, serving cached league", (e as Error).message);
+      return migrate(JSON.parse(cachedDoc.raw));
+    }
+    throw e;
   }
+}
+
+async function readRaw(): Promise<LeagueState> {
+  if (storageMode === "redis") return readRedis();
   if (storageMode === "memory") return migrate(memory);
   return migrate(await readFile());
 }
@@ -108,8 +140,12 @@ export async function mutate(fn: (s: LeagueState) => LeagueState): Promise<Leagu
     for (let attempt = 0; attempt < 5; attempt++) {
       const current = await readRaw();
       const next = { ...fn(current), version: current.version + 1 };
-      const ok = await redis(["EVAL", CAS, 2, KEY, `${KEY}:version`, JSON.stringify(next), String(current.version), String(next.version)]);
-      if (ok === 1) return next;
+      const raw = JSON.stringify(next);
+      const ok = await redis(["EVAL", CAS, 2, KEY, `${KEY}:version`, raw, String(current.version), String(next.version)]);
+      if (ok === 1) {
+        cachedDoc = { version: String(next.version), raw };
+        return next;
+      }
     }
     throw new ConflictError("The league was being updated by someone else. Please try again.");
   }
